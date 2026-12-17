@@ -163,8 +163,17 @@ addEventListener("unhandledrejection", e => answer({error: String(e.reason?.stac
 
 PROBE = r"""<!doctype html><meta charset="utf-8"><body><script>
 const SIZES = %(sizes)s, TABS = %(tabs)s, MAY_SHORTEN = new Set(["source", "notice"]);
-// The notice is written only with the data. The status is also written when a request was lost, and the page asks again.
-const shown = f => until(() => f.contentDocument?.getElementById("notice")?.textContent);
+// The notice is written only with the data; the list of captures and the state of the board come after it, each by itself.
+const ready = f => {
+  const e = id => f.contentDocument?.getElementById(id);
+  return e("notice")?.textContent && e("captures").options.length && (!e("board").classList.contains("on") || e("b-link").textContent);
+};
+// A page that does not start says what it got, so that the cause is in the report.
+async function shown(f) {
+  if (await until(() => ready(f))) return;
+  const w = f.contentWindow, files = w.performance.getEntriesByType("resource").map(r => `${new URL(r.name).pathname} ${r.responseStatus} ${Math.round(r.duration)} ms`);
+  throw new Error(`the page ${f.src} did not start: ${w.document.readyState}, "${w.document.body?.className}", status "${w.document.getElementById("status")?.textContent}"; ${files.join(", ")}`);
+}
 function problems(w) {
   const d = w.document, found = [], name = e => `${e.tagName.toLowerCase()}#${e.id}.${e.className} "${e.textContent.trim().slice(0, 30)}"`;
   const root = d.scrollingElement;
