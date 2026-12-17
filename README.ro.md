@@ -65,7 +65,7 @@ Imaginile placii vin dintr-un simulator pe PC, care nu este publicat. Valorile s
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 39 de programe C++ si 220 teste Python, toate pe PC |
+| Testele | 39 de programe C++ si 221 teste Python, toate pe PC |
 
 ## Componente
 

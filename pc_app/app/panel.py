@@ -131,6 +131,7 @@ def handler(player, port, link, news, tab):
 class Server(ThreadingHTTPServer):
     allow_reuse_address = False     # otherwise, on Windows, two panels would share the same port
     daemon_threads = True
+    request_queue_size = 64         # with the usual 5, a PC that stops for 2 s refuses a file and the page stays empty
 
 
 def start_server(player, port, link=None, news=None, tab=None):

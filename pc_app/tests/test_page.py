@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -342,6 +343,12 @@ READ_LIVE = r"""<!doctype html><meta charset="utf-8"><iframe src="/#board" style
 </script>"""
 
 
+# Whether the page shows its data.
+OPEN = r"""<!doctype html><meta charset="utf-8"><iframe src="/" style="width:1366px;height:768px"></iframe><script>
+until(() => document.querySelector("iframe").contentDocument?.getElementById("notice")?.textContent).then(answer);
+</script>"""
+
+
 def serve(test, player, probe=PROBE, link=None):
     """The real server; /probe is the page that measures or presses, and /result takes its answer."""
     answers = queue.Queue()
@@ -458,6 +465,18 @@ class Fit(unittest.TestCase):
                 return {**empty_state(), "capture": {"text": tr("PORT IN USE by another program (close the Serial Monitor / Arduino)"), "bad": bad}}
             for r in self.measure(state)[0]:
                 self.assertEqual(r["notice"], tr("PORT IN USE by another program (close the Serial Monitor / Arduino)"))
+
+    def test_a_pc_that_stops_for_a_moment(self):
+        """The page asks for its files all at once; while nobody takes the questions, they must wait, not be refused."""
+        i18n.set_language("en")
+        accept, asked = panel.Server.get_request, itertools.count(1)
+
+        def late(server):
+            if next(asked) == 7:            # while the files of main.js are asked for
+                time.sleep(4)
+            return accept(server)
+        with mock.patch.object(panel.Server, "get_request", late):
+            self.assertEqual(self.in_edge(Fixed(empty_state), OPEN), "No event yet")
 
     def test_one_key_is_one_note(self):
         notes = []
