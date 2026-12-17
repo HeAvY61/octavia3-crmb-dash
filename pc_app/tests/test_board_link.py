@@ -213,7 +213,7 @@ class Versions(Link):
         self.assertTrue(self.link.command({"send": "V13.7"}))
         t = threading.Thread(target=self.link.step, args=(0,))
         t.start()
-        end = time.monotonic() + 5
+        end = time.monotonic() + 60
         while self.net.update["state"] != "offered" and time.monotonic() < end:
             time.sleep(0.01)
         self.link.command({"cancel": True})

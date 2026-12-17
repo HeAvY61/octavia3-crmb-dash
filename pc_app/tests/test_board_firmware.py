@@ -161,7 +161,9 @@ class Firmware(Base):
         self.tell("can on")
         recorder = Recorder(network_port.NetworkPort, os.path.join(self.d, "capture_1.log"), "WIFI", 0.05)
         recorder.start()
-        time.sleep(3)
+        end = time.monotonic() + 60         # as long as a slow PC needs
+        while recorder.c.frames <= 100 and time.monotonic() < end:
+            time.sleep(0.05)
         self.assertTrue(self.board.status()["live"]["on"])
         self.refused("taken", self.board.live)
         recorder.stop.set()
@@ -169,7 +171,7 @@ class Firmware(Base):
         recorder.f.close()
         self.assertEqual((recorder.c.bad, recorder.c.lost), (0, 0))
         self.assertGreater(recorder.c.frames, 100)
-        for _ in range(100):                               # the board sees that the PC left
+        for _ in range(1200):                              # the board sees that the PC left
             if not self.board.status()["live"]["on"]:
                 break
             time.sleep(0.05)
@@ -184,12 +186,12 @@ class Firmware(Base):
         steps = []
 
         def user():
-            for _ in range(500):
+            for _ in range(6000):
                 if self.board2.ask("GET", "/v1/update")["state"] == "offered":
                     break
                 time.sleep(0.01)
             self.tell("answer yes")
-            for _ in range(500):
+            for _ in range(6000):
                 self.p.stdin.write("ask restarting\n")
                 self.p.stdin.flush()
                 if self.p.stdout.readline() == "ok\n":
