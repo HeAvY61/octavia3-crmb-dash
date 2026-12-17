@@ -9,7 +9,7 @@ Open `Dashboard_5B.ino` in the Arduino IDE, or run `build.ps1`. The connections,
 | Main page: rev counter, speed, gear, 8 values, 7 warning lights | start page |
 | Car: water, battery, oil, DPF, exhaust temperatures | swipe left, or touch the right quarter of the main page |
 | Trip: now, A, B, history | swipe down on a main page |
-| Status: ECU, session, CAN, card, clock | swipe up on a main page |
+| Status: the recognised car, ECU, session, CAN, card, clock | swipe up on a main page |
 | Connection: Wi-Fi, the PC, live, logs, versions | swipe right on the main page, or Settings |
 | Engine, DPF, EGT, with the tables of limits | the "i" buttons on Car |
 | Regenerations, Card, Listening, Settings | Menu |

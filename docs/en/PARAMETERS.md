@@ -75,9 +75,9 @@ Read-only requests, each one always with the same bytes. The first two are sent 
 | --- | --- | --- | --- | --- | --- |
 | Engine code | `22 F1AD` | `7E0` | 4 letters | seen answered to VCDS on the CRMB; not asked by the board on a car yet | a capture of our own |
 | VIN | `09 02` | `7DF` | 17 characters, read on the board: make, model, year | seen answered to VCDS on the CRMB; not asked by the board on a car yet | SAE J1979 |
-| Oil temperature | `22 202F` | `714`, instrument cluster | A - 58 C; `FF` = no value | **not tried**: in none of our captures | G7, TT |
-| Gear of the gearbox | `22 3816` | `7E1`, DQ200 | A - 2, or A - 1 in another list; the board keeps the one that agrees with the calculated gear | **not tried** | G7 |
-| Clutch temperatures | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **not tried**; only in the log | G7 |
+| Oil temperature | `22 202F` | `714`, instrument cluster | A - 58 C; `FF` = no value | **not tried**: in none of our captures | G7, where it is marked as a candidate, not checked on that car; TT |
+| Gear of the gearbox | `22 3816` | `7E1`, DQ200 | A - 2, or A - 1 in another list; the board keeps the one that agrees with the calculated gear | **not tried** | OB |
+| Clutch temperatures | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **not tried**; only in the log | OB |
 
 Because they are not tried, the board does not trust them: the gear of the gearbox is shown only after it has agreed with the gear calculated from the speeds, several times and in at least two gears, and R, N and P are not shown at all; the oil is shown only between -40 and 170 C; every raw answer is written in the log. The oil is asked only on an engine whose sheet says the ECU does not give it, and the gearbox only when it has answered at `7E9`.
 
@@ -90,7 +90,8 @@ Because they are not tried, the board does not trust them: the gear of the gearb
 | WC | Audi A4 B8 2011 | https://github.com/meatpiHQ/wican-fw/issues/503 |
 | YG | 2.0 TDI CAGA | https://github.com/yangosoft/dpf |
 | DP | 1.4 TDI EA288; there `114F` needs the extended session | https://github.com/Dvorinka/dashpi |
-| TT | Audi TT, a proposal for the OBDb list; only read here, nothing copied | https://github.com/OBDb/Audi-TT/pull/47 |
+| TT | Audi TT, a proposal for the OBDb list: `FF` means no value; only read here, nothing copied | https://github.com/OBDb/Audi-TT/pull/47 |
+| OB | the OBDb lists for Skoda, Volkswagen, Audi A3 and Seat Leon; the Polo list has A - 1 for the gear. Only read here, nothing copied | https://github.com/OBDb |
 
 ## The limits behind the colours
 

@@ -75,9 +75,9 @@ Cereri numai de citire, fiecare mereu cu aceiasi octeti. Primele doua se trimit 
 | --- | --- | --- | --- | --- | --- |
 | Codul motorului | `22 F1AD` | `7E0` | 4 litere | vazut raspunzand lui VCDS la CRMB; inca necerut de placa pe o masina | o captura de-a noastra |
 | VIN | `09 02` | `7DF` | 17 caractere, descifrate pe placa: marca, model, an | vazut raspunzand lui VCDS la CRMB; inca necerut de placa pe o masina | SAE J1979 |
-| Temperatura uleiului | `22 202F` | `714`, bord | A - 58 C; `FF` = fara valoare | **neincercat**: in nicio captura de-a noastra | G7, TT |
-| Treapta cutiei | `22 3816` | `7E1`, DQ200 | A - 2, sau A - 1 in alta lista; placa o pastreaza pe cea care se potriveste cu treapta calculata | **neincercat** | G7 |
-| Temperaturile ambreiajelor | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **neincercat**; numai in jurnal | G7 |
+| Temperatura uleiului | `22 202F` | `714`, bord | A - 58 C; `FF` = fara valoare | **neincercat**: in nicio captura de-a noastra | G7, unde este trecut drept candidat, neverificat pe acea masina; TT |
+| Treapta cutiei | `22 3816` | `7E1`, DQ200 | A - 2, sau A - 1 in alta lista; placa o pastreaza pe cea care se potriveste cu treapta calculata | **neincercat** | OB |
+| Temperaturile ambreiajelor | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **neincercat**; numai in jurnal | OB |
 
 Fiind neincercate, placa nu se increde in ele: treapta cutiei se arata numai dupa ce s-a potrivit cu treapta calculata din turatie si viteza, de mai multe ori si in cel putin doua trepte, iar R, N si P nu se arata deloc; uleiul se arata numai intre -40 si 170 C; fiecare raspuns brut este scris in jurnal. Uleiul se cere numai la motorul a carui fisa spune ca ECU-ul nu il da, iar cutia numai dupa ce a raspuns pe `7E9`.
 
@@ -90,7 +90,8 @@ Fiind neincercate, placa nu se increde in ele: treapta cutiei se arata numai dup
 | WC | Audi A4 B8 2011 | https://github.com/meatpiHQ/wican-fw/issues/503 |
 | YG | 2.0 TDI CAGA | https://github.com/yangosoft/dpf |
 | DP | 1.4 TDI EA288; acolo `114F` cere sesiunea extinsa | https://github.com/Dvorinka/dashpi |
-| TT | Audi TT, o propunere pentru lista OBDb; aici doar citita, nimic copiat | https://github.com/OBDb/Audi-TT/pull/47 |
+| TT | Audi TT, o propunere pentru lista OBDb: `FF` inseamna fara valoare; aici doar citita, nimic copiat | https://github.com/OBDb/Audi-TT/pull/47 |
+| OB | listele OBDb pentru Skoda, Volkswagen, Audi A3 si Seat Leon; lista pentru Polo are A - 1 la treapta. Aici doar citite, nimic copiat | https://github.com/OBDb |
 
 ## Limitele din spatele culorilor
 

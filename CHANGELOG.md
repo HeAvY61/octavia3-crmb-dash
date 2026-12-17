@@ -7,7 +7,7 @@ Dates are day.month.year. Versions before V13.6 were not published.
 Not run on the board or on a car yet; checked only on a PC.
 
 - The board recognises the car: the engine code, the lists of the ECU, the VIN and the gearbox. A "Car" row on the Status page; the VIN is never on the screen.
-- The colours and the verdict for DPF and exhaust only on the engine the limits were written for. On the 1.6 TDI CXXB the values stay white: with the limits of the 2.0 TDI its ash value gave "Critical" on a car that drives normally.
+- The colours and the verdict for DPF and exhaust only on the engine the limits were written for. On the 1.6 TDI CXXB the values stay white: with the limits of the 2.0 TDI its ash value, 83 g, was shown as "Critical", and those limits were never written for it.
 - Six new read-only requests: the engine code (`22 F1AD`) and the VIN (`09 02`) once; the oil temperature from the instrument cluster (`714`) and the gear and clutch temperatures from the automatic gearbox (`7E1`), only on a car that needs them. The identifiers for the cluster and the gearbox come from public lists and are unconfirmed.
 - The logs and the captures begin with the car and its VIN. They stay on the card and on the PC; delete those rows before you share a file. `DASH_LOG_VIN 0` leaves the VIN out.
 - The picture button stays beside the message of the main page, so a picture can be taken during a regeneration.
