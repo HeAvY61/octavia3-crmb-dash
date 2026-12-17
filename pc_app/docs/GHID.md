@@ -6,7 +6,7 @@ Pornirea pe scurt este in [README.ro.md](../README.ro.md). Aici: legaturile, tas
 
 - **Soferul conduce, pasagerul lucreaza la PC.** Fara pasager, se lucreaza numai cu masina oprita.
 - PC-ul sta **pe baterie**, nu pe incarcator.
-- Placa primeste curent **numai din USB-ul PC-ului**. Cat timp cablul USB este pus, **nu se leaga 12 V** si nici acumulatorul placii: alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci ar impinge curent in portul PC-ului.
+- Placa primeste curent **numai din USB-ul PC-ului**. Cat timp cablul USB este pus, **nu se leaga 12 V** si nici acumulatorul placii: alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci poate impinge curent in portul PC-ului.
 - Cablurile se prind, ca sa nu ajunga la pedale.
 - Motorul pornit se tine numai afara sau cu usa garajului deschisa.
 - Nu se face nimic din VCDS care scrie in masina: fara codari, adaptari, login, teste de actuatori sau regenerare fortata.

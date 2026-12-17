@@ -95,6 +95,9 @@ class _Counter:
 COUNTER = _Counter()
 
 
+ATTEMPTS = 10       # a number that came too late was refused before anything was done: it can be asked again
+
+
 class Board:
     """address: name or number, with or without a port. Every request has its own connection."""
 
@@ -158,7 +161,7 @@ class Board:
         if self.boot is None:
             self.hello()
         above = 0
-        for attempt in (1, 2, 3):
+        for attempt in range(1, ATTEMPTS + 1):
             count = COUNTER.next(above)
             boot = self.boot
             signature = sign(self.key, method, path, boot, count, digest or hashlib.sha256(body).hexdigest())
@@ -166,7 +169,7 @@ class Board:
             try:
                 return self._send(method, path, body if length is None else body(), headers, timeout, length)
             except BoardError as e:
-                if e.status != 401 or attempt == 3:
+                if e.status != 401 or attempt == ATTEMPTS:
                     raise
                 if e.word == "count":               # another program of this PC was faster
                     above = int(e.data.get("last", 0))

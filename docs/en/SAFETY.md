@@ -22,7 +22,7 @@ When the board sees another tester on the bus it becomes silent. With VCDS use t
 - `CAN_H` to pin 6, `CAN_L` to pin 14, `GND` to pin 4 or 5. Check with a meter before you connect.
 - The 120 ohm terminator of the board stays **OFF**.
 - Power the board from a source that turns off with the ignition. Its requests can keep the network of the car awake and drain the battery.
-- **Never the + of the OBD plug and the USB cable to a PC at the same time.** Take the + wire out of `VIN` and insulate it before you plug in the USB cable, and unplug the USB cable before you put the + back. Fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it would push current into the port of the PC.
+- **Never the + of the OBD plug and the USB cable to a PC at the same time.** Take the + wire out of `VIN` and insulate it before you plug in the USB cable, and unplug the USB cable before you put the + back. Fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it can push current into the port of the PC.
 
 ## On the road
 

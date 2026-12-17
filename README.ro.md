@@ -86,7 +86,7 @@ Cele doua poze arata placa adevarata. Celelalte imagini ale ecranului vin dintr-
 Tine **terminatorul de 120 ohm al placii pe OFF**: masina il are pe al ei. Nu alimenta placa din 12 V permanent: cererile ei pot tine treaza reteaua masinii si descarca bateria.
 
 > [!WARNING]
-> **Nu lega niciodata in acelasi timp + de la mufa OBD si cablul USB la un PC.** Inainte sa bagi cablul USB, scoate firul + din borna `VIN` si izoleaza-i capatul; placa merge atunci din USB, iar `GND`, `CAN_H` si `CAN_L` raman legate. Alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci ar impinge curent in portul PC-ului. Daca vrei sa lasi +, foloseste Wi-Fi in loc de cablu.
+> **Nu lega niciodata in acelasi timp + de la mufa OBD si cablul USB la un PC.** Inainte sa bagi cablul USB, scoate firul + din borna `VIN` si izoleaza-i capatul; placa merge atunci din USB, iar `GND`, `CAN_H` si `CAN_L` raman legate. Alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci poate impinge curent in portul PC-ului. Daca vrei sa lasi +, foloseste Wi-Fi in loc de cablu.
 
 ## Ce trimite catre masina
 

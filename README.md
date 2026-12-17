@@ -86,7 +86,7 @@ The two photos show the real board. The other pictures of the screen come from a
 Keep the **120 ohm terminator of the board OFF**: the car has its own. Do not feed the board from permanent 12 V: its requests can keep the network of the car awake and drain the battery.
 
 > [!WARNING]
-> **Never have the + of the OBD plug and the USB cable to a PC connected at the same time.** Before you plug in the USB cable, take the + wire out of the `VIN` terminal and insulate its end; the board then runs from USB, and `GND`, `CAN_H` and `CAN_L` stay connected. Fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it would push current into the port of the PC. To keep the +, use Wi-Fi instead of the cable.
+> **Never have the + of the OBD plug and the USB cable to a PC connected at the same time.** Before you plug in the USB cable, take the + wire out of the `VIN` terminal and insulate its end; the board then runs from USB, and `GND`, `CAN_H` and `CAN_L` stay connected. Fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it can push current into the port of the PC. To keep the +, use Wi-Fi instead of the cable.
 
 ## What it sends to the car
 
