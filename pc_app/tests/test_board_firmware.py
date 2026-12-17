@@ -39,6 +39,15 @@ def source():
     return max(found, key=lambda x: [int(n) for n in re.findall(r"\d+", x)], default=None)
 
 
+def remove(path):
+    """Windows may hold a program for a moment after it stopped; then it is left in the temporary folder."""
+    for _ in range(50):
+        try:
+            return os.remove(path)
+        except PermissionError:
+            time.sleep(0.2)
+
+
 def build():
     server = source()
     if server is None or not os.path.exists(COMPILER) or os.name != "nt":
@@ -61,7 +70,7 @@ class Firmware(Base):
         cls.exe = build()
         if cls.exe is None:
             raise unittest.SkipTest("no g++ or no program of the board")
-        cls.addClassCleanup(os.remove, cls.exe)
+        cls.addClassCleanup(remove, cls.exe)
 
     def setUp(self):
         super().setUp()

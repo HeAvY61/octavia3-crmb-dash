@@ -5,13 +5,14 @@
 The fit is measured by Edge without a window, with every value present and with long texts.
 No serial port is opened and nothing on the Internet is asked for.
 """
-import html
 import itertools
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -148,13 +149,21 @@ def old_state():
 
 
 # Loads the page in a frame of each size, for each tab, and writes what does not fit.
-PROBE = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><script>
-const SIZES = %(sizes)s, TABS = %(tabs)s, MAY_SHORTEN = new Set(["source", "notice"]);
+COMMON = r"""
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-// The notice is written only with the data. The status is also written when a request was lost, and the page asks again.
-async function shown(f) {
-  for (let i = 0; i < 300 && !f.contentDocument?.getElementById("notice")?.textContent; i++) await sleep(50);
+const answer = what => fetch("/result", {method: "POST", body: JSON.stringify(what)});
+// By the real clock: a slow machine only takes longer.
+async function until(ready) {
+  for (const end = Date.now() + 60000; !ready() && Date.now() < end;) await sleep(20);
+  return ready();
 }
+addEventListener("unhandledrejection", e => answer({error: String(e.reason?.stack ?? e.reason)}));
+"""
+
+PROBE = r"""<!doctype html><meta charset="utf-8"><body><script>
+const SIZES = %(sizes)s, TABS = %(tabs)s, MAY_SHORTEN = new Set(["source", "notice"]);
+// The notice is written only with the data. The status is also written when a request was lost, and the page asks again.
+const shown = f => until(() => f.contentDocument?.getElementById("notice")?.textContent);
 function problems(w) {
   const d = w.document, found = [], name = e => `${e.tagName.toLowerCase()}#${e.id}.${e.className} "${e.textContent.trim().slice(0, 30)}"`;
   const root = d.scrollingElement;
@@ -182,7 +191,7 @@ async function switchLanguage() {
   const d = f.contentDocument, first = d.documentElement.lang;
   for (const code of [first === "ro" ? "en" : "ro", first]) {
     d.querySelector(`#languages [data-code=${code}]`).click();
-    for (let i = 0; i < 100 && d.documentElement.lang !== code; i++) await sleep(50);
+    await until(() => d.documentElement.lang === code);
     await sleep(100);
     seen.push([d.documentElement.lang, d.querySelector("#tabs button:nth-child(3)").textContent, d.querySelector("form.note button").textContent,
       d.querySelector("form.note input").placeholder, d.getElementById("status").textContent, d.querySelector("#groups h2").textContent,
@@ -220,19 +229,18 @@ async function switchLanguage() {
     f.remove();
   }
   results.push(await switchLanguage());
-  document.getElementById("out").textContent = "RESULT" + JSON.stringify(results) + "END";
+  await answer(results);
 })();
 </script>"""
 
 
 # Presses the buttons of the playback as a person does; after each one, what the page shows.
-PRESS = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><iframe src="/" style="width:1366px;height:768px"></iframe><script>
-const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelector("iframe");
+PRESS = r"""<!doctype html><meta charset="utf-8"><iframe src="/" style="width:1366px;height:768px"></iframe><script>
+const f = document.querySelector("iframe");
 (async () => {
   const d = () => f.contentDocument, e = id => d().getElementById(id), seen = {};
   const wait = async (name, ready) => {
-    for (let i = 0; i < 200 && !ready(); i++) await sleep(50);
-    seen[name] = ready() || [e("play-name").textContent, e("play-time").textContent, e("play-reply").textContent];
+    seen[name] = await until(ready) || [e("play-name").textContent, e("play-time").textContent, e("play-reply").textContent];
   };
   const played = () => d().body.classList.contains("playing"), at = () => Number(e("play-at").value);
   await wait("list", () => e("captures")?.options.length === 3);
@@ -257,43 +265,44 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelec
   e("play-close").click();
   await wait("back to live", () => !played() && e("source").textContent.startsWith("capture_2.log"));
   await wait("notes work again", () => !d().querySelector("form.note input").disabled);
-  document.getElementById("out").textContent = "RESULT" + JSON.stringify(seen) + "END";
+  await answer(seen);
 })();
 </script>"""
 
 
 # The keys of the old black window, pressed in the page; those typed into a field are only text.
-PRESS_KEYS = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><iframe src="/" style="width:1366px;height:768px"></iframe><script>
-const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelector("iframe");
+PRESS_KEYS = r"""<!doctype html><meta charset="utf-8"><iframe src="/" style="width:1366px;height:768px"></iframe><script>
+const f = document.querySelector("iframe");
 (async () => {
   const d = () => f.contentDocument, input = () => d().querySelector("#live form.note input"), reply = () => d().querySelector("#live .reply").textContent;
-  while (!d()?.querySelector("#groups b")) await sleep(50);
+  await until(() => d()?.querySelector("#groups b"));
   const press = async (key, at = d().body, more = {}) => {
     at.dispatchEvent(new f.contentWindow.KeyboardEvent("keydown", {key, bubbles: true, cancelable: true, ...more}));
     await sleep(300);
   };
   await press("3");
+  await until(() => reply().includes("gear 3"));
   await press(" ", d().querySelector("#tabs button"));
+  await until(() => reply().includes("marker"));
   await press("4", input());
   await press("p", d().body, {ctrlKey: true});
   await press("x");
   await press("P");
+  await until(() => reply().includes("engine started"));
   const said = reply();
   await press("n");
-  document.getElementById("out").textContent = "RESULT" + JSON.stringify({"n writes": d().activeElement === input(), reply: said}) + "END";
+  await answer({"n writes": d().activeElement === input(), reply: said});
 })();
 </script>"""
 
 
 # The tab "Board", from the first link to a new version, by its buttons.
-PRESS_BOARD = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><iframe src="/#board" style="width:1366px;height:768px"></iframe><script>
-const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelector("iframe");
+PRESS_BOARD = r"""<!doctype html><meta charset="utf-8"><iframe src="/#board" style="width:1366px;height:768px"></iframe><script>
+const f = document.querySelector("iframe");
 (async () => {
   const e = id => f.contentDocument.getElementById(id), seen = {}, says = (id, text) => () => e(id)?.textContent.includes(text);
   const wait = async (name, ready) => {
-    // The question to the server keeps the fast clock of this Edge near the real one.
-    for (let i = 0; i < 900 && !ready(); i++) { await fetch("/board"); await sleep(5); }
-    seen[name] = ready() || ["b-link", "b-why", "b-logs", "b-new", "b-turn"].map(id => e(id).textContent);
+    seen[name] = await until(ready) || ["b-link", "b-why", "b-logs", "b-new", "b-turn"].map(id => e(id).textContent);
   };
   await wait("nothing yet", says("b-link", "not linked"));
   e("b-input").value = "http://x";
@@ -318,23 +327,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelec
   await wait("sure?", () => says("b-forget", "Press again")() && says("b-link", "Linked over Wi-Fi")());
   e("b-forget").click();
   await wait("forgotten", says("b-link", "not linked"));
-  document.getElementById("out").textContent = "RESULT" + JSON.stringify(seen) + "END";
+  await answer(seen);
 })();
 </script>"""
 
 
 # One row of the tab "Board", as it is read by a person.
-READ_LIVE = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><iframe src="/#board" style="width:1366px;height:768px"></iframe><script>
+READ_LIVE = r"""<!doctype html><meta charset="utf-8"><iframe src="/#board" style="width:1366px;height:768px"></iframe><script>
 (async () => {
   const text = () => document.querySelector("iframe").contentDocument?.getElementById("b-link-table")?.textContent ?? "";
-  for (let i = 0; i < 900 && !text().includes("Live"); i++) { await fetch("/board"); await new Promise(r => setTimeout(r, 5)); }
-  document.getElementById("out").textContent = "RESULT" + JSON.stringify(text()) + "END";
+  await until(() => text().includes("Live"));
+  await answer(text());
 })();
 </script>"""
 
 
 def serve(test, player, probe=PROBE, link=None):
-    """The real server; /probe is the page that measures or presses."""
+    """The real server; /probe is the page that measures or presses, and /result takes its answer."""
+    answers = queue.Queue()
     server, port = panel.start_server(player, 18813, link or FixedLink(board_state))
     real = server.RequestHandlerClass
 
@@ -342,33 +352,53 @@ def serve(test, player, probe=PROBE, link=None):
         def do_GET(self):
             if self.path != "/probe":
                 return super().do_GET()
-            body = (probe % {"sizes": json.dumps(SIZES), "tabs": json.dumps(TABS)} if probe is PROBE else probe).encode()
+            body = (probe % {"sizes": json.dumps(SIZES), "tabs": json.dumps(TABS)} if probe is PROBE else probe).replace("<script>", "<script>" + COMMON, 1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
+        def do_POST(self):
+            if self.path != "/result":
+                return super().do_POST()
+            answers.put(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            self.send_response(204)
+            self.end_headers()
+
+    show_error = server.handle_error
+
+    def handle_error(*request):
+        if not isinstance(sys.exception(), ConnectionError):        # a frame was closed before its answer came
+            show_error(*request)
+
+    server.handle_error = handle_error
     server.RequestHandlerClass = WithProbe
     threading.Thread(target=server.serve_forever, daemon=True).start()
     test.addCleanup(server.server_close)
     test.addCleanup(server.shutdown)
-    return "http://127.0.0.1:%d" % port
+    return "http://127.0.0.1:%d" % port, answers
 
 
 @unittest.skipUnless(window.find_browsers(), "Edge or Chrome is missing: the fit cannot be measured")
 class Fit(unittest.TestCase):
     def in_edge(self, player, probe=PROBE, link=None):
-        """What the probe wrote, after running in Edge without a window."""
+        """What the probe answered, from Edge without a window."""
         profile = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, profile, True)
         with mock.patch.object(i18n, "SETTINGS", os.path.join(profile, "settings.json")):
-            out = subprocess.run([window.find_browsers()[0], "--headless=new", "--disable-gpu", "--no-first-run", "--window-size=2000,1200",
-                                  "--user-data-dir=" + profile, "--virtual-time-budget=120000", "--dump-dom", serve(self, player, probe, link) + "/probe"],
-                                 capture_output=True, timeout=120).stdout.decode("utf-8", "replace")
-        found = re.search("RESULT(.*?)END", out, re.S)
-        self.assertTrue(found, "the page did not answer: " + out[:500])
-        return json.loads(html.unescape(found[1]))
+            address, answers = serve(self, player, probe, link)
+            edge = subprocess.Popen([window.find_browsers()[0], "--headless=new", "--disable-gpu", "--no-first-run", "--window-size=2000,1200",
+                                     "--user-data-dir=" + profile, address + "/probe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                found = answers.get(timeout=300)
+            except queue.Empty:
+                self.fail("the page did not answer")
+            finally:
+                edge.kill()
+                edge.wait()
+        self.assertFalse(isinstance(found, dict) and found.get("error"), found)
+        return found
 
     def measure(self, make_state, link=None):
         started = i18n.language()
@@ -459,7 +489,7 @@ class Fit(unittest.TestCase):
         player = Player(source)
         self.addCleanup(player.close)
         i18n.set_language("en")
-        # Edge runs the page faster than the real clock, so the playback gets its own: 0.1 s at every look.
+        # The playback gets its own clock: 0.1 s at every look.
         ticks = itertools.count()
         with mock.patch.object(playback, "time", SimpleNamespace(monotonic=lambda: next(ticks) / 10)):
             seen = self.in_edge(player, PRESS)
@@ -513,7 +543,7 @@ class Files(unittest.TestCase):
         self.assertEqual(sorted(WIDEST), sorted(decode.VALUES))
 
     def test_served_files(self):
-        url = serve(self, Fixed(empty_state))
+        url = serve(self, Fixed(empty_state))[0]
         for address, (_, kind) in web_files.list_files(app_info.WEB_DIR).items():
             with urllib.request.urlopen(url + address, timeout=5) as answer:
                 self.assertEqual(answer.headers["Content-Type"], kind)
