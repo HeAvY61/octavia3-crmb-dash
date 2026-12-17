@@ -11,6 +11,7 @@ import os
 import queue
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -474,6 +475,25 @@ class Fit(unittest.TestCase):
                 return {**empty_state(), "capture": {"text": tr("PORT IN USE by another program (close the Serial Monitor / Arduino)"), "bad": bad}}
             for r in self.measure(state)[0]:
                 self.assertEqual(r["notice"], tr("PORT IN USE by another program (close the Serial Monitor / Arduino)"))
+
+    def test_a_file_whose_connection_breaks(self):
+        """One broken connection among the files of the page: it must start all the same."""
+        i18n.set_language("en")
+        for name in ("/js/charts.js", "/js/main.js", "/style.css"):
+            make, broken = panel.handler, []
+
+            def handler(*a):
+                class Breaks(make(*a)):
+                    def answer(self, *what):
+                        if self.path == name and not broken:
+                            broken.append(name)
+                            self.close_connection = True
+                            return self.connection.shutdown(socket.SHUT_RDWR)
+                        return super().answer(*what)
+                return Breaks
+            with self.subTest(file=name), mock.patch.object(panel, "handler", handler):
+                self.assertEqual(self.in_edge(Fixed(empty_state), OPEN), "No event yet")
+                self.assertEqual(broken, [name])
 
     def test_a_pc_that_stops_for_a_moment(self):
         """The page asks for its files all at once; while nobody takes the questions, they must wait, not be refused."""

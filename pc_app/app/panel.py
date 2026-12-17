@@ -44,6 +44,9 @@ def handler(player, port, link, news, tab):
     hosts = ("127.0.0.1:%d" % port, "localhost:%d" % port)
 
     class Request(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"       # a few connections for the whole page, not a new one for every file
+        disable_nagle_algorithm = True
+
         def log_message(self, *a):
             pass
 
@@ -70,6 +73,7 @@ def handler(player, port, link, news, tab):
         def keep_open(self):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Connection", "close")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             tab.hold(self.connection)
@@ -104,6 +108,7 @@ def handler(player, port, link, news, tab):
             self.text(404, "not found")
 
         def do_POST(self):
+            keep, self.close_connection = self.close_connection, True       # a refused body is not read: nothing may follow it
             if not self.from_here():
                 return
             length = self.headers.get("Content-Length", "")
@@ -111,6 +116,7 @@ def handler(player, port, link, news, tab):
             if self.headers.get("X-Panel") != "1" or not length.isdigit() or int(length) > 2000:
                 return self.text(403, "no")
             body = self.rfile.read(int(length)).decode("utf-8", "replace")
+            self.close_connection = keep
             if self.path == "/note":
                 saved = player.write_note(body)
                 return self.text(200 if saved else 409, "ok" if saved else "no capture")

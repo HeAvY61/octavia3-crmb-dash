@@ -10,7 +10,7 @@ Dates are day.month.year. Versions before V13.6 were not published.
 - "Home" is always on the right. The trip enters the history one minute after the engine stops.
 - Old logs are deleted from the card only if the PC has copied them.
 - Fixed: the picture could stay moved by 30 lines after a write in the flash.
-- PC application 3.4: the page could stay empty if the PC stopped for 2 seconds exactly while the page opened.
+- PC application 3.4: the page could stay empty when the PC was slow or one connection broke while it opened; now it uses a few connections for everything and asks again by itself.
 - PC application 3.3: the start files and the words written in the captures are in English (`START.bat`, `capture_*.log`). Older captures are still read.
 - Details and measurements: [docs/en/V13.6.md](docs/en/V13.6.md).
 

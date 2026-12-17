@@ -69,7 +69,7 @@ The two photos show the real board. The other pictures of the screen come from a
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 39 C++ programs and 221 Python tests, all on a PC |
+| Tests | 39 C++ programs and 222 Python tests, all on a PC |
 
 ## Hardware
 
