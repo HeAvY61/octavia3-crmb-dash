@@ -1,9 +1,14 @@
-"""The serial port, through Windows. It only listens: nothing is ever written to the board."""
+"""The serial port, through Windows. It listens; to the board it can write only the few commands for
+the files of its card (COMMAND), and none of them reaches the car."""
 import ctypes
+import re
 import time
 from ctypes import wintypes
 
 from i18n import tr
+
+
+COMMAND = re.compile(rb"(?:LIST [0-9A-F]{2}|(?:READ|DONE) [0-9A-F]{2} (?:LOG|SHOT)/[A-Za-z0-9_.-]{1,60} \d{1,10}|STOP)\n\Z")
 
 
 class PortLost(Exception):
@@ -50,7 +55,7 @@ def prepare_dcb(dcb):
 
 
 class WindowsPort:
-    """Direct access to the port through kernel32. Writes nothing to the board."""
+    """Direct access to the port through kernel32."""
 
     def __init__(self, name):
         k = self.k = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -59,6 +64,8 @@ class WindowsPort:
                                   wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
         k.ReadFile.argtypes = [wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD,
                                ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
+        k.WriteFile.argtypes = [wintypes.HANDLE, wintypes.LPCVOID, wintypes.DWORD,
+                                ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID]
         for f, kind in (("GetCommState", DCB), ("SetCommState", DCB), ("SetCommTimeouts", COMMTIMEOUTS)):
             getattr(k, f).argtypes = [wintypes.HANDLE, ctypes.POINTER(kind)]
         k.SetupComm.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.DWORD]
@@ -108,6 +115,13 @@ class WindowsPort:
             if self.name.upper() not in list_ports():
                 raise PortLost(tr("the port disappeared"))
         return b""
+
+    def write(self, command):
+        """One of the commands of COMMAND, nothing else. The board that does not take it in 100 ms does not get it."""
+        if not COMMAND.match(command):
+            raise ValueError("not a command for the board: %r" % command)
+        n = wintypes.DWORD()
+        self._need(self.k.WriteFile(self.h, command, len(command), ctypes.byref(n), None), "WriteFile")
 
     def close(self):
         if self.h:

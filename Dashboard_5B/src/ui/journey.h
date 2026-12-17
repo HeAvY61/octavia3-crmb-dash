@@ -184,7 +184,7 @@ TripInput read_trip_input(uint32_t now, uint32_t clockSec, bool running, ObdExtr
     trip.clockSec = clockSec;
     trip.running = running;
     trip.hasSpeed = obdClient.sample(ObdSignal::Speed, now, trip.speed, trip.speedAtMs);
-    for (ObdExtra which : {ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::AmbientTemp}) obdClient.extra(which, now, extras[static_cast<uint8_t>(which)]);
+    for (ObdExtra which : {ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::AmbientTemp}) obdClient.extra(which, now, extras[static_cast<uint8_t>(which)]);
     static ObdExtraData scale; // a constant of the ECU: kept after the first answer
     ObdExtraData &scaleNow = extras[static_cast<uint8_t>(ObdExtra::LambdaScale)];
     if (obdClient.extra(ObdExtra::LambdaScale, now, scaleNow)) scale = scaleNow;
@@ -192,7 +192,7 @@ TripInput read_trip_input(uint32_t now, uint32_t clockSec, bool running, ObdExtr
     FuelReadings fuel;
     fuel.known = extraAirFlow(extras, fuel.airGs) && extraLambda(extras, fuel.lambda, fuel.lambdaFull);
     fuel.airAtMs = obdClient.extraAtMs(ObdExtra::AirFlow);
-    fuel.lambdaAtMs = obdClient.extraAtMs(ObdExtra::Lambda);
+    fuel.lambdaAtMs = obdClient.extraAtMs(lambdaSource(extras));
     float load = 0;
     fuel.fuelCut = trip.hasSpeed && trip.speed > 0.0f && obdClient.value(ObdSignal::EngineLoad, now, load) && load < 0.5f;
     fuel_pair.update(fuel, trip);

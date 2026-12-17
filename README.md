@@ -1,8 +1,8 @@
-# Octavia 3 CRMB Dash
+# Octavia 3 TDI Dash
 
-A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU of a Skoda Octavia 3 (2016, 2.0 TDI CRMB, Bosch EDC17C64, manual gearbox) through the OBD socket and shows engine speed, road speed, temperatures, the state of the particle filter (DPF), fuel consumption and trips.
+A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU through the OBD socket and shows engine speed, road speed, gear, temperatures, the state of the particle filter (DPF), fuel consumption and trips. It was made for a Skoda Octavia 3 (2016) with the 2.0 TDI CRMB and the manual gearbox, and was then driven with a 1.6 TDI CXXB and the automatic gearbox DQ200; see [Engines and gearboxes](#engines-and-gearboxes).
 
-[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.6](docs/en/V13.6.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
+[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.7](docs/en/V13.7.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
 
 ![Main page](docs/images/en/main.png)
 
@@ -15,14 +15,14 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 
 ## What it does
 
-- **Main page:** rev counter, speed, calculated gear, 8 values that you choose in Settings, 7 warning lights.
+- **Main page:** rev counter, speed, calculated gear (6 on the manual gearbox, 7 on the automatic one), 8 values that you choose in Settings, 7 warning lights.
 - **DPF:** soot, ash, pressure and distance since the last regeneration, with a verdict in colours. While a regeneration runs, a blue flame stays in the header of every page, and the main page asks you to keep the engine running. No page opens by itself.
 - **Regenerations:** the list of the last ones, with duration, distance, soot and the highest temperature.
 - **Exhaust temperatures**, with the limits for each sensor.
 - **Trips:** now, A and B, with a history that can be emptied; consumption estimated from air flow and lambda.
 - **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB.
 - **Without the car** it shows the last real values, in grey, with their date. Old speed, engine speed or pressure are never shown.
-- **Wi-Fi**, off until you turn it on: the clock sets itself, the PC sees the live values without a cable, copies the logs and offers new versions, which are installed only after you touch "Install" on the board.
+- **Wi-Fi**, off until you turn it on: the clock sets itself, the PC sees the live values without a cable, copies the logs and offers new versions, which are installed only after you touch "Install" on the board. Over the USB cable the logs are copied too, without Wi-Fi.
 - **Demo:** only from Settings; it walks once through the pages with invented values and says so.
 - **Listening mode:** sends nothing at all, so that VCDS can be used at the same time.
 - Romanian and English on the screen. It starts in Romanian; for English: **Meniu > Setari > Limba > English**.
@@ -45,17 +45,38 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 
 The two photos show the real board. The other pictures of the screen come from a PC simulator of the screen, which is not published. The values and the names of networks in all the pictures are invented.
 
+## Engines and gearboxes
+
+| | 2.0 TDI CRMB | 1.6 TDI CXXB |
+| --- | --- | --- |
+| Engine ECU | Bosch EDC17C64 | not identified |
+| Gearbox | manual, 6 gears | DQ200 G2, automatic, 7 gears |
+| Tried on the car | V13.2: 28 km, one complete regeneration | V13.6: one drive; V13.7 was written from its logs |
+| Engine speed, road speed, water, intake, rail, exhaust before the turbo and before the DPF | yes | yes |
+| Exhaust after the DPF | yes | no, the engine has no value for it |
+| Soot, ash, distance since the regeneration, regeneration running | yes | yes, at other identifiers; the board finds them by itself |
+| Gear | calculated, 1 to 6 | calculated, 1 to 7; the lever (P, R, N, D) is not available |
+| Consumption and trips | yes, an estimate | from V13.7 on; not confirmed on the car yet |
+| Oil temperature | yes | no, the ECU refuses it; the board shows `--` |
+| Pressure over the filter | yes | no, refused |
+| Torque, EGR (only in the log) | yes | no |
+| The colours and the verdict for DPF and exhaust | made for this engine | **take them with care**: the limits are those of the CRMB |
+
+The board is told nothing: it asks the engine what it offers, tries the known identifiers in order and recognises the automatic gearbox by its own computer. On another engine it can show less, or nothing. All the identifiers are in [PARAMETERS](docs/en/PARAMETERS.md).
+
 ## State of the project
 
 | Part | State |
 | --- | --- |
+| V13.7 on the board, on a desk | copies the logs over the cable at about 425 KB a second, the same bytes, with the capture running but no car connected; goes back into the Wi-Fi network by itself |
+| V13.7 on the car | not yet |
 | V13.6 on the board, on a desk | 40 minutes without restarts, in a Wi-Fi network. With a simulated ECU the main page has about 18 pictures a second, 14 with every value changing; no CAN frame lost |
-| V13.6 on the car | not yet: live values with the full traffic of the car are not tried |
-| V13.2 on the car | two drives, 28 km, one with a complete regeneration; no loss on CAN |
+| V13.6 on the car | one drive with the 1.6 TDI CXXB; live values over Wi-Fi with the full traffic of the car are not tried |
+| V13.2 on the car | two drives with the 2.0 TDI CRMB, 28 km, one with a complete regeneration; no loss on CAN |
 | Consumption | an estimate; compare it with the pump |
 | Values of the DPF | identifiers from public lists for related engines; see [PARAMETERS](docs/en/PARAMETERS.md) for which ones are confirmed |
-| Gears 1 to 6 | calculated; measured on one car within 2 % (few readings in 5 and 6) |
-| Another car or engine | not supported; the identifiers and the limits are for this engine |
+| Gears | calculated. Manual, 1 to 6: measured within 2 % (few readings in 5 and 6). Automatic, 2 to 7: within 1.3 %; 1 is 4 to 5 % lower |
+| Another car or engine | not tried |
 
 ## What it is made with
 
@@ -69,7 +90,7 @@ The two photos show the real board. The other pictures of the screen come from a
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 39 C++ programs and 222 Python tests, all on a PC |
+| Tests | 40 C++ programs and 243 Python tests, all on a PC |
 
 ## Hardware
 
@@ -137,7 +158,7 @@ The second line tests the PC application and needs Windows.
 
 ## The PC application
 
-[pc_app](pc_app/README.md) records what the board sends, over USB or Wi-Fi, shows the values live in one page, plays old drives again and makes reports. Over Wi-Fi it also copies the logs from the card and offers new versions. It has no command for the car. Windows and Python 3.12 are enough.
+[pc_app](pc_app/README.md) records what the board sends, over USB or Wi-Fi, shows the values live in one page, copies the logs from the card, plays old drives again and makes reports. Over Wi-Fi it also offers new versions. It has no command for the car. Windows and Python 3.12 are enough.
 
 ## Where things are
 

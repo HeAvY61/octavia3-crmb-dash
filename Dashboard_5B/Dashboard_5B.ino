@@ -1,7 +1,7 @@
 /*
  * Dashboard_5B
  *
- * Project version: V13.6
+ * Project version: V13.7
  * Car dashboard for the Waveshare ESP32-S3-Touch-LCD-5B, a 1024 x 600 pixel RGB screen. The
  * interface is built with LVGL 8.4. It reads the engine ECU of a Skoda Octavia 3 (2.0 TDI
  * CRMB, EDC17C64) and shows engine speed, road speed, gear, temperatures, DPF and trips.
@@ -67,6 +67,7 @@
 #include "src/dpf_analysis.h"
 #include "src/gear_estimate.h"
 #include "src/sd_logger.h"
+#include "src/usb_files.h"
 #include "src/lvgl_v8_port.h"
 #include "src/picture_align.h"
 #include "fonts/montserrat_bold_96_aa.h"
@@ -96,9 +97,9 @@
 using namespace esp_panel::drivers;
 using namespace esp_panel::board;
 
-constexpr char FIRMWARE_VERSION[] = "V13.6";
+constexpr char FIRMWARE_VERSION[] = "V13.7";
 // The PC and the board recognise a program file by this text: src/net/firmware_update.h.
-constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.6" ";";
+constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.7" ";";
 constexpr bool endsWithVersion() {
     constexpr size_t SIZE = sizeof(FIRMWARE_VERSION) - 1, END = sizeof(FIRMWARE_IDENTITY) - 2;
     for (size_t i = 0; i < SIZE; ++i)
@@ -316,6 +317,8 @@ void setup(void){
     }
 
     begin_network();
+    usb_files.begin(sdLogger.reader(), []() -> bool { return engine_is_off; }, [] { sdLogger.wake(); });
+    usbGuest = &usb_files;
 
     // From here on loop() can interrupt the drawing, for the requests to the ECU. It works in
     // short steps and sleeps after each one. What both tasks use is in docs/en/V13.1.md.

@@ -23,6 +23,7 @@ import i18n
 import network_port
 import window
 from app_info import CAPTURES_DIR, VERSION
+from cable import CableLogs
 from i18n import tr
 from live_page import LivePage
 from recorder import Recorder
@@ -42,9 +43,9 @@ def new_path(folder):
     return path
 
 
-def start_page(capture):
+def start_page(capture, copy_now=lambda: None):
     try:
-        return LivePage(capture)
+        return LivePage(capture, copy_now=copy_now)
     except OSError as e:
         print(tr("The live page did not start ({why}). The capture works without it.", why=e))
         return None
@@ -58,21 +59,21 @@ def close_page(page):
         page.process.terminate()
 
 
-def follow_page(recorder, path, lang):
+def follow_page(recorder, path, lang, logs):
     """Without the black window: the capture runs until the page is closed."""
-    page, start = LivePage(path, True), time.monotonic()
+    page, start = LivePage(path, True, logs.copy_now), time.monotonic()
     started = start
     while not page.closed:
         now = time.monotonic()
         if page.broken:
             if now - started < TOO_SOON_S:
                 raise RuntimeError(tr("the live page does not start; try START.bat --console"))
-            page, started = LivePage(path, True), now
+            page, started = LivePage(path, True, logs.copy_now), now
         i18n.choose(lang)               # the page may have changed it
         if recorder.error:
             page.tell(tr("THE CAPTURE STOPPED BY ITSELF: {why}", why=recorder.error), True)
         else:
-            page.tell(console.problem(recorder.c, now - start))
+            page.tell(console.problem(recorder.c, now - start), logs=logs.state())
         time.sleep(0.5)
 
 
@@ -114,13 +115,15 @@ def main(argv=None):
     ctypes.windll.kernel32.SetThreadExecutionState(ctypes.c_uint(0x80000001))
     recorder.start()
     threading.Thread(target=recorder.flush_to_disk, daemon=True).start()
+    logs = CableLogs(recorder)
+    logs.start()
     page = None
     try:
         if a.hidden:
-            follow_page(recorder, path, a.lang)
+            follow_page(recorder, path, a.lang, logs)
         else:
-            page = None if a.simulate or a.no_panel else start_page(path)
-            console.watch(recorder, a.seconds, page)
+            page = None if a.simulate or a.no_panel else start_page(path, logs.copy_now)
+            console.watch(recorder, a.seconds, page, logs)
     except KeyboardInterrupt:
         pass
     finally:

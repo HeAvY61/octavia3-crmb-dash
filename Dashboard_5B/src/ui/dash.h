@@ -11,6 +11,7 @@ void update_gear_estimate() {
     GearSample rpm, speed; // without the ECU they stay invalid and the gear disappears
     rpm.valid = obdClient.sample(ObdSignal::Rpm, now, rpm.value, rpm.atMs);
     speed.valid = obdClient.sample(ObdSignal::Speed, now, speed.value, speed.atMs);
+    gear_estimator.setAutomatic(obdClient.gearboxAnswers());
     gear_estimator.update(rpm, speed, now);
 }
 

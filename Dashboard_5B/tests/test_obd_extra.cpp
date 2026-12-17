@@ -60,6 +60,12 @@ static void lambda_with_its_scale() {
     set(scale, {0x08,0,0,0}); CHECK(extraLambda(all, l, full) && !full && std::fabs(l - 4.0f) < 0.001f);
     set(ratio, {0xFF,0xFF,0x80,0x00}); CHECK(extraLambda(all, l, full) && full && std::fabs(l - 8.0f) < 0.001f);
     set(ratio, {0x80,0x00}); CHECK(!extraLambda(all, l, full)); set(ratio, {0x80,0,0,0}); set(scale, {2}); CHECK(!extraLambda(all, l, full));
+    // V13.7: the 1.6 TDI of 2026-12-17 has 01 24 in place of 01 34, with the same scale in 01 4F.
+    set(ratio, {}); set(scale, {0x20,0,0,0}); ObdExtraData &other = at(all, ObdExtra::LambdaVoltage);
+    CHECK(!extraLambda(all, l, full) && lambdaSource(all) == ObdExtra::Lambda); set(other, {0x10,0x00,0x80,0x00});
+    CHECK(extraLambda(all, l, full) && !full && std::fabs(l - 2.0f) < 0.001f && lambdaSource(all) == ObdExtra::LambdaVoltage);
+    set(other, {0xFF,0xFF,0,0}); CHECK(extraLambda(all, l, full) && full);
+    set(ratio, {0x08,0,0,0}); CHECK(extraLambda(all, l, full) && std::fabs(l - 1.0f) < 0.001f && lambdaSource(all) == ObdExtra::Lambda);
     CHECK(count(all) == 0);                                                    // no new decoded column in the log
 }
 // V13.3, the study values: read rarely and written to the log only.

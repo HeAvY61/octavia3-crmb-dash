@@ -42,6 +42,7 @@ struct LogRow {
     uint32_t requests = 0, responses = 0;
     float rpmPerKmh = 0;          // the measured ratio; 0 = empty cell
     uint8_t gear = 0;             // calculated gear; 0 = empty cell
+    bool automatic = false;       // V13.7: which gearbox it was calculated for
     // 22 14F5 and our offset for it (src/dpf_raw.h), raw numbers without a unit.
     bool hasRawPressure = false, hasRawOffset = false; // false = empty cell
     int16_t rawPressure = 0, rawOffset = 0;

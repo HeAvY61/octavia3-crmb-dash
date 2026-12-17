@@ -402,6 +402,7 @@
 {"refused by ECU", "refuzat de ECU"},
 {"regeneration", "regenerare"},
 {"regenerations", "regenerari"},
+{"remembered, not seen here", "o tin minte, nu se vede aici"},
 {"running", "in curs"},
 {"runs", "merge"},
 {"saved", "salvat"},

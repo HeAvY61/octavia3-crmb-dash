@@ -53,6 +53,7 @@ PIDS = {
     0x01: ("codes", 4, lambda d: d[0] & 0x7F), 0x04: ("load", 1, _percent), 0x05: ("coolant", 1, _celsius),
     0x0B: ("map", 1, lambda d: d[0]), 0x0C: ("rpm", 2, lambda d: _u16(d) / 4), 0x0D: ("speed", 1, lambda d: d[0]),
     0x0F: ("intake", 1, _celsius), 0x10: ("air", 2, lambda d: _u16(d) / 100), 0x11: ("throttle", 1, _percent),
+    0x24: ("lambda_raw", 4, _u16),      # the same lambda, from an ECU that has no 01 34
     0x1F: ("run_time", 2, _u16), 0x21: ("km_with_lamp", 2, _u16), 0x23: ("rail", 2, lambda d: _u16(d) / 10),
     0x30: ("warmups", 1, lambda d: d[0]), 0x31: ("km_since_clear", 2, _u16), 0x33: ("baro", 1, lambda d: d[0]),
     0x34: ("lambda_raw", 4, _u16), 0x35: ("lambda2_raw", 4, _u16), 0x42: ("volts", 2, lambda d: _u16(d) / 1000),
@@ -103,22 +104,33 @@ RATIOS = [r * a * 1000 / (60 * 1.955) for r, a in
           ((3.77, 3.45), (1.96, 3.45), (1.26, 3.45), (0.87, 3.45), (0.86, 2.76), (0.72, 2.76))]
 
 
+# The 7-speed DSG with dry clutches, as measured on the road (gear_estimate.h)
+AUTOMATIC_RATIOS = [r * f for r, f in ((3.5, 41.4), (2.087, 41.4), (1.343, 41.4), (0.933, 41.4), (0.974, 29.4), (0.778, 29.4), (0.653, 29.4))]
+
+
 class Gears:
     """The gear, from engine speed and road speed: three pairs in a row with the same ratio; otherwise 0."""
 
     def __init__(self):
         self.measured = {}                  # gear -> [number, sum of the ratio]
+        self.ratios = RATIOS
         self.forget()
 
     def forget(self):
         self.rpm = self.speed = None        # (value, t)
         self.candidate = self.in_a_row = self.shown = 0
 
+    def automatic(self):
+        """The computer of an automatic gearbox has answered."""
+        if self.ratios is not AUTOMATIC_RATIOS:
+            self.ratios, self.measured = AUTOMATIC_RATIOS, {}
+            self.forget()
+
     def _match(self, rpm, km):
         if km < 8 or rpm < 950:
             return 0
         ratio = rpm / (km + 0.25)
-        error, i = min((abs(ratio / r - 1), i) for i, r in enumerate(RATIOS, 1))
+        error, i = min((abs(ratio / r - 1), i) for i, r in enumerate(self.ratios, 1))
         return i if error <= min(0.065 + 0.5 / km, 0.08 if i >= 4 else 0.13) else 0
 
     def engine_speed(self, v, t):

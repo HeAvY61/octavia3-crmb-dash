@@ -15,8 +15,7 @@ import board_update
 from app_info import FIRMWARE_DIR, LOGS_DIR
 from board_api import ADDRESS, BoardError, BoardGone
 
-LOOK_S, AGAIN_S = 3.0, 60.0             # between two looks at the board; after a copy that failed
-FILES_SHOWN = 4
+LOOK_S = 3.0                            # between two looks at the board
 
 
 class Interrupted(Exception):
@@ -24,13 +23,14 @@ class Interrupted(Exception):
 
 
 class BoardLink(threading.Thread):
-    def __init__(self, logs=LOGS_DIR, firmware=FIRMWARE_DIR):
+    def __init__(self, logs=LOGS_DIR, firmware=FIRMWARE_DIR, capture=None):
+        """capture: live_page.News, when the capture that runs may have the board on the cable."""
         super().__init__(daemon=True)
-        self.logs_folder, self.firmware_folder = logs, firmware
+        self.logs_folder, self.firmware_folder, self.capture = logs, firmware, capture
+        self.copier = board_logs.Copier(logs)
         self.wishes = queue.Queue()
-        self.board, self.about, self.info, self.files = None, {}, {}, []
+        self.board, self.about, self.info = None, {}, {}
         self.link, self.why = "none", ""        # none, searching, found (not paired), ok, lost
-        self.now, self.done, self.copied, self.copy_error, self.copy_failed_at = "", 0, 0, "", float("-inf")
         self.update, self.update_error, self.before = None, "", ""
         self._images, self.good, self.bad = {}, [], []
 
@@ -38,16 +38,20 @@ class BoardLink(threading.Thread):
 
     def state(self):
         settings = board_find.load()
-        new = board_logs.wanted(self.files)
+        cable = self._cable()
+        logs = cable if "by" in cable else {**self.copier.state(), "by": "wifi" if self.link == "ok" else "", **cable}
         u = self.update
         return {
             "link": self.link, "why": str(self.why), "address": settings["address"], "fw": self.about.get("fw", ""),
             "info": self.info, "live": settings["live"],
-            "logs": {"new": len(new), "bytes": sum(f["bytes"] for f in new), "first": [[f["name"], f["bytes"]] for f in new[:FILES_SHOWN]],
-                     "now": self.now, "done": self.done, "copied": self.copied, "error": str(self.copy_error), "by_itself": settings["copy"]},
+            "logs": {**logs, "by_itself": settings["copy"]},
             "version": {"files": [[x.version, x.size, board_update.newer(x.version, self.about.get("fw") or "V0")] for x in self.good],
                         "bad": [[name, str(why)] for name, why in self.bad], "before": self.before, "error": str(self.update_error),
                         "step": u.step if u else "", "target": u.image.version if u else "", "sent": u.sent if u else 0, "size": u.image.size if u else 0}}
+
+    def _cable(self):
+        """The logs over the cable: {"by": "cable", ...}, {"old": version} or nothing."""
+        return self.capture.logs if self.capture else {}
 
     def command(self, wish):
         """Leaves a wish; False when it is not one."""
@@ -70,6 +74,8 @@ class BoardLink(threading.Thread):
         if name == "cancel":
             if self.update:
                 self.update.cancelled = True
+        elif name == "copy_now" and "by" in self._cable():
+            self.capture.ask(wish)
         else:
             self.wishes.put((name, value))
         return True
@@ -120,7 +126,7 @@ class BoardLink(threading.Thread):
             self.board = board_find.find()
         self.info = self.board.status()
         self.about = {**self.board.about, "fw": self.info["fw"]}
-        self.files = self.board.files()
+        self.copier.files = self.board.files()
         self.link, self.why = "ok", ""
 
     def _pair(self, code):
@@ -129,7 +135,8 @@ class BoardLink(threading.Thread):
 
     def _forget(self, _):
         board_find.forget()
-        self.board, self.about, self.info, self.files, self.link, self.why = None, {}, {}, [], "none", ""
+        self.board, self.about, self.info, self.link, self.why = None, {}, {}, "none", ""
+        self.copier.files = []
 
     def _folder(self, _):
         os.makedirs(self.logs_folder, exist_ok=True)
@@ -137,29 +144,19 @@ class BoardLink(threading.Thread):
 
     # ---------------------------------------------------------------- files
 
-    def _progress(self, done):
-        self.done = done
+    def _progress(self):
         if not self.wishes.empty():
             raise Interrupted
 
     def _copy(self, asked):
-        if not asked and not (board_find.load()["copy"] and self.info.get("engine") == "off" and time.monotonic() - self.copy_failed_at >= AGAIN_S):
+        if "by" in self._cable():
+            return                      # the capture copies them over the cable
+        if not asked and not (board_find.load()["copy"] and self.info.get("engine") == "off" and self.copier.may_try()):
             return
         try:
-            for f in board_logs.wanted(self.files):
-                self.now, self.done = f["name"], 0
-                board_logs.copy_file(self.board, f, self.logs_folder, self._progress)
-                self.copied += 1
-                f["copied"] = True
-            self.copy_error = ""
+            self.copier.copy(self.board, self._progress)
         except Interrupted:
             pass
-        except (BoardError, OSError) as e:
-            self.copy_error, self.copy_failed_at = e, time.monotonic()
-            if isinstance(e, BoardGone):
-                raise
-        finally:
-            self.now = ""
 
     # ------------------------------------------------------------- versions
 

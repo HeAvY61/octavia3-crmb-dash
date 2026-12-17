@@ -32,6 +32,18 @@ static void the_first_time() {
     third.n.forget("SentinelNet"); third.run(500); CHECK(third.v.link != WifiState::Joined && third.v.rememberedCount == 0 && !third.f.m.has("Sentinel") && !third.f.m.has("sentinel"));
     CHECK(!r.f.misuse && !again.f.misuse && !third.f.misuse && !r.f.r.misuse);
 }
+// V13.7: a remembered network that is not here is on the list too, after the others, so it can be forgotten.
+static void a_remembered_network_that_is_not_here() {
+    Rig r; r.n.turn(true); r.n.join("SentinelNet", "sentinel-pass"); r.run(1000); r.n.join("Cafe", ""); r.run(1000); CHECK(r.v.rememberedCount == 2);
+    r.f.r.around.erase("SentinelNet"); r.n.search(); r.run(1000);
+    CHECK(r.v.seenCount == 2 && std::string(r.v.seen[0].name) == "Cafe" && r.v.seen[0].rssi == -80 && r.v.known[0] && std::string(r.v.seen[1].name) == "SentinelNet" && r.v.seen[1].rssi == 0 && r.v.known[1]);
+    r.n.forget("SentinelNet"); r.run(300); CHECK(r.v.seenCount == 1 && r.v.rememberedCount == 1 && r.v.link == WifiState::Joined && !r.f.m.has("Sentinel") && !r.f.m.has("sentinel"));
+    // Nothing around at all, and as many as the list can hold.
+    r.f.r.around.clear(); r.n.search(); r.run(1000); CHECK(r.v.seenCount == 1 && std::string(r.v.seen[0].name) == "Cafe" && r.v.seen[0].rssi == 0 && r.v.known[0]);
+    for (int i = 0; i < 30; ++i) r.f.r.around["net" + std::to_string(i)] = {"x", -40 - i};
+    r.n.search(); r.run(1000); CHECK(r.v.seenCount == WifiLink::SEEN + 1 && std::string(r.v.seen[WifiLink::SEEN].name) == "Cafe" && r.v.known[WifiLink::SEEN]);
+    r.n.forget("Cafe"); r.run(300); CHECK(r.v.seenCount == WifiLink::SEEN && r.v.rememberedCount == 0);
+}
 static void the_network_breaks() {
     Rig r; r.n.turn(true); r.n.join("SentinelNet", "sentinel-pass"); r.run(1000); const auto around = r.f.r.around; for (int i = 0; i < 5; ++i) { r.f.r.around.clear(); r.run(5000); CHECK(r.v.link != WifiState::Joined && std::string(r.v.address).empty()); r.f.r.around = around; r.run(61000); CHECK(r.v.link == WifiState::Joined); } CHECK(r.f.server && !r.f.misuse); // the server is started once
 }
@@ -55,6 +67,6 @@ static void nothing_is_told() { // the name, the password, the code and the key 
     for (const std::string &secret : {std::string("Sentinel"), std::string("sentinel"), code, key, std::string("192.168")}) CHECK(all.find(secret) == std::string::npos);
 }
 int main() {
-    off_means_off(); the_first_time(); the_network_breaks(); the_time(); the_pc(); a_new_version(); nothing_is_told();
+    off_means_off(); the_first_time(); a_remembered_network_that_is_not_here(); the_network_breaks(); the_time(); the_pc(); a_new_version(); nothing_is_told();
     printf("network_core: %d checks, %d failures\n", checks, failures); return failures != 0;
 }

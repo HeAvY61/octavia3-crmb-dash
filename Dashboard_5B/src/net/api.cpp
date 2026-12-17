@@ -203,7 +203,7 @@ void Api::offer(HttpExchange &http, const char *body) {
 // ---- Which request it is -----------------------------------------------------
 
 ApiJob Api::claim(ApiJob job, HttpExchange &http) {
-    if (!(job == ApiJob::Live ? liveTaken_ : filesTaken_).exchange(true)) return job;
+    if (job == ApiJob::Live ? !liveTaken_.exchange(true) : reader_.claim()) return job; // the cable may be reading files
     refuse(http, "taken");
     return ApiJob::None;
 }
@@ -265,13 +265,14 @@ void Api::run(ApiJob job, HttpExchange &http) {
     }
     if (job == ApiJob::Program) program(http);
     else fromCard(job, http);
-    filesTaken_ = false;
+    reader_.leave();
 }
 
 void Api::drop(ApiJob job, HttpExchange &http) {
     if (job == ApiJob::None) return;
     refuse(http, "taken");
-    (job == ApiJob::Live ? liveTaken_ : filesTaken_) = false;
+    if (job == ApiJob::Live) liveTaken_ = false;
+    else reader_.leave();
 }
 
 void Api::fromCard(ApiJob job, HttpExchange &http) {

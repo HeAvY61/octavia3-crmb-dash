@@ -35,10 +35,10 @@ In `pc_app\captures`, cate un fisier `capture_AAAALLZZ_HHMMSS.log` pentru fiecar
 | Fila | Ce arata |
 | --- | --- |
 | **Live** | toate cele 36 de valori, grupate (Mers, Temperaturi, Filtru DPF, Aer si injectie, ECU si baterie), 12 grafice, ultimele evenimente si campul pentru note |
-| **Drum si motor** | distanta, consumul, treptele masurate, comparatia cu bordul masinii, starea motorului |
+| **Drum si motor** | distanta, consumul, treptele masurate (6 la cutia manuala, 7 la cea automata), comparatia cu bordul masinii, starea motorului |
 | **Evenimente** | tot ce s-a intamplat, pe pagini: regenerari, porniri, trepte, note, erori |
 | **Captura** | legatura cu placa, cadre pierdute, refuzuri de la ECU; de aici alegi o captura veche si apesi **Reda** |
-| **Placa** | legatura prin Wi-Fi, jurnalele de pe card, versiunea placii |
+| **Placa** | legatura prin Wi-Fi, jurnalele de pe card (si prin cablu), versiunea placii |
 
 Totul incape fara derulare de la 1240 x 590 in sus, deci si pe 1366 x 768 si pe 1920 x 1080; intr-o fereastra mai mare cresc si literele, si butoanele. Randul de sub titlu este mereu acolo: spune de ce nu vin date (cablul, portul ocupat, reteaua), iar in regenerare se face rosu si spune sa nu opresti motorul.
 
@@ -59,7 +59,7 @@ Prima data:
 
 Dupa aceea se gasesc singure.
 
-- **Jurnalele** si pozele noi se copiaza singure in `pc_app\logs`, numai cu motorul oprit. PC-ul nu sterge nimic de pe card; placa sterge mai tarziu singura jurnalele mai vechi de 7 zile care au fost copiate. Capturile CAN brute, mari, se iau numai cu comanda din [docs/AUTOMATIZARE.md](docs/AUTOMATIZARE.md).
+- **Jurnalele** si pozele noi se copiaza singure in `pc_app\logs`, numai cu motorul oprit. Merge si prin cablu, fara Wi-Fi si fara legare, cu firmware V13.7 sau mai nou. PC-ul nu sterge nimic de pe card; placa sterge mai tarziu singura jurnalele mai vechi de 7 zile care au fost copiate. Capturile CAN brute, mari, se iau numai cu comanda din [docs/AUTOMATIZARE.md](docs/AUTOMATIZARE.md).
 - **O versiune noua:** fisierul `.bin` sta in `pc_app\firmware`. Apesi **Trimite la placa**, apoi **Instaleaza** pe ecranul ei. Daca versiunea nu merge, placa revine singura la cea veche.
 - `board.json` tine cheia legarii. Nu il da nimanui; daca s-a pierdut, leaga placa din nou.
 - **Uita placa** rupe legarea de pe PC. Cere inca o apasare in 4 secunde, deci o atingere din greseala nu schimba nimic.

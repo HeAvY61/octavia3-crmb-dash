@@ -122,18 +122,19 @@ class Telling(Base):
         page = live_page.LivePage.__new__(live_page.LivePage)
         page.process = mock.Mock(stdin=os.fdopen(write, "wb"))
         self.assertEqual(news.state()["text"], "")
-        page.tell("astept placa: ă \n x", True)
+        page.tell("astept placa: ă \n x", True, {"by": "cable"})
         for _ in range(100):
             if news.last["bad"]:
                 break
             time.sleep(0.02)
-        self.assertEqual(news.state(), {"text": "astept placa: ă \n x", "bad": True})
+        self.assertEqual((news.state(), news.logs), ({"text": "astept placa: ă \n x", "bad": True}, {"by": "cable"}))
         page.tell("")
         page.process.stdin.close()
         news.join(5)
         news.source.close()
         i18n.set_language("en")
         self.assertIn("stopped", news.state()["text"])
+        self.assertEqual(news.logs, {})
         page.tell("too late")                       # the page was closed meanwhile: nothing happens
         json.dumps(news.state())
 

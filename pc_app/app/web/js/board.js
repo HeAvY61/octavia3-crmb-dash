@@ -1,4 +1,4 @@
-// The tab "Board": the link over Wi-Fi, the logs from the card, a new version for the board.
+// The tab "Board": the link over Wi-Fi, the logs from the card (over the cable too), a new version for the board.
 // It only shows /board and leaves wishes; the work is done in board_link.py.
 import {byId, element, fillTable, setText} from "./dom.js";
 import {number} from "./format.js";
@@ -84,16 +84,19 @@ function showLink(busy) {
 }
 
 function showLogs(busy) {
-  const logs = state.logs, linked = state.link === "ok";
-  setText(byId("b-logs"), !linked && !logs.new ? tr("They appear when the board is linked") : logs.now ? tr("Copying...")
+  const logs = state.logs, cable = logs.by === "cable", linked = Boolean(logs.by);
+  const running = cable ? logs.waits : linked && state.info.engine !== "off";
+  setText(byId("b-logs"), !linked && !logs.new ? tr("They appear when the board is linked, by cable or Wi-Fi")
+    : logs.now ? cable ? tr("Copying over the cable...") : tr("Copying over Wi-Fi...")
     : logs.new ? tr("{n} new, {size}", {n: logs.new, size: size(logs.bytes)}) : tr("All are on the PC"));
   byId("b-logs").className = linked || logs.new ? "big" : "dim";
   const rows = logs.first.map(([name, bytes]) => [title(name), name === logs.now ? `${size(logs.done)} / ${size(bytes)}` : size(bytes)]);
   if (logs.new > rows.length) rows.push([tr("{n} more", {n: logs.new - rows.length}), ""]);
   fillTable(byId("b-logs-table"), rows);
-  byId("b-copy").disabled = busy || !linked || !logs.new || Boolean(logs.now) || state.info.engine !== "off";
+  byId("b-copy").disabled = busy || !linked || !logs.new || Boolean(logs.now) || !cable && running;
   byId("b-by-itself").checked = logs.by_itself;
-  setText(byId("b-logs-note"), logs.error || (linked && state.info.engine !== "off" ? tr("They are copied after the engine stops.")
+  setText(byId("b-logs-note"), logs.error || (running ? tr("They are copied after the engine stops.")
+    : logs.old && !linked ? tr("Over the cable only from V13.7 on; the board has {version}. Over Wi-Fi it works.", {version: logs.old})
     : logs.copied ? tr("{n} copied since the start.", {n: logs.copied}) : ""));
   byId("b-logs-note").className = logs.error ? "warn" : "dim";
 }

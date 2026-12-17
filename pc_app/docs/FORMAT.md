@@ -198,3 +198,25 @@ Cand bufferul cardului sau al retelei este plin cel putin pe jumatate, cadrele i
 - Ce nu incape in buffer, inclusiv un marcaj `REPEAT` cu cadrele lui, se numara la `sd_drop`, ca inainte.
 
 Octavia3 PC 3.0 cunoaste marcajul: cadrele adunate se numara ca primite, nu ca lipsa. Versiunea 2.0 raporta `n - 1` inregistrari lipsa pentru fiecare `REPEAT`.
+
+## 12. Fisierele de pe card, prin cablu (V13.7)
+
+Singurul lucru pe care PC-ul il scrie placii prin USB. Cate o comanda pe rand, incheiata cu `\n`; `tag` sunt doua cifre hexazecimale alese de PC, iar raspunsul le poarta inapoi.
+
+| Comanda | Ce cere |
+| --- | --- |
+| `LIST <tag>` | fisierele, ca acelasi JSON ca la `GET /v1/logs` din [RETEA.md](RETEA.md) |
+| `READ <tag> <folder>/<nume> <de la>` | un fisier, de la acest octet incolo |
+| `DONE <tag> <folder>/<nume> <octeti>` | PC-ul are fisierul intreg |
+| `STOP` | nu mai trimite |
+
+Orice alt rand este ignorat. Niciuna nu ajunge la masina. Raspunsul:
+
+    $L,<tag>,<offset>,<base64>*<CRC>
+    $L,<tag>,END,<octeti>*<CRC>
+    $L,<tag>,NO,<cuvant>*<CRC>
+
+- CRC-ul este cel din sectiunea 1. `offset` si `octeti` sunt zecimale; un rand duce cel mult 177 de octeti din fisier.
+- `<cuvant>`: `engine` (motorul merge), `card`, `file`, `busy`, `size`, `taken` (reteaua citeste acum cardul).
+- Randurile acestea nu au `seq` si nu fac parte din captura: Octavia3 PC le scoate si scrie restul in fisier. Ele iau numai locul pe care il lasa captura.
+- Dupa un rand pierdut sau stricat, PC-ul trimite `STOP`, apoi din nou `READ` de la ultimul octet bun.

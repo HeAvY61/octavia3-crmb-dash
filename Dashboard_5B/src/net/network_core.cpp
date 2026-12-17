@@ -149,6 +149,16 @@ void NetworkCore::publish(uint32_t nowMs) {
         view_.seen[i] = link_.network(i);
         view_.known[i] = store_.find(view_.seen[i].name) != nullptr;
     }
+    for (uint8_t i = 0; i < store_.count(); ++i) {
+        uint8_t at = 0;
+        while (at < link_.seen() && strcmp(link_.network(at).name, store_.network(i).name) != 0) ++at;
+        if (at < link_.seen()) continue;
+        SeenNetwork &away = view_.seen[view_.seenCount];
+        snprintf(away.name, sizeof(away.name), "%s", store_.network(i).name);
+        away.rssi = 0;
+        away.locked = store_.network(i).password[0] != '\0';
+        view_.known[view_.seenCount++] = true;
+    }
     view_.rememberedCount = store_.count();
     view_.liveAllowed = liveAllowed_;
     view_.liveOn = api_.liveOn();

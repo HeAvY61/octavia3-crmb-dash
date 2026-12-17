@@ -39,6 +39,8 @@ bool extraAmbientAir(const ObdExtraData *all, float &degreesC);
 // Lambda from 01 34, bytes A B, on the scale given by 01 4F, byte A (0 = the usual 2).
 // full: at the end of the scale, so the real lambda may be larger. False: not known.
 bool extraLambda(const ObdExtraData *all, float &lambda, bool &full);
+// V13.7: the answer it comes from, 01 34 or 01 24.
+ObdExtra lambdaSource(const ObdExtraData *all);
 
 // The regeneration bit of an 01 8B answer.
 DpfRegenSignal extraRegenSignal(const ObdExtraData &aftertreatment);

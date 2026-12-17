@@ -97,7 +97,7 @@ def problem(c, seconds):
     return (advice(c, seconds) or "") if c.connected else c.status
 
 
-def watch(recorder, seconds=None, page=None):
+def watch(recorder, seconds=None, page=None, logs=None):
     """Shows the capture until q is pressed twice, the page is closed, the time is over or the recorder stops."""
     print(tr(HELP))
     start, keyboard = time.monotonic(), Keyboard(recorder)
@@ -124,7 +124,7 @@ def watch(recorder, seconds=None, page=None):
                 _above(tr("  WARNING: ") + text)
             last_advice = text
             if page:
-                page.tell(problem(recorder.c, now - start))
+                page.tell(problem(recorder.c, now - start), logs=logs.state() if logs else None)
         width = shutil.get_terminal_size().columns - 1
         typed = keyboard.typed
         text = (tr("note> ") + typed)[-width:] if typed is not None else status_line(recorder.c, rate, start)[:width]

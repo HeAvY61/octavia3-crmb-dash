@@ -1,8 +1,8 @@
 # Cereri si formule
 
-English: [PARAMETERS.md](../en/PARAMETERS.md). Motorul: 2.0 TDI CRMB (EA288), Bosch EDC17C64, MQB.
+English: [PARAMETERS.md](../en/PARAMETERS.md). Motoarele: 2.0 TDI CRMB (EA288), Bosch EDC17C64, MQB; si 1.6 TDI CXXB, care a mers o data, pe 17.12.2026.
 
-Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motorului raspunde. Ea intreaba pe `7DF` (Mode 01) sau pe `7E0` (celelalte); raspunsurile vin pe `7E8`, la 500 kbit/s.
+Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motorului raspunde. Ea intreaba pe `7DF` (Mode 01) sau pe `7E0` (celelalte); raspunsurile vin pe `7E8`, la 500 kbit/s. Calculatorul cutiei automate raspunde si el la cererile standard, pe `7E9`; placa foloseste numai faptul ca raspunde.
 
 `A`, `B`, `C`... sunt octetii de date ai raspunsului. `u16` = 256 x A + B; `s16` este la fel, dar cu semn; `u32` are 4 octeti.
 
@@ -10,10 +10,11 @@ Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motor
 
 | Cuvant | Inteles |
 | --- | --- |
-| **confirmat** | raspunsul si intelesul lui au fost verificate pe un CRMB |
+| **confirmat** | raspunsul si intelesul lui au fost verificate pe o masina |
 | **raspunde** | ECU-ul raspunde si valoarea este plauzibila, dar nu a fost comparata cu VCDS in acelasi moment |
+| **neintrebat** | a raspuns intai alt identificator al aceleiasi valori |
 | **refuzat** | acest ECU raspunde `7F 22 31`, si in sesiunea extinsa |
-| **neincercat** | luat dintr-o lista, niciodata cerut pe un CRMB |
+| **neincercat** | luat dintr-o lista, niciodata cerut pe o masina |
 
 ## Valori standard, Mode 01
 
@@ -32,6 +33,7 @@ Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motor
 | `23` | presiunea din rampa | u16 / 10 | bar |
 | `30` | incalziri de la stergerea erorilor | A | |
 | `33` | presiunea de afara | A | kPa |
+| `24` | lambda, senzorul 1, unde lipseste `34` (CXXB); anuntat, raspunsul nu a fost vazut inca | u16 x scara / 65535 | |
 | `34`, `35` | lambda, senzorii 1 si 2 | u16 x scara / 65535; scara este octetul A din `4F`, de obicei 2 | |
 | `42` | tensiunea la ECU | u16 / 1000 | V |
 | `46` | aerul de afara | A - 40 | C |
@@ -43,25 +45,25 @@ Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motor
 | `78` | temperaturi de evacuare | senzorul 1: octetii B, C; senzorul 3: F, G; senzorul 4: H, I; fiecare u16 / 10 - 40 | C |
 | `8B` | starea regenerarii | vezi `src/obd_extra.h`; **confirmat** la drum, cu o regenerare reala | |
 
-Placa intreaba si ce PID-uri exista (`00`, `20`, `40`, `60`, `80`). Acest ECU nu anunta `2F` (nivel combustibil), `5C` (ulei), `7A` (presiune DPF) si `7C` (temperaturi DPF).
+Placa intreaba si ce PID-uri exista (`00`, `20`, `40`, `60`, `80`). CRMB nu anunta `2F` (nivel combustibil), `5C` (ulei), `7A` (presiune DPF) si `7C` (temperaturi DPF). Nici CXXB nu le anunta, si nici `34`, `62`, `63`, `69`; la `78` are senzorii 1, 2 si 3.
 
 ## Valorile filtrului de particule, serviciul 22
 
-| Valoare | Identificator | Formula | Unitate | Pe CRMB | Sursa |
-| --- | --- | --- | --- | --- | --- |
-| Funingine calculata | `114F` | u16 / 100 | g | raspunde | T6, WC, YG |
-| | `2609`, `208B` | s16 / 100; u16 / 100 | g | refuzat | G7, T6 |
-| Funingine masurata | `114E` | s16 / 100 | g | raspunde | G7 |
-| | `1ABE`, `208C` | s16 / 100 | g | refuzat | G7, T6 |
-| Cenusa | `178C` | u16 / 10 | g | raspunde | T6, WC |
-| | `406C` | u16 / 100 | g | refuzat | T6 |
-| Distanta de la regenerare | `1156` | u32 / 1000 | km | raspunde | G7, YG |
-| | `1ABA`, `208D` | u16 / 10 | km | refuzat | G7, T6 |
-| Presiunea peste filtru | `14F5` | s16 minus offsetul citit cu motorul oprit | hPa | raspunde; creste cu turatia; scara de 1 hPa nu a fost inca comparata | G7 |
-| EGT 4 | `10F9` | u16 / 10 - 273,1 | C | raspunde; arata 0 C cu motorul oprit | G7, T6, WC |
-| EGT 3 | `11B2` | u16 / 10 - 273,1 | C | folosit numai daca `78` nu da nimic | G7, T6, WC |
-| Blocarea regenerarii | `1AC8` | A | | refuzat | G7 |
-| Temperatura uleiului | `11BE` | u16 / 10 - 273,1 | C | raspunde | G7 |
+| Valoare | Identificator | Formula | Unitate | Pe CRMB | Pe CXXB | Sursa |
+| --- | --- | --- | --- | --- | --- | --- |
+| Funingine calculata | `114F` | u16 / 100 | g | raspunde | neintrebat | T6, WC, YG |
+| | `2609`, `208B` | s16 / 100; u16 / 100 | g | refuzat | `2609` refuzat; **`208B` raspunde** | G7, T6 |
+| Funingine masurata | `114E` | s16 / 100 | g | raspunde | neintrebat | G7 |
+| | `1ABE`, `208C` | s16 / 100 | g | refuzat | `1ABE` refuzat; **`208C` raspunde** | G7, T6 |
+| Cenusa | `178C` | u16 / 10 | g | raspunde | neintrebat | T6, WC |
+| | `406C` | u16 / 100 | g | refuzat | **raspunde** | T6 |
+| Distanta de la regenerare | `1156` | u32 / 1000 | km | raspunde | neintrebat | G7, YG |
+| | `1ABA`, `208D` | u16 / 10 | km | refuzat | `1ABA` refuzat; **`208D` raspunde** | G7, T6 |
+| Presiunea peste filtru | `14F5` | s16 minus offsetul citit cu motorul oprit | hPa | raspunde; creste cu turatia; scara de 1 hPa nu a fost inca comparata | refuzat | G7 |
+| EGT 4 | `10F9` | u16 / 10 - 273,1 | C | raspunde; arata 0 C cu motorul oprit | mereu `7F 96`: fara senzor | G7, T6, WC |
+| EGT 3 | `11B2` | u16 / 10 - 273,1 | C | folosit numai daca `78` nu da nimic | neintrebat | G7, T6, WC |
+| Blocarea regenerarii | `1AC8` | A | | refuzat | refuzat | G7 |
+| Temperatura uleiului | `11BE` | u16 / 10 - 273,1 | C | raspunde | refuzat | G7 |
 
 Programul incearca identificatorii unei valori in ordinea din `CANDIDATES`, in `src/obd/tables.h`, si il pastreaza pe primul care raspunde.
 
@@ -76,6 +78,8 @@ Programul incearca identificatorii unei valori in ordinea din `CANDIDATES`, in `
 | DP | 1.4 TDI EA288; acolo `114F` cere sesiunea extinsa | https://github.com/Dvorinka/dashpi |
 
 ## Limitele din spatele culorilor
+
+**Sunt pentru CRMB.** Pe CXXB nu au fost verificate: limita de cenusa, de exemplu, poate fi alta.
 
 Vin dintr-un ghid pentru utilizatorii VCDS, nu de la Skoda sau Volkswagen. Numerele exacte sunt in `src/dpf_analysis.cpp`.
 

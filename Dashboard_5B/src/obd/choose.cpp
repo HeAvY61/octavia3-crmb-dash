@@ -108,6 +108,8 @@ ObdClient::Choice ObdClient::choose(uint32_t nowMs, ObdFocus focus, bool backgro
 
 bool ObdClient::extraAllowed(uint8_t index, uint32_t nowMs) const {
     const ExtraSample &sample = extraSamples_[index];
+    // 01 24 is the same lambda as 01 34, from an ECU with another kind of probe: never both.
+    if (index == static_cast<uint8_t>(ObdExtra::LambdaVoltage) && supported(EXTRA_PIDS[static_cast<uint8_t>(ObdExtra::Lambda)])) return false;
     return supported(EXTRA_PIDS[index]) && static_cast<uint32_t>(nowMs - sample.restFromMs) >= sample.restMs;
 }
 

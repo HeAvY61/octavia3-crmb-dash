@@ -160,6 +160,8 @@ class Model:
             return
         if c.dir == "R" and c.id in (0x7E0, 0x7DF):
             self.say_once("tester", t, "warn", Text("Another tester is asking on the bus; the board is silent while it sees it"))
+        if c.id == 0x7E9 and c.dir == "R" and len(d) > 2 and 2 <= d[0] <= 7 and d[1] == 0x41:
+            self.gears.automatic()
         if c.id != 0x7E8 or c.dir != "R" or c.masked:
             return
         self.last_answer = t

@@ -75,6 +75,23 @@ class Requests(Net):
         self.net.last = int(time.time() * 1000) + 5000
         self.assertEqual(self.board.status()["fw"], "V13.6")
 
+    def test_two_threads_of_this_program_wait_in_line(self):
+        """Otherwise one that asks all the time can overtake the other for ever."""
+        stop, other = threading.Event(), Board(self.net.address, PAIRED, 2)
+
+        def busy():
+            while not stop.is_set():
+                other.status()
+        t = threading.Thread(target=busy)
+        t.start()
+        try:
+            with mock.patch.object(board_api, "ATTEMPTS", 1):
+                for _ in range(40):
+                    self.board.status()
+        finally:
+            stop.set()
+            t.join()
+
     def test_after_a_restart_of_the_board(self):
         self.board.status()
         self.net.restart()

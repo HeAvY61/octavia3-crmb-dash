@@ -170,6 +170,8 @@ void ObdClient::onFrame(uint32_t id, bool extended, const uint8_t *data, uint8_t
         if (id == PHYSICAL_REQUEST_ID) vcds_.request(data, length, nowMs);
         return;
     }
+    // An automatic gearbox answers the functional requests too; a manual one has no computer.
+    if (id == GEARBOX_RESPONSE_ID && length >= 3 && data[0] >= 2 && data[0] <= 7 && data[1] == 0x41) gearboxAnswers_ = true;
     if (id != ENGINE_RESPONSE_ID || length < 3) return;
     if (otherTesterActive(nowMs)) vcds_.reply(data, length, nowMs);
 

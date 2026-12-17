@@ -5,7 +5,7 @@ Used for the capture being written now (follower.py) and for an old one played a
 import can_format as cf
 import i18n
 from app_info import VERSION
-from decode import RATIOS, VALUES
+from decode import VALUES
 from i18n import tr
 
 EVENTS_MAX = 2000           # how many reach the page; it shows them in parts
@@ -27,10 +27,10 @@ def _chart(points, since):
     return chosen[::len(chosen) // CHART_POINTS + 1]
 
 
-def _gears(measured):
+def _gears(gears):
     rows = []
-    for gear, ratio in enumerate(RATIOS, 1):
-        n, total = measured.get(gear, (0, 0.0))
+    for gear, ratio in enumerate(gears.ratios, 1):
+        n, total = gears.measured.get(gear, (0, 0.0))
         rows.append([gear, round(ratio, 1), n, round(total / n, 1) if n else None])
     return rows
 
@@ -51,4 +51,4 @@ def page_state(m, file, age, minutes):
         "frames": m.frames, "bad": m.bad, "lost": m.lost, "board": m.board, "info": m.info,
         "refusals": {tr("{service}, code {code}", service="%02X" % s, code="%02X" % c): n for (s, c), n in m.refusals.items()},
         "trip": {"km": round(m.km, 2), "litres": round(m.litres, 2), "moving_s": int(m.moving_s)},
-        "gears": _gears(m.gears.measured), "playback": None}
+        "gears": _gears(m.gears), "playback": None}

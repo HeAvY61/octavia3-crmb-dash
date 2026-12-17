@@ -198,8 +198,8 @@ private:
 
 extern CanCapture canCapture;
 
-// The only command accepted from USB: a line with the word SHOT saves the screen to
-// the card. Anything else is ignored. Returns true at the end of such a line.
+// The command SHOT from USB: such a line saves the screen to the card. Those for files are
+// in src/usb_files.h; anything else is ignored. Returns true at the end of such a line.
 class UsbCommand {
 public:
     bool feed(char c);
@@ -219,6 +219,17 @@ public:
 protected:
     ~CapturePort() = default;
 };
+
+// Lines written by others in the room that the capture leaves: src/usb_files.h.
+class UsbGuest {
+public:
+    virtual void feed(char c, uint32_t nowMs) = 0;
+    virtual bool poll(CapturePort &port, uint32_t nowMs) = 0;
+
+protected:
+    ~UsbGuest() = default;
+};
+extern std::atomic<UsbGuest *> usbGuest; // set once, from setup()
 
 class UsbWriter {
 public:

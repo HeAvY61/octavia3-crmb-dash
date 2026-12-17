@@ -67,7 +67,7 @@ public:
     void run(ApiJob job, HttpExchange &http);
     void drop(ApiJob job, HttpExchange &http); // nobody can run it now
     bool liveOn() const { return liveTaken_; }
-    bool filesOn() const { return filesTaken_; }
+    bool filesOn() const { return reader_.claimed(); }
 
 private:
     void refuse(HttpExchange &http, const char *word);
@@ -89,7 +89,7 @@ private:
     CanCapture &capture_;
     ApiBoard &board_;
     const char *version_;
-    std::atomic<bool> filesTaken_{false}, liveTaken_{false};
+    std::atomic<bool> liveTaken_{false};
     // The job with files.
     char name_[SHOT_NAME_SIZE] = "";
     uint64_t number_ = 0;

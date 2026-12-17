@@ -2,6 +2,16 @@
 
 Dates are day.month.year. Versions before V13.6 were not published.
 
+## V13.7 (17.12.2026)
+
+- A second engine and an automatic gearbox: the 1.6 TDI CXXB with the DQ200 G2, after a drive with V13.6. The title of the project changed with it.
+- Consumption also where lambda is at `01 24`; not confirmed on the car yet.
+- The 7 gears of the automatic gearbox, which the board recognises by itself.
+- The PC application 3.5 copies the logs over the USB cable too, without Wi-Fi.
+- "Forget" also for a remembered network that is not seen.
+- Fixed in the PC application: two requests sent at the same time could overtake each other until one failed.
+- Two new columns at the end of the log. Details: [docs/en/V13.7.md](docs/en/V13.7.md).
+
 ## V13.6 (17.12.2026)
 
 - The Connection page: the board enters a Wi-Fi network and takes the time from the internet. Wi-Fi is off until you turn it on.

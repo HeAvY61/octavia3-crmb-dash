@@ -44,6 +44,18 @@ static void every_gear_is_found_and_needs_time() {
         CHECK(std::fabs(g.measured() - GEAR_RPM_PER_KMH[i]) < 0.01f);
     }
 }
+// V13.7: rpm per km/h, as measured for each gear on the drive of 2026-12-17 (median; speed + 0.25 km/h).
+static void the_automatic_gearbox_of_the_drive() {
+    const float measured[7] = {139.4f, 86.98f, 55.66f, 38.56f, 28.63f, 22.86f, 19.20f}, speeds[7] = {10, 20, 35, 50, 65, 80, 89};
+    for (int i = 0; i < 7; ++i) {
+        CHECK(std::fabs(measured[i] / AUTOMATIC_RPM_PER_KMH[i] - 1) < (i == 0 ? 0.04f : 0.01f));
+        GearEstimator g; g.setAutomatic(true); feed(g, 1000, 4000, measured[i] * (speeds[i] + 0.25f), speeds[i]); CHECK(g.gear() == i + 1);
+        g.reset(); CHECK(g.automatic() && g.gear() == 0);
+    }
+    GearEstimator g; feed(g, 1000, 4000, 19.2f * 89.25f, 89); CHECK(g.gear() != 7); // the table of the manual one: what the board showed that day
+    g.setAutomatic(true); CHECK(g.gear() == 0); feed(g, 4000, 7000, 19.2f * 89.25f, 89); CHECK(g.gear() == 7);
+    g.setAutomatic(true); CHECK(g.gear() == 7); g.setAutomatic(false); CHECK(g.gear() == 0);
+}
 static void no_match_means_no_gear() {
     GearEstimator g;
     feed(g, 1000, 6000, 2500, 77); CHECK(g.gear() == 0); CHECK(g.measured() > 32 && g.measured() < 33); // between III and IV
@@ -197,7 +209,7 @@ static void simulated_drives() {
 }
 
 int main() {
-    constants(); every_gear_is_found_and_needs_time(); no_match_means_no_gear(); clutch_stop_and_lost_data_clear_the_gear();
+    constants(); every_gear_is_found_and_needs_time(); the_automatic_gearbox_of_the_drive(); no_match_means_no_gear(); clutch_stop_and_lost_data_clear_the_gear();
     acceleration_between_samples_is_corrected(); slow_roll_at_idle_is_not_a_gear(); simulated_drives();
     printf("%d checks, %d failed\n", checks, failures); return failures != 0;
 }

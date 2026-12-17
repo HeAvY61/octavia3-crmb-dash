@@ -309,7 +309,8 @@ static bool allowedFrame(const Sent &s) {
     static const uint8_t pids[] = {0x00,0x20,0x40,0x60,0x0C,0x0D,0x04,0x0B,0x05,0x0F,0x5C,0x33,0x42,0x62,0x63,0x01,0x78,0x7A,0x7C,
                                    0x80,0x10,0x23,0x46,0x49,0x69,0x77,0x8B, // V12.8
                                    0x34,0x4F, // V12.9
-                                   0x4C,0x11,0x35,0x1F,0x31,0x30,0x21,0x67}; // V13.3, the study values
+                                   0x4C,0x11,0x35,0x1F,0x31,0x30,0x21,0x67, // V13.3, the study values
+                                   0x24}; // V13.7, lambda where there is no 01 34
     static const uint16_t dids[] = {0x2609,0x208B,0x114F,0x1ABE,0x208C,0x114E,0x406C,0x178C,0x1ABA,0x208D,0x1156,0x1AC8,0x11B2,0x10F9,0x11BE,0x14F5};
     if (s.length != 8) return false;
     if (s.id == 0x7DF) {
@@ -1235,6 +1236,24 @@ static void extras_are_read_slowly_with_every_byte() {
         CHECK(c.extra(ObdExtra::ChargeAir, 90000, d) && d.length == 5 && d.data[1] == 0x46);
     }
 }
+// V13.7: the 1.6 TDI with an automatic gearbox, masks and answers as received on 2026-12-17.
+static void useAutomaticCar(Ecu &e) {
+    e.data(0x0100, {0x98,0x3B,0xA0,0x13}); e.data(0x0120, {0xB8,0x01,0xA0,0x01}); e.data(0x0140, {0xCC,0xD2,0x00,0x01});
+    e.data(0x0160, {0x02,0x00,0x03,0x01}); e.data(0x0180, {0x00,0x20,0x00,0x00});
+    e.data(0x0110, {0x04,0xD2}); e.data(0x0124, {0x10,0x00,0x80,0x00}); e.data(0x014F, {0x20,0,0,0}); e.data(0x018B, {0x01,0,0,0,0,0,0});
+}
+static void the_other_lambda_and_the_gearbox() {
+    reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useAutomaticCar(e); c.setBackground(true); c.setExtras(true);
+    e.run(c, 0, 60000); ObdExtraData d; CHECK(countKey(0x0134) == 0 && countKey(0x0124) >= 13 && countKey(0x0110) >= 13);
+    CHECK(c.extra(ObdExtra::LambdaVoltage, 60000, d) && d.length == 4 && d.data[0] == 0x10 && !c.extra(ObdExtra::Lambda, 60000, d));
+    c.setWishes(OBD_WISH_CONSUMPTION); const size_t n = sent.size(); e.run(c, 60000, 90000); CHECK(countKey(0x0124, n) > 2 * 7 && countKey(0x0134) == 0); // on the screen: more often
+    // Where both are offered only 01 34 is asked, as before.
+    reset(); ObdClient both; both.begin(fakeSend, 0); Ecu g; useCarMasks(g); g.data(0x0120, {0xB0,0x01,0xB8,0x01}); both.setExtras(true); both.setWishes(OBD_WISH_CONSUMPTION); g.run(both, 0, 60000);
+    CHECK(countKey(0x0124) == 0 && countKey(0x0134) >= 13);
+    // The gearbox: any Mode 01 answer from 7E9, and it changes nothing else.
+    CHECK(!c.gearboxAnswers()); float v; rx(c, 0x7E9, {0x03,0x7F,0x01,0x12}, 90001); rx(c, 0x7EA, {0x06,0x41,0x00,0x98,0x18,0x00,0x01}, 90001); rx(c, 0x7E9, {0x06,0x41,0x00,0x98,0x18,0x00,0x01}, 90001, true); CHECK(!c.gearboxAnswers());
+    rx(c, 0x7E8, {0x04,0x41,0x0C,0x10,0x00}, 90002); rx(c, 0x7E9, {0x04,0x41,0x0C,0x0B,0xD4}, 90003); CHECK(c.gearboxAnswers() && c.value(ObdSignal::Rpm, 90003, v) && v == 1024);
+}
 static void extras_do_not_slow_the_main_values_of_a_slow_ecu() {
     for (ObdFocus f : {ObdFocus::None, ObdFocus::Dpf, ObdFocus::Egt, ObdFocus::Car}) for (int broken = 0; broken < 2; ++broken) {
         reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useCarMasks(e); e.step = 130; e.latency = 60; c.setFocus(f); c.setBackground(true); c.setExtras(true);
@@ -1754,7 +1773,7 @@ int main() {
     another_tester_silences_the_session(); tester_between_our_10_03_and_the_reply(); switching_off_closes_once();
     engine_off_closes_after_ten_seconds(); session_that_stops_the_normal_values_is_abandoned();
     session_survives_refused_sends_and_millis_wrap(); learning_mode_logs_sessions_without_secrets();
-    extras_are_read_slowly_with_every_byte(); extras_do_not_slow_the_main_values_of_a_slow_ecu(); extras_are_off_by_default_and_need_the_masks();
+    extras_are_read_slowly_with_every_byte(); the_other_lambda_and_the_gearbox(); extras_do_not_slow_the_main_values_of_a_slow_ecu(); extras_are_off_by_default_and_need_the_masks();
     extras_of_unknown_length_are_kept_raw_and_expire(); refused_extras_rest_for_ten_minutes_and_lost_ones_shortly(); an_extra_that_asks_for_time_is_waited_for();
     air_and_lambda_come_every_four_seconds_one_after_the_other(); the_pressure_is_read_often_with_the_engine_stopped();
     study_values_are_read_and_the_main_ones_keep_their_rhythm(); study_stops_by_itself_when_the_ecu_is_slow_or_refuses();

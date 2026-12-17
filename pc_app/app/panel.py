@@ -10,8 +10,8 @@
 Only the page stays on the screen; closing it stops the program too. With --console the black window stays.
 
 It reads the capture file; it does not open the board's port, so it cannot stop the capture. With
-the board it talks only over Wi-Fi (board_link.py), for the tab "Board". The
-page is seen only from this computer (127.0.0.1) and needs no Internet. The notes written in the
+the board it talks only over Wi-Fi (board_link.py), for the tab "Board"; over the cable the capture
+copies the logs and tells it how far it is. The page is seen only from this computer (127.0.0.1) and needs no Internet. The notes written in the
 page go to <capture>_note.csv, from where the report takes them.
 """
 import argparse
@@ -194,8 +194,8 @@ def main(argv=None):
             window.say(tr("There is nothing to play in {file}", file=path or a.folder), a.hidden)
             if a.hidden:
                 return 1
-    link = BoardLink()
     news = News(sys.stdin.fileno()) if a.from_capture else None
+    link = BoardLink(capture=news)
     if news:
         news.start()
     server, port = start_server(player, a.port, link, news, tab := window.Tab())

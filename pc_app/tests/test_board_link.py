@@ -16,6 +16,7 @@ from test_board import PAIRED, Net
 
 import board_find
 import board_link
+import board_logs
 import board_update
 import i18n
 import panel
@@ -170,7 +171,7 @@ class Logs(Link):
         self.net.card_error_after = None
         self.link.step(0)
         self.assertEqual(self.link.state()["logs"]["copied"], 0)            # not at once
-        with mock.patch.object(board_link, "AGAIN_S", 0):
+        with mock.patch.object(board_logs, "AGAIN_S", 0):
             self.link.step(0)
         s = self.link.state()["logs"]
         self.assertEqual((s["copied"], s["error"]), (2, ""))

@@ -12,6 +12,7 @@ namespace obd {
 constexpr uint32_t REQUEST_ID = 0x7DF;
 constexpr uint32_t PHYSICAL_REQUEST_ID = 0x7E0;
 constexpr uint32_t ENGINE_RESPONSE_ID = 0x7E8;
+constexpr uint32_t GEARBOX_RESPONSE_ID = 0x7E9;
 constexpr uint8_t MODE_01 = 0x01;
 constexpr uint8_t READ_DID = 0x22;
 constexpr uint8_t SESSION_CONTROL = 0x10;

@@ -26,7 +26,7 @@ Three good things come from this:
 
 ## The way of a value
 
-1. **The port** (`serial_port.py`). Opens COM3 for reading only. No function writes to the port; a test checks this. The DTR and RTS lines stay off, so that the board does not restart.
+1. **The port** (`serial_port.py`). Opens COM3. The only thing it can write are the four commands for the files of the card, from [FORMAT_EN.md](FORMAT_EN.md), section 12; a test checks this. The DTR and RTS lines stay off, so that the board does not restart.
    Without a cable, `network_port.py` takes the same lines over Wi-Fi. From here on it does not matter which way they came.
 2. **The recording** (`recorder.py`). Writes the bytes exactly as they come. Between two lines of the board it adds the PC's lines: the time, the notes, the disconnections. Every 2 seconds it asks the disk to save everything.
 3. **The format** (`can_format.py`). Every line has a sequence number, a time and a checksum. A bad line is counted and skipped; a missing number means a loss.
@@ -39,6 +39,8 @@ Three good things come from this:
 
 **The board over Wi-Fi** (the Board tab). `board_link.py` keeps the link on a thread of its own and does one thing at a time: finds the board, copies the logs, sends a version. A log has the ending `.part` until it is whole and checked, so a broken copy never looks like a good one. The language is in [NETWORK_EN.md](NETWORK_EN.md).
 
+**The logs over the cable** (`cable.py`). With a board from V13.7 on, the same logs are copied over USB too, beside the capture. `recorder.py` takes their lines out, so the capture file stays as before. When the cable copies, Wi-Fi leaves the card alone.
+
 The report uses the same steps 3-6, plus the question-answer pairs (`uds.py`), from which it learns the refusals, the sessions and the times.
 
 ## The files
@@ -48,7 +50,7 @@ The report uses the same steps 3-6, plus the question-answer pairs (`uds.py`), f
 | Capture | `capture.py` (the start), `live_page.py` (the link with the page), `console.py` (the black window), `recorder.py`, `serial_port.py` |
 | Live page, program | `panel.py` (the server), `follower.py` (follows the file), `playback.py` (plays an old capture), `page_state.py` (what the page receives), `window.py` (the window of the page, the browsers, the start without the black window), `web_files.py` |
 | Live page, screen | `web\index.html`, `web\style.css`, `web\js\`: `main` (the tabs), `values`, `charts`, `events`, `tables`, `notes`, `playback`, `i18n`, `format`, `dom` |
-| The board over Wi-Fi | `board_api.py` (the requests and the signature), `board_find.py` (finding it and `board.json`), `network_port.py` (live), `board_logs.py`, `board_update.py`, `board_link.py` (for the page), `board.py` (the command line), `web\js\board.js` |
+| The board over Wi-Fi | `board_api.py` (the requests and the signature), `board_find.py` (finding it and `board.json`), `network_port.py` (live), `board_logs.py` (what is copied, for both ways), `cable.py` (over USB), `board_update.py`, `board_link.py` (for the page), `board.py` (the command line), `web\js\board.js` |
 | Calculations | `decode.py`, `live.py`, `engine_state.py` |
 | Protocol | `can_format.py`, `isotp.py`, `uds.py`, `uds_names.py`, `capture_file.py` |
 | Report | `analyze.py` (the start), `report.py`, `report_data.py`, `html_page.py`, `comparison.py`, `correlate.py` |
@@ -89,6 +91,8 @@ Run them from `pc_app`, at any time: they do not open the board's port.
 | `test_panel.py` | the server, the notes, the language, requests coming from elsewhere |
 | `test_playback.py` | the playback: the time, the speed, the moves, the file from the card, the choice of the capture |
 | `test_board.py` | the board over Wi-Fi, with a made-up board: the signature, the pairing, logs broken in the middle, live, damaged or refused versions |
+| `test_cable.py` | the logs over the cable: lost and damaged lines, the engine started, an old board |
+| `test_board_firmware.py` | the same with the real code of the board, over the network and over a made-up cable |
 | `test_board_link.py` | what the Board tab does |
 | `test_report.py` | the report, the comparison, the search for values, the hiding of the keys |
 | `test_languages.py` | every text has its pair, nothing of one language is left in the other |

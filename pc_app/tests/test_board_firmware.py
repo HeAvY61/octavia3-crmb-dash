@@ -28,7 +28,10 @@ import board_logs
 import board_update
 import network_port
 from board_api import Board, BoardError
+from cable import CableLogs
+from capture_file import read_capture
 from recorder import Recorder
+from serial_port import COMMAND, PortLost
 
 COMPILER = shutil.which("g++") or r"C:\Program Files\w64devkit\bin\g++.exe"
 
@@ -64,6 +67,32 @@ def content(size):
     return bytes((i * 2654435761 & 0xFFFFFFFF) >> 24 for i in range(size))
 
 
+class SocketPort:
+    """The cable: as WindowsPort, but to the program built here."""
+
+    def __init__(self, port):
+        self.s = socket.create_connection(("127.0.0.1", port), 5)
+        self.s.settimeout(0.1)
+
+    def read(self):
+        try:
+            data = self.s.recv(65536)
+        except TimeoutError:
+            return b""
+        except OSError as e:
+            raise PortLost(str(e)) from None
+        if not data:
+            raise PortLost("closed")
+        return data
+
+    def write(self, command):
+        assert COMMAND.match(command), command
+        self.s.sendall(command)
+
+    def close(self):
+        self.s.close()
+
+
 class Firmware(Base):
     @classmethod
     def setUpClass(cls):
@@ -78,7 +107,8 @@ class Firmware(Base):
         patch.start()
         self.addCleanup(patch.stop)
         self.p = subprocess.Popen([self.exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-        self.address = "127.0.0.1:" + self.p.stdout.readline().strip()
+        network, *cable = self.p.stdout.readline().split()          # cable: from V13.7 on
+        self.address, self.cable_port = "127.0.0.1:" + network, int(cable[0]) if cable else None
         self.addCleanup(self.p.stdout.close)
         self.addCleanup(self.p.wait)
         self.addCleanup(self.p.kill)
@@ -156,6 +186,66 @@ class Firmware(Base):
         self.assertEqual(len(board_logs.copy_new(self.board, self.logs)), 120)
         self.assertLess(time.monotonic() - started, 60)
         self.assertEqual(board_logs.copy_new(Board(self.address, self.board.key), self.logs), [])
+
+    def cable(self):
+        """The recorder of the application, with a socket in place of the port of the cable."""
+        if self.cable_port is None:
+            self.skipTest("this program has no files over the cable")
+        self.tell("restart V13.7 1", "kept", "can on")
+        recorder = Recorder(lambda: SocketPort(self.cable_port), os.path.join(self.d, "capture_usb.log"), "COM3", 0.05)
+        recorder.start()
+
+        def end():
+            recorder.stop.set()
+            recorder.join(5)
+            recorder.f.close()
+        self.addCleanup(end)
+        logs, limit = CableLogs(recorder, self.logs), time.monotonic() + 30
+        while "by" not in logs.state() and time.monotonic() < limit:
+            time.sleep(0.05)
+        return recorder, logs, end
+
+    def test_the_logs_over_the_cable(self):
+        self.tell("file LOG/20261217_120000.csv 3000001", "file SHOT/DPF_20261217_120000.bmp 70000", "file LOG/CAN_20261217_120000.log 999")
+        recorder, logs, end = self.cable()
+        logs.step()
+        s = logs.state()
+        self.assertEqual((s["by"], s["copied"], s["new"], s["error"]), ("cable", 2, 0, ""))
+        self.assertTrue(self.whole("LOG/20261217_120000.csv", 3000001) and self.whole("SHOT/DPF_20261217_120000.bmp", 70000))
+        self.assertTrue(next(f for f in self.board.files() if f["name"] == "SHOT/DPF_20261217_120000.bmp")["copied"])     # Wi-Fi knows it too
+        end()
+        c = read_capture(recorder.path)                     # the capture that ran meanwhile is whole and has no file in it
+        self.assertEqual((recorder.c.bad, recorder.c.lost, c.lost, c.kinds["BAD"]), (0, 0, 0, 0))
+        self.assertGreater(recorder.c.frames, 100)
+        with open(recorder.path, "rb") as f:
+            self.assertNotIn(b"$L", f.read())
+
+    def test_the_cable_with_the_engine_running(self):
+        self.tell("file LOG/20261217_120000.csv 5000", "engine on")
+        _, logs, _ = self.cable()
+        logs.step()
+        s = logs.state()
+        self.assertEqual((s["copied"], s["new"], s["waits"], s["error"]), (0, 1, True, ""))
+        self.tell("engine off")
+        logs.step()
+        s = logs.state()
+        self.assertEqual((s["copied"], s["new"], s["waits"]), (1, 0, False))
+
+    def test_the_cable_and_the_network_do_not_mix(self):
+        self.tell("file LOG/20261217_120000.csv 3000000")
+        recorder, logs, _ = self.cable()
+        pieces = self.board.file("LOG/20261217_120000.csv")
+        next(pieces)                                        # the network is reading
+        self.refused("taken", recorder.cable.files)
+        pieces.close()
+        for _ in range(100):
+            try:
+                self.assertEqual(len(recorder.cable.files()), 1)
+                break
+            except BoardError:
+                time.sleep(0.1)
+        else:
+            self.fail("the board did not come free")
 
     def test_live(self):
         self.tell("can on")

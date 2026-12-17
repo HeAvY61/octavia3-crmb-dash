@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 590" width="1120" height="590" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.7: o placa, doua masini">
+<title>V13.7: o placa, doua masini</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="590" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.7: o placa, doua masini</text>
+<rect x="24" y="80" width="330" height="190" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="189" y="143" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">2.0 TDI CRMB</text>
+<text x="189" y="163" font-size="14" text-anchor="middle" fill="#1c2733">cutie manuala, 6 trepte</text>
+<text x="189" y="181" font-size="14" text-anchor="middle" fill="#1c2733">lambda: 01 34</text>
+<text x="189" y="200" font-size="14" text-anchor="middle" fill="#1c2733">DPF: 114F, 114E, 178C, 1156</text>
+<text x="189" y="218" font-size="14" text-anchor="middle" fill="#1c2733">ulei si presiune DPF: da</text>
+<rect x="24" y="320" width="330" height="190" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="189" y="383" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">1.6 TDI CXXB</text>
+<text x="189" y="403" font-size="14" text-anchor="middle" fill="#1c2733">cutie DQ200 G2, 7 trepte</text>
+<text x="189" y="421" font-size="14" text-anchor="middle" fill="#1c2733">lambda: 01 24</text>
+<text x="189" y="440" font-size="14" text-anchor="middle" fill="#1c2733">DPF: 208B, 208C, 406C, 208D</text>
+<text x="189" y="458" font-size="14" text-anchor="middle" fill="#1c2733">ulei si presiune DPF: refuzate</text>
+<rect x="450" y="180" width="300" height="230" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="600" y="254" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Placa incearca</text>
+<text x="600" y="273" font-size="14" text-anchor="middle" fill="#1c2733">identificatorii pe rand;</text>
+<text x="600" y="292" font-size="14" text-anchor="middle" fill="#1c2733">il pastreaza pe primul</text>
+<text x="600" y="310" font-size="14" text-anchor="middle" fill="#1c2733">care raspunde</text>
+<text x="600" y="329" font-size="14" text-anchor="middle" fill="#1c2733">7E9 raspunde:</text>
+<text x="600" y="347" font-size="14" text-anchor="middle" fill="#1c2733">cutia este automata</text>
+<rect x="850" y="80" width="246" height="190" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="973" y="143" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">La amandoua</text>
+<text x="973" y="163" font-size="14" text-anchor="middle" fill="#1c2733">turatie, viteza, treapta,</text>
+<text x="973" y="181" font-size="14" text-anchor="middle" fill="#1c2733">apa, evacuare, funingine,</text>
+<text x="973" y="200" font-size="14" text-anchor="middle" fill="#1c2733">cenusa, regenerare,</text>
+<text x="973" y="218" font-size="14" text-anchor="middle" fill="#1c2733">consum, trip</text>
+<rect x="850" y="320" width="246" height="190" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="973" y="393" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Numai la CRMB</text>
+<text x="973" y="412" font-size="14" text-anchor="middle" fill="#1c2733">ulei, presiune DPF,</text>
+<text x="973" y="430" font-size="14" text-anchor="middle" fill="#1c2733">cuplu, EGR</text>
+<text x="973" y="449" font-size="14" text-anchor="middle" fill="#1c2733">limitele culorilor</text>
+<path d="M354,175 L400,175 L400,250 L450,250" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M354,415 L400,415 L400,340 L450,340" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M750,250 L800,250 L800,175 L850,175" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M750,340 L800,340 L800,415 L850,415" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="545" font-size="15" text-anchor="middle" fill="#1c2733">P, R, N si D nu se pot arata: calculatorul cutiei nu spune maneta.</text>
+<text x="560" y="570" font-size="15" text-anchor="middle" fill="#1c2733">Consumul la 1.6 TDI nu este confirmat inca pe masina.</text>
+</svg>

@@ -131,6 +131,7 @@ volatile bool setup_finished = false, picture_drawn = false;
 // ---- What the pages of the network show: a copy, made in the LVGL task.
 NetView net_shown;
 std::atomic<bool> engine_is_off{false}; // written in loop(), also for the network tasks
+UsbFiles usb_files; // the logs over the cable
 
 void read_network_view() {
     if (network != nullptr) network->view(net_shown);

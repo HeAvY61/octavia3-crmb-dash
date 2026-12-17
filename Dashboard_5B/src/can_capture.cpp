@@ -389,7 +389,7 @@ void CanCapture::text(const char *line) {
         clean[length++] = line[i] == '\n' || line[i] == '\r' ? ' ' : line[i];
     clean[length] = '\0';
     // Text must not look like a record or like a line written by the PC.
-    for (const char *mark : {"$F,", "$M,"})
+    for (const char *mark : {"$F,", "$M,", "$L,"})
         for (char *at = strstr(clean, mark); at != nullptr; at = strstr(at, mark)) *at = '_';
     if (strncmp(clean, "#PC,", 4) == 0) clean[0] = '_';
     clean[length++] = '\n';
@@ -431,6 +431,7 @@ void UsbLog::printf(const char *format, ...) {
 // ---- USB ---------------------------------------------------------------------
 
 std::atomic<bool> usbShotRequest{false};
+std::atomic<UsbGuest *> usbGuest{nullptr};
 
 bool UsbCommand::feed(char c) {
     constexpr char COMMAND[] = "SHOT";
@@ -520,9 +521,14 @@ void usbTask(void *) {
     static SerialPort port;
     UsbCommand command;
     for (;;) {
-        for (uint8_t i = 0; i < 64 && Serial.available() > 0; ++i)
-            if (command.feed(static_cast<char>(Serial.read()))) usbShotRequest = true;
-        const bool wrote = usbWriter.poll(canCapture, port, millis());
+        UsbGuest *const guest = usbGuest;
+        for (uint8_t i = 0; i < 64 && Serial.available() > 0; ++i) {
+            const char c = static_cast<char>(Serial.read());
+            if (command.feed(c)) usbShotRequest = true;
+            if (guest != nullptr) guest->feed(c, millis());
+        }
+        bool wrote = usbWriter.poll(canCapture, port, millis());
+        if (guest != nullptr && guest->poll(port, millis())) wrote = true;
         vTaskDelay(pdMS_TO_TICKS(wrote ? 1 : 4));
     }
 }

@@ -1,6 +1,6 @@
 # Contributing
 
-Reports from other cars with the CRMB engine are welcome: which identifiers answer, and the value VCDS shows at the same moment.
+Reports from other cars are welcome, with the CRMB, the CXXB or another engine of the family: the engine code, the gearbox, which identifiers answer, and the value VCDS shows at the same moment.
 
 ## Rules
 

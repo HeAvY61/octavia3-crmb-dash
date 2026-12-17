@@ -7,6 +7,7 @@
 #undef ERROR
 #include "../src/sd_logger.cpp"
 #include "../src/net/api.h"
+#include "../src/usb_files.h"
 #include <chrono>
 #include <cstdio>
 #include <iostream>
@@ -33,11 +34,12 @@ struct World final : ApiBoard {
     std::vector<CopiedList::Entry> copied = std::vector<CopiedList::Entry>(CopiedList::ENTRIES);
     std::vector<CaptureCell> usb = std::vector<CaptureCell>(1024), sd = std::vector<CaptureCell>(1024), net = std::vector<CaptureCell>(CAPTURE_LIVE_CELLS);
     char version[20] = "V13.6"; Api api{access, update, writer.reader, capture, *this, version};
+    UsbFiles usbFiles;
     std::atomic<bool> off{true}, allowed{true}, can{false}, restarting{false}; uint32_t boot = 0x1234ABCD; uint8_t key[SHA256_BYTES]; bool hasKey = false;
     void start() { access.begin(boot, hasKey ? key : nullptr); }
     World() {
         start(); update.begin(memory, version, false); writer.begin(card, rows.data(), events.data(), 16384); writer.setReader(blocks.data(), copied.data());
-        capture.begin(usb.data(), sd.data(), 1024, text.data(), 4096, nowUs); capture.beginLive(net.data(), CAPTURE_LIVE_CELLS);
+        capture.begin(usb.data(), sd.data(), 1024, text.data(), 4096, nowUs); capture.beginLive(net.data(), CAPTURE_LIVE_CELLS); 
     }
     void status(BoardStatus &s) override { s.uptimeS = nowMs() / 1000; s.engineOff = off; s.rssi = -55; s.heapFree = 120000; s.heapMin = 90000; s.card = "ready"; s.cardFreeMb = 28000; s.cardTotalMb = 30000; s.clock = "net"; }
     bool engineOff() override { return off; }
@@ -94,6 +96,35 @@ private:
     SOCKET s_; std::string method_, target_; std::vector<std::pair<std::string, std::string>> headers_; uint32_t left_ = 0, total_ = 0;
 };
 
+// V13.7: the USB cable, as a socket: the same two writers and the same turns as usbTask() of src/can_capture.cpp.
+struct Cable final : CapturePort {
+    SOCKET s = INVALID_SOCKET; bool plugged = true;
+    bool connected() override { return plugged; }
+    size_t room() override { fd_set w; FD_ZERO(&w); FD_SET(s, &w); timeval none{0, 0}; return select(0, nullptr, &w, nullptr, &none) == 1 ? 4096 : 0; }
+    size_t write(const char *data, size_t size) override {
+        for (size_t at = 0; at < size;) { const int n = send(s, data + at, static_cast<int>(size - at), 0); if (n < 1) { plugged = false; break; } at += static_cast<size_t>(n); }
+        return size;
+    }
+};
+static uint16_t listenHere(SOCKET &s) {
+    s = socket(AF_INET, SOCK_STREAM, 0); sockaddr_in address{}; address.sin_family = AF_INET; address.sin_addr.s_addr = htonl(INADDR_LOOPBACK); int size = sizeof(address);
+    if (bind(s, reinterpret_cast<sockaddr *>(&address), size) != 0 || listen(s, 8) != 0) return 0;
+    getsockname(s, reinterpret_cast<sockaddr *>(&address), &size); return ntohs(address.sin_port);
+}
+static void usbTask(SOCKET listener) {
+    static UsbWriter writer;
+    for (;;) {
+        Cable port; port.s = accept(listener, nullptr, nullptr); if (port.s == INVALID_SOCKET) continue;
+        while (port.plugged) {
+            fd_set r; FD_ZERO(&r); FD_SET(port.s, &r); timeval none{0, 0}; char text[64];
+            if (select(0, &r, nullptr, nullptr, &none) == 1) { const int n = recv(port.s, text, sizeof(text), 0); if (n < 1) break; for (int i = 0; i < n; ++i) world.usbFiles.feed(text[i], nowMs()); }
+            bool wrote = writer.poll(world.capture, port, nowMs()); wrote = world.usbFiles.poll(port, nowMs()) || wrote;
+            world.sleep(wrote ? 1 : 4);
+        }
+        closesocket(port.s);
+    }
+}
+
 static bool command(const std::string &line) {
     std::istringstream in(line); std::string what, a; uint32_t n = 0; in >> what >> a >> n;
     if (what == "engine") world.off = a == "off";
@@ -117,10 +148,10 @@ static bool command(const std::string &line) {
 }
 
 int main() {
-    WSADATA data; WSAStartup(MAKEWORD(2, 2), &data); const SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
-    sockaddr_in address{}; address.sin_family = AF_INET; address.sin_addr.s_addr = htonl(INADDR_LOOPBACK); int size = sizeof(address);
-    if (bind(s, reinterpret_cast<sockaddr *>(&address), size) != 0 || listen(s, 8) != 0) return 1;
-    getsockname(s, reinterpret_cast<sockaddr *>(&address), &size); printf("%u\n", ntohs(address.sin_port)); fflush(stdout);
+    WSADATA data; WSAStartup(MAKEWORD(2, 2), &data); SOCKET s, cable; const unsigned network = listenHere(s), usb = listenHere(cable);
+    if (network == 0 || usb == 0) return 1;
+    printf("%u %u\n", network, usb); fflush(stdout); std::thread(usbTask, cable).detach();
+    world.usbFiles.begin(world.writer.reader, []() -> bool { return world.off; }, [] {});
     std::thread([]() { world.cardTask(); }).detach(); std::thread([]() { world.canTask(); }).detach();
     std::thread([s]() {
         for (;;) { const SOCKET one = accept(s, nullptr, nullptr); if (one == INVALID_SOCKET) continue; std::thread([one]() { Connection c(one); if (c.readHead()) world.api.run(world.api.handle(c), c); }).detach(); }

@@ -198,3 +198,25 @@ When the buffer of the card or of the network is at least half full, frames iden
 - What does not fit in the buffer, including a `REPEAT` marker with its frames, is counted in `sd_drop`, as before.
 
 Octavia3 PC 3.0 knows the marker: the grouped frames count as received, not as missing. Version 2.0 reported `n - 1` missing records for every `REPEAT`.
+
+## 12. The files of the card, over the cable (V13.7)
+
+The only thing the PC writes to the board over USB. One command on a line, ended by `\n`; `tag` is two hexadecimal digits chosen by the PC, and the answer carries them back.
+
+| Command | What it asks |
+| --- | --- |
+| `LIST <tag>` | the files, as the same JSON as `GET /v1/logs` in [NETWORK_EN.md](NETWORK_EN.md) |
+| `READ <tag> <folder>/<name> <from>` | a file, from this byte on |
+| `DONE <tag> <folder>/<name> <bytes>` | the PC has the whole file |
+| `STOP` | no more lines |
+
+Any other line is ignored. None of them reaches the car. The answer:
+
+    $L,<tag>,<offset>,<base64>*<CRC>
+    $L,<tag>,END,<bytes>*<CRC>
+    $L,<tag>,NO,<word>*<CRC>
+
+- The CRC is the one from section 1. `offset` and `bytes` are decimal; a line carries at most 177 bytes of the file.
+- `<word>`: `engine` (it is running), `card`, `file`, `busy`, `size`, `taken` (the network reads the card now).
+- These lines have no `seq` and are not part of the capture: Octavia3 PC takes them out and writes the rest to the file. They take only the room the capture leaves.
+- After a lost or damaged line the PC sends `STOP`, then `READ` again from the last good byte.

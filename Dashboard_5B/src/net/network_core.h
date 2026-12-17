@@ -60,9 +60,11 @@ struct NetView {
     int8_t rssi = 0;
     bool searching = false;
     uint32_t searches = 0;
+    // Those of the last search, then the remembered ones that are not here, with rssi 0 (V13.7).
+    static constexpr uint8_t LISTED = WifiLink::SEEN + NetStore::NETWORKS;
     uint8_t seenCount = 0;
-    SeenNetwork seen[WifiLink::SEEN];
-    bool known[WifiLink::SEEN] = {}; // its password is remembered
+    SeenNetwork seen[LISTED];
+    bool known[LISTED] = {}; // its password is remembered
     uint8_t rememberedCount = 0;
     NetTime time = NetTime::None;
     uint32_t timeLocal = 0; // of the last answer; seconds since 2000, the time of the zone

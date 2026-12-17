@@ -114,7 +114,7 @@ def board_state(**changes):
     names = ["LOG/20261216_%02d5959_EV.csv" % i for i in range(40)]
     s = {"link": "ok", "why": "", "address": "octavia-dash.local", "fw": "V13.10-t12", "live": True,
          "info": {"engine": "off", "rssi": -79, "live": {"on": True, "dropped": 123456}},
-         "logs": {"new": 40, "bytes": 123456789, "first": [[n, 10 ** 8] for n in names[:4]], "now": names[0], "done": 10 ** 7, "copied": 40,
+         "logs": {"new": 40, "bytes": 123456789, "first": [[n, 10 ** 8] for n in names[:4]], "now": names[0], "done": 10 ** 7, "copied": 40, "by": "wifi", "waits": False,
                   "error": tr("the board is busy with something else; try again"), "by_itself": True},
          "version": {"files": [["V13.11", 1600000, True], ["V13.6", 1600000, False]], "bad": [["Dashboard_5B.ino.bin", tr("for another chip")]],
                      "before": "", "error": "", "step": "", "target": "", "sent": 0, "size": 0}}
@@ -124,8 +124,13 @@ def board_state(**changes):
 
 
 def first_link():
-    nothing = {"new": 0, "bytes": 0, "first": [], "now": "", "copied": 0, "error": ""}
+    nothing = {"new": 0, "bytes": 0, "first": [], "now": "", "copied": 0, "error": "", "by": "", "old": "V13.6"}
     return board_state(link="found", why=tr("the board speaks another version of this language; update the PC application"), logs=nothing)
+
+
+def by_cable():
+    """Never linked over Wi-Fi: the logs come over the cable all the same."""
+    return board_state(link="none", info={"engine": None}, logs={"by": "cable"})
 
 
 def sending(**more):
@@ -353,6 +358,16 @@ READ_LIVE = r"""<!doctype html><meta charset="utf-8"><iframe src="/#board" style
 </script>"""
 
 
+# The card with the logs: its title, its note, whether the button is off.
+READ_LOGS = r"""<!doctype html><meta charset="utf-8"><iframe src="/#board" style="width:1366px;height:768px"></iframe><script>
+(async () => {
+  const e = id => document.querySelector("iframe").contentDocument?.getElementById(id);
+  await until(() => e("b-logs-note")?.textContent);
+  await answer([e("b-logs").textContent, e("b-logs-note").textContent, e("b-copy").disabled]);
+})();
+</script>"""
+
+
 # Whether the page shows its data.
 OPEN = r"""<!doctype html><meta charset="utf-8"><iframe src="/" style="width:1366px;height:768px"></iframe><script>
 until(() => document.querySelector("iframe").contentDocument?.getElementById("notice")?.textContent).then(answer);
@@ -550,6 +565,24 @@ class Fit(unittest.TestCase):
             for state in (first_link, lambda: board_state(info={"live": {"on": False, "allowed": False, "dropped": 0}}), lambda: board_state(link="lost", why=tr("the board does not answer; is it on and in the same network?")), sending,
                           lambda: sending(step="send", error=tr("the new version did not work; the board went back to the old one"))):
                 self.measure(empty_state, state)
+
+    @in_both_languages
+    def test_the_board_over_the_cable_fits(self):
+        with mock.patch(__name__ + ".TABS", ("board",)):
+            self.measure(empty_state, by_cable)
+
+    def test_the_logs_over_the_cable(self):
+        """Without Wi-Fi: the button works, and an older board says what it needs."""
+        i18n.set_language("en")
+        for state, title, note, disabled in (
+                (by_cable(), "Copying over the cable", "busy", True),
+                (board_state(link="none", info={}, logs={"by": "cable", "now": "", "error": ""}), "40 new", "40 copied", False),
+                (board_state(link="none", info={}, logs={"by": "cable", "now": "", "error": "", "waits": True}), "40 new", "after the engine stops", False),
+                (first_link(), "by cable or Wi-Fi", "only from V13.7 on; the board has V13.6", True)):
+            got = self.in_edge(Fixed(empty_state), READ_LOGS, FixedLink(lambda s=state: s))
+            self.assertIn(title, got[0])
+            self.assertIn(note, got[1])
+            self.assertEqual(got[2], disabled)
 
     def test_live_turned_off_on_the_board(self):
         i18n.set_language("en")

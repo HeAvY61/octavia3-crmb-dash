@@ -11,7 +11,7 @@
  * 8.18 km (7.93 km without it).
  *
  * Consumption: this ECU does not announce the fuel rate (01 5E), so it is calculated from
- * the air flow (01 10) and lambda (01 34): fuel = air / (14.5 * lambda). Never compared
+ * the air flow (01 10) and lambda (01 34, or 01 24 where the ECU has that one): fuel = air / (14.5 * lambda). Never compared
  * with the on-board computer yet. Where lambda is at the end of its scale the real fuel is
  * lower, so the result is then only an upper limit.
  *

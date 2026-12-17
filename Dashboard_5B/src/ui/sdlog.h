@@ -64,6 +64,7 @@ void update_sd_log() {
     row.responses = obdClient.responseCount();
     row.rpmPerKmh = gear_estimator.measured();
     row.gear = gear_estimator.gear();
+    row.automatic = gear_estimator.automatic();
     uint32_t rawAtMs = 0;
     row.hasRawPressure = obdClient.rawPressure(now, row.rawPressure, rawAtMs);
     row.hasRawOffset = true; // the one in use, also before it is measured
@@ -74,7 +75,7 @@ void update_sd_log() {
         return ms > INT32_MAX ? 0U : ms;
     };
     row.airAgeMs = age(ObdExtra::AirFlow);
-    row.lambdaAgeMs = age(ObdExtra::Lambda);
+    row.lambdaAgeMs = age(lambdaSource(row.extras));
     float load = 0;
     uint32_t loadAtMs = 0;
     if (obdClient.sample(ObdSignal::EngineLoad, now, load, loadAtMs)) row.loadAgeMs = now - loadAtMs > INT32_MAX ? 0U : now - loadAtMs;

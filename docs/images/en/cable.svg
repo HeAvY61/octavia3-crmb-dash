@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.7: the logs over the cable">
+<title>V13.7: the logs over the cable</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="480" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.7: the logs over the cable</text>
+<rect x="24" y="90" width="260" height="250" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="154" y="183" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The PC application</text>
+<text x="154" y="203" font-size="14" text-anchor="middle" fill="#1c2733">LIST: which files there are</text>
+<text x="154" y="221" font-size="14" text-anchor="middle" fill="#1c2733">READ: a file</text>
+<text x="154" y="240" font-size="14" text-anchor="middle" fill="#1c2733">DONE: I have all of it</text>
+<text x="154" y="258" font-size="14" text-anchor="middle" fill="#1c2733">STOP</text>
+<rect x="470" y="90" width="290" height="110" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="615" y="141" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">CAN capture</text>
+<text x="615" y="160" font-size="14" text-anchor="middle" fill="#1c2733">goes first on the cable</text>
+<rect x="470" y="230" width="290" height="110" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="615" y="272" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The files of the card</text>
+<text x="615" y="291" font-size="14" text-anchor="middle" fill="#1c2733">only in the room left,</text>
+<text x="615" y="310" font-size="14" text-anchor="middle" fill="#1c2733">only with the engine stopped</text>
+<rect x="880" y="90" width="216" height="110" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="988" y="132" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The car</text>
+<text x="988" y="151" font-size="14" text-anchor="middle" fill="#1c2733">no command from the cable</text>
+<text x="988" y="170" font-size="14" text-anchor="middle" fill="#1c2733">reaches it</text>
+<rect x="880" y="230" width="216" height="110" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="988" y="272" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The card</text>
+<text x="988" y="291" font-size="14" text-anchor="middle" fill="#1c2733">one reader at a time;</text>
+<text x="988" y="310" font-size="14" text-anchor="middle" fill="#1c2733">nothing is deleted</text>
+<path d="M470,145 L284,145" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M284,285 L470,285" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)" marker-start="url(#v)"/>
+<path d="M880,145 L760,145" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M880,285 L760,285" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="400" font-size="15" text-anchor="middle" fill="#1c2733">Each line has a checksum; after a lost line the PC asks from the last good byte.</text>
+<text x="560" y="430" font-size="15" text-anchor="middle" fill="#1c2733">It needs V13.7 on the board. Over Wi-Fi it works as before.</text>
+<text x="377" y="136" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">the board sends</text>
+<text x="377" y="276" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">the PC asks</text>
+<text x="820" y="136" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">CAN</text>
+</svg>

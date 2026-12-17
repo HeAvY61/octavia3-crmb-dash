@@ -13,6 +13,7 @@ import analyze
 import can_format as cf
 import i18n
 import live
+import page_state
 from decode import RATIOS, decode
 from follower import Follower
 
@@ -201,6 +202,24 @@ class Trip(Base):
             m = c.model()
             self.assertEqual(m.v("gear"), gear)
             self.assertAlmostEqual(m.gears.measured[gear][1] / m.gears.measured[gear][0] / ratio, 1, 1)
+
+    def test_gears_of_the_automatic(self):
+        """Known by the answers of its computer, 7E9; the ratios are those measured on the road."""
+        for gear, ratio in enumerate((139.4, 86.98, 55.66, 38.56, 28.63, 22.86, 19.20), 1):
+            c = Car()
+            c.frame("R", 0x7E9, c.frames([0x41, 0x0C, 0x0B, 0xD4])[0])
+            km = 30 if gear < 4 else 80
+            c.drive(ratio * (km + 0.25), km, 3)
+            m = c.model()
+            self.assertEqual(m.v("gear"), gear)
+            self.assertEqual(len(page_state._gears(m.gears)), 7)
+
+    def test_lambda_from_the_other_probe(self):
+        """01 24, from an ECU without 01 34: the 1.6 TDI."""
+        c = Car()
+        c.say(0x41, 0x4F, 0x20, 0, 0, 0)
+        c.say(0x41, 0x24, 0x10, 0, 0x80, 0)
+        self.assertAlmostEqual(c.model().v("lambda"), 2.0, 2)
 
     def test_no_gear(self):
         c = Car()

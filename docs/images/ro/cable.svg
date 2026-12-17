@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.7: jurnalele prin cablu">
+<title>V13.7: jurnalele prin cablu</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="480" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.7: jurnalele prin cablu</text>
+<rect x="24" y="90" width="260" height="250" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="154" y="183" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Aplicatia de PC </text>
+<text x="154" y="203" font-size="14" text-anchor="middle" fill="#1c2733">LIST: ce fisiere sunt</text>
+<text x="154" y="221" font-size="14" text-anchor="middle" fill="#1c2733">READ: un fisier</text>
+<text x="154" y="240" font-size="14" text-anchor="middle" fill="#1c2733">DONE: il am intreg</text>
+<text x="154" y="258" font-size="14" text-anchor="middle" fill="#1c2733">STOP</text>
+<rect x="470" y="90" width="290" height="110" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="615" y="141" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Captura CAN</text>
+<text x="615" y="160" font-size="14" text-anchor="middle" fill="#1c2733">are intaietate pe cablu</text>
+<rect x="470" y="230" width="290" height="110" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="615" y="272" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Fisierele de pe card</text>
+<text x="615" y="291" font-size="14" text-anchor="middle" fill="#1c2733">numai in locul ramas,</text>
+<text x="615" y="310" font-size="14" text-anchor="middle" fill="#1c2733">numai cu motorul oprit</text>
+<rect x="880" y="90" width="216" height="110" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="988" y="132" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Masina  </text>
+<text x="988" y="151" font-size="14" text-anchor="middle" fill="#1c2733">nicio comanda de pe cablu</text>
+<text x="988" y="170" font-size="14" text-anchor="middle" fill="#1c2733">nu ajunge la ea</text>
+<rect x="880" y="230" width="216" height="110" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="988" y="272" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Cardul </text>
+<text x="988" y="291" font-size="14" text-anchor="middle" fill="#1c2733">un singur cititor odata;</text>
+<text x="988" y="310" font-size="14" text-anchor="middle" fill="#1c2733">nimic nu se sterge</text>
+<path d="M470,145 L284,145" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M284,285 L470,285" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)" marker-start="url(#v)"/>
+<path d="M880,145 L760,145" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M880,285 L760,285" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="400" font-size="15" text-anchor="middle" fill="#1c2733">Fiecare rand are o suma de control; dupa un rand pierdut se cere de la ultimul octet bun.</text>
+<text x="560" y="430" font-size="15" text-anchor="middle" fill="#1c2733">Are nevoie de V13.7 pe placa. Prin Wi-Fi merge ca inainte.</text>
+<text x="377" y="136" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">placa trimite</text>
+<text x="377" y="276" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">PC-ul cere</text>
+<text x="820" y="136" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">CAN</text>
+</svg>

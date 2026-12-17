@@ -1,8 +1,8 @@
-# Octavia 3 CRMB Dash
+# Octavia 3 TDI Dash
 
-Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului unei Skoda Octavia 3 (2016, 2.0 TDI CRMB, Bosch EDC17C64, cutie manuala) prin mufa OBD si arata turatia, viteza, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile.
+Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului prin mufa OBD si arata turatia, viteza, treapta, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile. A fost facut pentru o Skoda Octavia 3 (2016) cu 2.0 TDI CRMB si cutie manuala, apoi a mers la drum cu un 1.6 TDI CXXB si cutia automata DQ200; vezi [Motoare si cutii](#motoare-si-cutii).
 
-[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.6](docs/ro/V13.6.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
+[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.7](docs/ro/V13.7.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
 
 ![Pagina principala](docs/images/ro/main.png)
 
@@ -15,14 +15,14 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 
 ## Ce face
 
-- **Pagina principala:** turometru, viteza, treapta calculata, 8 valori alese din Setari, 7 martori.
+- **Pagina principala:** turometru, viteza, treapta calculata (6 la cutia manuala, 7 la cea automata), 8 valori alese din Setari, 7 martori.
 - **DPF:** funingine, cenusa, presiune si distanta de la ultima regenerare, cu un verdict colorat. Cat tine o regenerare, o flacara albastra sta in antetul fiecarei pagini, iar pagina principala iti cere sa nu opresti motorul. Nicio pagina nu se deschide singura.
 - **Regenerari:** lista ultimelor, cu durata, distanta, funinginea si temperatura maxima.
 - **Temperaturile de evacuare**, cu limitele fiecarui senzor.
 - **Trip-uri:** acum, A si B, cu un istoric care se poate goli; consumul este estimat din debitul de aer si lambda.
 - **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB.
 - **Fara masina** arata ultimele valori reale, gri, cu data lor. Viteza, turatia si presiunea vechi nu se arata niciodata.
-- **Wi-Fi**, oprit pana il pornesti tu: ceasul se potriveste singur, PC-ul vede valorile live fara cablu, copiaza jurnalele si propune versiuni noi, care se instaleaza numai dupa ce apesi "Instaleaza" pe placa.
+- **Wi-Fi**, oprit pana il pornesti tu: ceasul se potriveste singur, PC-ul vede valorile live fara cablu, copiaza jurnalele si propune versiuni noi, care se instaleaza numai dupa ce apesi "Instaleaza" pe placa. Jurnalele se copiaza si prin cablul USB, fara Wi-Fi.
 - **Demo:** numai din Setari; trece o data prin pagini cu valori inventate si spune asta.
 - **Ascultare:** nu trimite nimic, deci VCDS poate fi folosit in acelasi timp.
 - Romana si engleza pe ecran; porneste in romana, iar limba se schimba din **Meniu > Setari**.
@@ -45,17 +45,38 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 
 Cele doua poze arata placa adevarata. Celelalte imagini ale ecranului vin dintr-un simulator pe PC, care nu este publicat. Valorile si numele de retele din toate imaginile sunt inventate.
 
+## Motoare si cutii
+
+| | 2.0 TDI CRMB | 1.6 TDI CXXB |
+| --- | --- | --- |
+| ECU-ul motorului | Bosch EDC17C64 | neidentificat |
+| Cutia | manuala, 6 trepte | DQ200 G2, automata, 7 trepte |
+| Incercat pe masina | V13.2: 28 km, o regenerare intreaga | V13.6: un drum; V13.7 a fost scrisa dupa jurnalele lui |
+| Turatie, viteza, apa, admisie, rampa, evacuarea inainte de turbo si inainte de DPF | da | da |
+| Evacuarea dupa DPF | da | nu, motorul nu da o valoare |
+| Funingine, cenusa, distanta de la regenerare, regenerare in curs | da | da, la alti identificatori; placa ii gaseste singura |
+| Treapta | calculata, 1-6 | calculata, 1-7; maneta (P, R, N, D) nu se poate afla |
+| Consumul si trip-urile | da, o estimare | de la V13.7 incolo; inca neconfirmate pe masina |
+| Temperatura uleiului | da | nu, ECU-ul o refuza; placa arata `--` |
+| Presiunea pe filtru | da | nu, refuzata |
+| Cuplu, EGR (numai in jurnal) | da | nu |
+| Culorile si verdictul la DPF si evacuare | facute pentru acest motor | **cu rezerva**: limitele sunt cele de la CRMB |
+
+Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identificatorii cunoscuti si recunoaste cutia automata dupa calculatorul ei. La alt motor poate arata mai putin, sau nimic. Toti identificatorii sunt in [PARAMETRI](docs/ro/PARAMETRI.md).
+
 ## Stadiul proiectului
 
 | Parte | Stadiu |
 | --- | --- |
+| V13.7 pe placa, pe birou | copiaza jurnalele prin cablu cu cam 425 KB pe secunda, aceiasi octeti, cu captura pornita, dar fara masina; intra singura inapoi in reteaua Wi-Fi |
+| V13.7 pe masina | inca nu |
 | V13.6 pe placa, pe birou | 40 de minute fara reporniri, intr-o retea Wi-Fi. Cu un ECU simulat, pagina principala are cam 18 imagini pe secunda, 14 cand se schimba toate valorile; niciun cadru CAN pierdut |
-| V13.6 pe masina | inca nu: valorile live cu tot traficul masinii nu sunt incercate |
-| V13.2 pe masina | doua drumuri, 28 km, unul cu o regenerare intreaga; fara pierderi pe CAN |
+| V13.6 pe masina | un drum cu 1.6 TDI CXXB; valorile live prin Wi-Fi cu tot traficul masinii nu sunt incercate |
+| V13.2 pe masina | doua drumuri cu 2.0 TDI CRMB, 28 km, unul cu o regenerare intreaga; fara pierderi pe CAN |
 | Consumul | o estimare; compar-o cu pompa |
 | Valorile DPF | identificatori din liste publice pentru motoare inrudite; [PARAMETRI](docs/ro/PARAMETRI.md) spune care sunt confirmati |
-| Treptele 1-6 | calculate; masurate pe o masina, cu cel mult 2 % diferenta (putine citiri in 5 si 6) |
-| Alta masina sau alt motor | nu; identificatorii si limitele sunt pentru acest motor |
+| Treptele | calculate. Manuala, 1-6: masurate, cu cel mult 2 % diferenta (putine citiri in 5 si 6). Automata, 2-7: cel mult 1,3 %; a 1-a este cu 4-5 % mai jos |
+| Alta masina sau alt motor | neincercate |
 
 ## Din ce este facut
 
@@ -69,7 +90,7 @@ Cele doua poze arata placa adevarata. Celelalte imagini ale ecranului vin dintr-
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 39 de programe C++ si 222 teste Python, toate pe PC |
+| Testele | 40 de programe C++ si 243 teste Python, toate pe PC |
 
 ## Componente
 
@@ -137,7 +158,7 @@ A doua linie incearca aplicatia de PC si are nevoie de Windows.
 
 ## Aplicatia de PC
 
-[pc_app](pc_app/README.ro.md) inregistreaza ce trimite placa, prin USB sau Wi-Fi, arata valorile live intr-o singura pagina, reda drumurile vechi si face rapoarte. Prin Wi-Fi copiaza si jurnalele de pe card si propune versiuni noi. Nu are nicio comanda spre masina. Ajung Windows si Python 3.12.
+[pc_app](pc_app/README.ro.md) inregistreaza ce trimite placa, prin USB sau Wi-Fi, arata valorile live intr-o singura pagina, copiaza jurnalele de pe card, reda drumurile vechi si face rapoarte. Prin Wi-Fi propune si versiuni noi. Nu are nicio comanda spre masina. Ajung Windows si Python 3.12.
 
 ## Ce si unde
 

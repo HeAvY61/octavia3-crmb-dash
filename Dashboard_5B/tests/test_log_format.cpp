@@ -28,7 +28,7 @@ constexpr size_t SIGNALS = static_cast<size_t>(ObdSignal::OilTempUds); // V13: t
 constexpr size_t FIRST_SIGNAL = 3; // after date, time, uptime_s
 enum After : size_t { LEVEL = FIRST_SIGNAL + SIGNALS, REASON, MISSING, UNCONFIRMED, FRAMES, ERRORS, REQUESTS, RESPONSES, RATIO, GEAR, RAW_PRESSURE, RAW_OFFSET, FIRST_EXTRA,
     RAW_EGR = FIRST_EXTRA + FIRST_STUDY_VALUE, RAW_CHARGE_AIR, RAW_AFTERTREATMENT, RAW_LAMBDA, RAW_LAMBDA_SCALE, OIL_UDS, FIRST_STUDY,
-    RAW_COOLANT_2 = FIRST_STUDY + EXTRA_VALUE_COUNT - FIRST_STUDY_VALUE, RAW_LAMBDA_2, AIR_AGE, LAMBDA_AGE, LOAD_AGE, PAGE, TRIP_METRES, TRIP_FUEL, TRIP_FUEL_METRES, FUEL_NOW, PICTURES, COLUMNS_TOTAL };
+    RAW_COOLANT_2 = FIRST_STUDY + EXTRA_VALUE_COUNT - FIRST_STUDY_VALUE, RAW_LAMBDA_2, AIR_AGE, LAMBDA_AGE, LOAD_AGE, PAGE, TRIP_METRES, TRIP_FUEL, TRIP_FUEL_METRES, FUEL_NOW, PICTURES, RAW_LAMBDA_24, GEARBOX, COLUMNS_TOTAL };
 
 static std::vector<std::string> split(const std::string &line) { // only rows without quotes
     std::vector<std::string> cells(1);
@@ -87,7 +87,7 @@ static void testHeader() {
         "clapeta_ceruta_pct;clapeta_pct;timp_de_la_pornire_s;km_de_la_stergere_erori;incalziri_de_la_stergere_erori;km_cu_martor_aprins;"
         "lichid_racire_2_C;raspuns_01_67_hex;raspuns_01_35_hex;"
         "vechime_aer_s;vechime_lambda_s;vechime_sarcina_s;pagina_nr;trip_distanta_m;trip_motorina_g;trip_metri_cu_motorina;"
-        "consum_acum_g_s;imagini_pe_s\n");
+        "consum_acum_g_s;imagini_pe_s;raspuns_01_24_hex;cutie\n");
     const auto cells = split(headerText());
     CHECK(cells.size() == COLUMNS_TOTAL);
     CHECK(std::set<std::string>(cells.begin(), cells.end()).size() == cells.size());
@@ -112,11 +112,12 @@ static void testExtras() {
     for (size_t i = FIRST_STUDY; i < AIR_AGE; ++i) EQUAL(cells[i], "");
     // V13.3: the study values, after all the old columns.
     set(ObdExtra::ThrottleAsked, {0x80}); set(ObdExtra::Throttle, {0x33}); set(ObdExtra::RunTime, {0x01,0x2C}); set(ObdExtra::ClearedKm, {0x12,0x34});
-    set(ObdExtra::ClearedWarmUps, {0xFF}); set(ObdExtra::WarningKm, {0,0}); set(ObdExtra::Coolant2, {0x03,0x7A,0x50}); set(ObdExtra::Lambda2, {0x80,0,0x7F,0xFF});
+    set(ObdExtra::ClearedWarmUps, {0xFF}); set(ObdExtra::WarningKm, {0,0}); set(ObdExtra::Coolant2, {0x03,0x7A,0x50}); set(ObdExtra::Lambda2, {0x80,0,0x7F,0xFF}); set(ObdExtra::LambdaVoltage, {0x0A,0,0x7F,0xFF});
     cells = split(rowText(row));
     const char *study[] = {"50,2", "20,0", "300", "4660", "255", "0", "40", "03 7A 50", "80 00 7F FF"};
     for (size_t i = FIRST_STUDY; i < AIR_AGE; ++i) EQUAL(cells[i], study[i - FIRST_STUDY]);
     CHECK(sizeof(study) / sizeof(study[0]) == AIR_AGE - FIRST_STUDY); EQUAL(cells[OIL_UDS], "");
+    EQUAL(cells[RAW_LAMBDA_24], "0A 00 7F FF"); EQUAL(cells[GEARBOX], "manuala"); row.automatic = true; EQUAL(split(rowText(row))[GEARBOX], "automata");
 }
 
 // V13.5: what the board already knows, without any request: how old the values of the consumption
@@ -130,7 +131,7 @@ static void testOwnValues() {
     row.hasFuelNow = true; row.fuelNowGs = 0; row.pictures = 18.5f;
     cells = split(rowText(row));
     const char *want[] = {"0,0", "1,2", "15,0", "17", "24400", "1042,3", "24013", "0,000", "18,5"};
-    for (size_t i = AIR_AGE; i < COLUMNS_TOTAL; ++i) EQUAL(cells[i], want[i - AIR_AGE]);
+    for (size_t i = AIR_AGE; i < RAW_LAMBDA_24; ++i) EQUAL(cells[i], want[i - AIR_AGE]);
     row.fuelNowGs = 0.6184f; EQUAL(split(rowText(row))[FUEL_NOW], "0,618");
     row.fuelNowGs = NAN; row.tripFuelG = INFINITY; cells = split(rowText(row)); EQUAL(cells[FUEL_NOW], ""); EQUAL(cells[TRIP_FUEL], "");
 }
@@ -288,14 +289,14 @@ static LogRow widestRow() {
     memset(row.dpfReason, '"', sizeof(row.dpfReason));
     row.dpfLevel = static_cast<uint8_t>(DpfLevel::RegenActive);
     row.canFrames = row.canErrors = row.requests = row.responses = 4294967295u;
-    row.rpmPerKmh = 999999; row.gear = 255;
+    row.rpmPerKmh = 999999; row.gear = 255; row.automatic = true;
     row.airAgeMs = row.lambdaAgeMs = row.loadAgeMs = 4294967294u; row.page = 255; row.tripM = 4294967295u; row.tripFuelG = row.tripFuelM = 999999936.0f;
     row.hasFuelNow = true; row.fuelNowGs = row.pictures = 999999936.0f;
     row.hasRawPressure = row.hasRawOffset = true; row.rawPressure = row.rawOffset = -32768;
     for (size_t i = 0; i < OBD_EXTRA_COUNT; ++i) { // the longest text: raw bytes or decoded values
         row.extras[i].length = i == static_cast<size_t>(ObdExtra::Egr) || i == static_cast<size_t>(ObdExtra::ChargeAir) ||
                                i == static_cast<size_t>(ObdExtra::Lambda) || i == static_cast<size_t>(ObdExtra::LambdaScale) ||
-                               i == static_cast<size_t>(ObdExtra::Coolant2) || i == static_cast<size_t>(ObdExtra::Lambda2) ? 18 :
+                               i == static_cast<size_t>(ObdExtra::LambdaVoltage) || i == static_cast<size_t>(ObdExtra::Coolant2) || i == static_cast<size_t>(ObdExtra::Lambda2) ? 18 :
                                i == static_cast<size_t>(ObdExtra::RunTime) || i == static_cast<size_t>(ObdExtra::ClearedKm) || i == static_cast<size_t>(ObdExtra::WarningKm) ? 2 :
                                i == static_cast<size_t>(ObdExtra::Aftertreatment) ? 7 : i < 2 ? 2 : 1;
         memset(row.extras[i].data, 0xFF, sizeof(row.extras[i].data));
@@ -598,7 +599,7 @@ static void testBufferOverflow() {
     b.run(40000);
     CHECK(b.writer.dropped == dropped && b.writer.written == b.sent - dropped);
     everyRowOnce(b, dropped, __LINE__);
-    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0\n") != std::string::npos); // the last one stayed
+    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0;;manuala\n") != std::string::npos); // the last one stayed
     LineBuffer tiny;
     char data[16];
     tiny.begin(data, sizeof(data));

@@ -35,10 +35,10 @@ In `pc_app\captures`, one file `capture_YYYYMMDD_HHMMSS.log` for every start. Th
 | Tab | What it shows |
 | --- | --- |
 | **Live** | all 36 values in groups (Driving, Temperatures, DPF filter, Air and injection, ECU and battery), 12 charts, the latest events and the field for notes |
-| **Trip and engine** | distance, consumption, the measured gears, the comparison with the car's display, the state of the engine |
+| **Trip and engine** | distance, consumption, the measured gears (6 on the manual gearbox, 7 on the automatic one), the comparison with the car's display, the state of the engine |
 | **Events** | everything that happened, in pages: regenerations, starts, gears, notes, fault codes |
 | **Capture** | the link to the board, lost frames, refusals from the ECU; here you choose an old capture and press **Play** |
-| **Board** | the link over Wi-Fi, the logs on the card, the board's version |
+| **Board** | the link over Wi-Fi, the logs on the card (over the cable too), the board's version |
 
 Everything fits without scrolling from 1240 x 590 up, so also on 1366 x 768 and 1920 x 1080; on a larger window the letters and the buttons grow with it. The line under the title is always there: it says why no data comes (the cable, the port in use, the network), and during a regeneration it turns red and tells you not to stop the engine.
 
@@ -59,7 +59,7 @@ The first time:
 
 After that they find each other.
 
-- **The logs** and the new pictures are copied by themselves to `pc_app\logs`, only with the engine stopped. The PC deletes nothing from the card; the board itself later deletes the logs older than 7 days that were copied. The raw CAN captures, which are large, are taken only with the command from [docs/AUTOMATION_EN.md](docs/AUTOMATION_EN.md).
+- **The logs** and the new pictures are copied by themselves to `pc_app\logs`, only with the engine stopped. Over the cable it works too, without Wi-Fi and without pairing, with firmware V13.7 or newer. The PC deletes nothing from the card; the board itself later deletes the logs older than 7 days that were copied. The raw CAN captures, which are large, are taken only with the command from [docs/AUTOMATION_EN.md](docs/AUTOMATION_EN.md).
 - **A new version:** the `.bin` file is in `pc_app\firmware`. Press **Send to the board**, then **Install** on its screen. If the version does not work, the board goes back to the old one by itself.
 - `board.json` holds the key of the pairing. Give it to nobody; if it was lost, pair the board again.
 - **Forget** breaks the pairing on the PC. It asks for a second press within 4 seconds, so a touch by mistake changes nothing.

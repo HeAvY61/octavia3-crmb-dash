@@ -6,11 +6,15 @@ good one and goes on from where it stopped.
 import msvcrt
 import os
 import re
+import time
 
 from app_info import LOGS_DIR
+from board_api import BoardError, BoardGone
 from i18n import tr
 
 NAME = re.compile(r"(?:LOG|SHOT)/[A-Za-z0-9][A-Za-z0-9_.-]{0,59}\Z")
+AGAIN_S = 60.0          # after a copy that failed
+FILES_SHOWN = 4
 BY_ITSELF = ("log", "events", "shot")           # the raw CAN captures only when asked: up to 256 MB each
 
 
@@ -84,3 +88,43 @@ def copy_file(board, file, folder=LOGS_DIR, progress=lambda done: None):
 def copy_new(board, folder=LOGS_DIR, kinds=BY_ITSELF, progress=lambda file, done: None):
     """Copies everything that is new; returns the paths."""
     return [copy_file(board, f, folder, lambda done, f=f: progress(f, done)) for f in wanted(board.files(), kinds)]
+
+
+class Copier:
+    """The new logs of the card, seen and copied; over Wi-Fi (board_link.py) or over the cable (cable.py)."""
+
+    def __init__(self, folder=LOGS_DIR):
+        self.folder, self.files = folder, []
+        self.now, self.done, self.copied, self.waits = "", 0, 0, False      # waits: the engine is running
+        self.error, self.look_error, self._failed_at = "", "", float("-inf")
+
+    def state(self):
+        new = wanted(self.files)
+        return {"new": len(new), "bytes": sum(f["bytes"] for f in new), "first": [[f["name"], f["bytes"]] for f in new[:FILES_SHOWN]],
+                "now": self.now, "done": self.done, "copied": self.copied, "waits": self.waits, "error": str(self.error or self.look_error)}
+
+    def may_try(self):
+        return time.monotonic() - self._failed_at >= AGAIN_S
+
+    def copy(self, board, progress=lambda: None):
+        """Everything that is new. progress may raise, to stop here; the copy goes on later from the same place."""
+        def went(done):
+            self.done = done
+            progress()
+        try:
+            for f in wanted(self.files):
+                self.now, self.done = f["name"], 0
+                copy_file(board, f, self.folder, went)
+                self.copied += 1
+                self.waits, f["copied"] = False, True
+            self.error = ""
+        except (BoardError, OSError) as e:
+            self.waits = getattr(e, "word", "") == "engine"
+            if self.waits:              # nothing is wrong: it goes on when the engine stops
+                self.error = ""
+                return
+            self.error, self._failed_at = e, time.monotonic()
+            if isinstance(e, BoardGone):
+                raise
+        finally:
+            self.now = ""

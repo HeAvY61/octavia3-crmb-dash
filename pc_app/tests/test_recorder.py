@@ -4,6 +4,7 @@
 """
 import contextlib
 import ctypes
+import glob
 import io
 import os
 import re
@@ -78,9 +79,13 @@ class Port(Base):
         for d in (n, off):
             self.assertEqual((d.BaudRate, d.ByteSize, d.Parity, d.StopBits), (115200, 8, 0, 0))
 
-    def test_only_listens(self):
-        with open(os.path.join(APP, "serial_port.py"), encoding="utf-8") as f:
-            self.assertNotIn("WriteFile", f.read())
+    def test_one_place_writes_to_the_board(self):
+        """What may be written is checked there: test_cable.py."""
+        found = []
+        for path in glob.glob(os.path.join(APP, "*.py")):
+            with open(path, encoding="utf-8") as f:
+                found += [os.path.basename(path)] * f.read().count("k.WriteFile(")
+        self.assertEqual(found, ["serial_port.py"])
 
 
 class Recording(Base):
@@ -328,7 +333,7 @@ class FakePage:
         self.looks -= 1
         return self.looks < 0
 
-    def tell(self, text, bad=False):
+    def tell(self, text, bad=False, logs=None):
         self.told.append((text, bad))
 
 
@@ -343,7 +348,7 @@ class OnlyThePage(Base):
 
     def follow(self, recorder, *pages):
         with mock.patch.object(capture, "LivePage", side_effect=pages):
-            capture.follow_page(recorder, "x.log", "en")
+            capture.follow_page(recorder, "x.log", "en", mock.Mock())
 
     def test_the_page_says_why_nothing_comes(self):
         c = Counters()

@@ -26,7 +26,7 @@ De aici vin trei lucruri bune:
 
 ## Drumul unei valori
 
-1. **Portul** (`serial_port.py`). Deschide COM3 numai pentru citire. Nu exista nicio functie care sa scrie in port; un test verifica asta. Liniile DTR si RTS raman oprite, ca placa sa nu reporneasca.
+1. **Portul** (`serial_port.py`). Deschide COM3. Nu poate scrie decat cele patru comenzi pentru fisierele de pe card, din [FORMAT.md](FORMAT.md), sectiunea 12; un test verifica asta. Liniile DTR si RTS raman oprite, ca placa sa nu reporneasca.
    Fara cablu, `network_port.py` ia aceleasi randuri prin Wi-Fi. De aici mai departe nu conteaza pe unde au venit.
 2. **Inregistrarea** (`recorder.py`). Scrie octetii exact cum vin. Intre doua linii ale placii adauga liniile PC-ului: ora, notele, deconectarile. La 2 secunde cere discului sa salveze tot.
 3. **Formatul** (`can_format.py`). Fiecare linie are numar de ordine, timp si suma de control. O linie stricata este numarata si sarita; un numar lipsa inseamna o pierdere.
@@ -39,6 +39,8 @@ De aici vin trei lucruri bune:
 
 **Placa prin Wi-Fi** (fila Placa). `board_link.py` tine legatura pe un fir al lui si face cate un lucru odata: cauta placa, ia jurnalele, trimite o versiune. Un jurnal sta cu terminatia `.part` pana este intreg si verificat, deci o copie rupta nu arata niciodata ca una buna. Limbajul este in [RETEA.md](RETEA.md).
 
+**Jurnalele prin cablu** (`cable.py`). Cu o placa de la V13.7 incolo, aceleasi jurnale se copiaza si prin USB, langa captura. `recorder.py` le scoate randurile, deci fisierul capturii ramane ca inainte. Cat copiaza cablul, Wi-Fi lasa cardul in pace.
+
 Raportul foloseste aceiasi pasi 3-6, plus perechile intrebare-raspuns (`uds.py`), de unde afla refuzurile, sesiunile si timpii.
 
 ## Fisierele
@@ -48,7 +50,7 @@ Raportul foloseste aceiasi pasi 3-6, plus perechile intrebare-raspuns (`uds.py`)
 | Captura | `capture.py` (pornirea), `live_page.py` (legatura cu panoul), `console.py` (fereastra neagra), `recorder.py`, `serial_port.py` |
 | Panoul | `panel.py` (serverul), `follower.py` (urmareste fisierul), `playback.py` (reda o captura veche), `page_state.py` (ce primeste pagina), `window.py` (fereastra paginii, browserele, pornirea fara fereastra neagra), `web_files.py` |
 | Pagina | `web\index.html`, `web\style.css`, `web\js\`: `main` (filele), `values`, `charts`, `events`, `tables`, `notes`, `playback`, `i18n`, `format`, `dom` |
-| Placa prin Wi-Fi | `board_api.py` (cererile si semnatura), `board_find.py` (gasirea si `board.json`), `network_port.py` (live), `board_logs.py`, `board_update.py`, `board_link.py` (pentru pagina), `board.py` (linia de comanda), `web\js\board.js` |
+| Placa prin Wi-Fi | `board_api.py` (cererile si semnatura), `board_find.py` (gasirea si `board.json`), `network_port.py` (live), `board_logs.py` (ce se copiaza, pe ambele cai), `cable.py` (prin USB), `board_update.py`, `board_link.py` (pentru pagina), `board.py` (linia de comanda), `web\js\board.js` |
 | Calcule | `decode.py`, `live.py`, `engine_state.py` |
 | Protocol | `can_format.py`, `isotp.py`, `uds.py`, `uds_names.py`, `capture_file.py` |
 | Raportul | `analyze.py` (pornirea), `report.py`, `report_data.py`, `html_page.py`, `comparison.py`, `correlate.py` |
@@ -89,6 +91,8 @@ Ruleaza din `pc_app`, oricand: nu deschid portul placii.
 | `test_panel.py` | serverul, notele, limba, cererile venite din alta parte |
 | `test_playback.py` | redarea: timpul, viteza, mutarea, fisierul de pe card, alegerea capturii |
 | `test_board.py` | placa prin Wi-Fi, cu o placa inventata: semnatura, legarea, jurnale rupte la mijloc, live, versiuni stricate sau refuzate |
+| `test_cable.py` | jurnalele prin cablu: randuri pierdute si stricate, motorul pornit, o placa veche |
+| `test_board_firmware.py` | la fel, cu codul adevarat al placii, prin retea si printr-un cablu inventat |
 | `test_board_link.py` | ce face fila Placa |
 | `test_report.py` | raportul, comparatia, cautarea valorilor, ascunderea cheilor |
 | `test_languages.py` | fiecare text are pereche, nimic dintr-o limba nu ramane in cealalta |

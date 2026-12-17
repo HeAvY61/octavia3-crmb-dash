@@ -38,19 +38,21 @@ constexpr uint8_t FIRST_SLOW_PID = 2;
 
 // In the order of ObdExtra.
 inline constexpr uint8_t EXTRA_PIDS[] = {0x10, 0x23, 0x46, 0x49, 0x69, 0x77, 0x8B, 0x34, 0x4F,
-                                         0x4C, 0x11, 0x35, 0x1F, 0x31, 0x30, 0x21, 0x67}; // V13.3
+                                         0x4C, 0x11, 0x35, 0x1F, 0x31, 0x30, 0x21, 0x67, // V13.3
+                                         0x24}; // V13.7
 static_assert(sizeof(EXTRA_PIDS) == OBD_EXTRA_COUNT, "Each ObdExtra needs its PID");
 // 8B every fourth request, so that a regeneration is seen within a few seconds. Air flow and
 // lambda one after the other each 4 s, for the consumption. The outside temperature and the
 // scale of lambda change slowly or never: once in 24 s. V13.5: the rail and the pedal are no
-// longer here, they come with the study values below.
+// longer here, they come with the study values below. V13.7: of the two lambdas only one is asked,
+// see ObdClient::extraAllowed().
 inline constexpr ObdExtra EXTRA_ORDER[] = {
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaScale,
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::Egr,
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::ChargeAir,
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::AmbientTemp,
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::Egr,
-    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::ChargeAir,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::LambdaScale,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::Egr,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::ChargeAir,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::AmbientTemp,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::Egr,
+    ObdExtra::Aftertreatment, ObdExtra::AirFlow, ObdExtra::Lambda, ObdExtra::LambdaVoltage, ObdExtra::ChargeAir,
 };
 constexpr uint8_t EXTRA_ORDER_SIZE = sizeof(EXTRA_ORDER) / sizeof(EXTRA_ORDER[0]);
 // V13.3, one each second: the rail and the pedal change fast, so each comes every 3 s; the two
@@ -147,7 +149,7 @@ struct Wish {
 };
 inline constexpr Wish WISHES[] = {
     {OBD_WISH_CONSUMPTION, 0x10, ObdSignal::Count}, {OBD_WISH_BOOST, 0x0B, ObdSignal::ManifoldPressure},
-    {OBD_WISH_CONSUMPTION, 0x34, ObdSignal::Count}, {OBD_WISH_EGT4, 0, ObdSignal::Egt4},
+    {OBD_WISH_CONSUMPTION, 0x34, ObdSignal::Count}, {OBD_WISH_CONSUMPTION, 0x24, ObdSignal::Count}, {OBD_WISH_EGT4, 0, ObdSignal::Egt4},
     {OBD_WISH_CONSUMPTION, 0x04, ObdSignal::EngineLoad}, {OBD_WISH_EGT3, 0, ObdSignal::Egt3},
     {OBD_WISH_PRESSURE, 0, ObdSignal::DpfPressure}, {OBD_WISH_EGT1, 0, ObdSignal::Egt1},
 };

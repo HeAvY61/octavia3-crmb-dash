@@ -11,7 +11,7 @@
 #include "log_card.h"
 
 /*
- * What the network asks of the card. Only the card task touches the card: the network task leaves
+ * What the network or the USB cable asks of the card. Only the card task touches the card: the other leaves
  * one request here and takes the answer in two blocks of memory, in turn. The card task fills a
  * free block at each of its turns, between its own writes.
  *
@@ -69,6 +69,11 @@ public:
 
     void begin(char *memory) { memory_ = memory; }
 
+    // One asks at a time: the network or the USB cable (src/usb_files.h).
+    bool claim() { return !claimed_.exchange(true); }
+    void leave() { claimed_ = false; }
+    bool claimed() const { return claimed_; }
+
     // ---- The network task. false: the one before has not ended yet.
     // number: File: the first byte; Copied: the size the PC has.
     bool ask(ReadWant want, const char *name, uint64_t number);
@@ -98,6 +103,7 @@ private:
     void give(); // the block being filled is ready
 
     char *memory_ = nullptr;
+    std::atomic<bool> claimed_{false};
     std::atomic<State> state_{State::Idle};
     std::atomic<bool> cancel_{false};
     std::atomic<uint32_t> ready_[2] = {{0}, {0}}; // bytes in the block; 0 = free

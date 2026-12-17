@@ -75,6 +75,7 @@ enum class ObdExtra : uint8_t {
     ClearedWarmUps,// 01 30
     WarningKm,     // 01 21, km with the engine light on
     Coolant2,      // 01 67
+    LambdaVoltage, // 01 24, V13.7: only where the ECU has no 01 34
     Count
 };
 constexpr uint8_t OBD_EXTRA_COUNT = static_cast<uint8_t>(ObdExtra::Count);
@@ -188,6 +189,8 @@ public:
     // those that the ECU announces. From any task; extra() only from loop().
     static constexpr uint32_t EXTRA_TIMEOUT_MS = 30000;
     // When that answer came; only after extra() returned true.
+    // V13.7: a computer of an automatic gearbox has answered (7E9) since the start of the board.
+    bool gearboxAnswers() const { return gearboxAnswers_; }
     uint32_t extraAtMs(ObdExtra which) const { return extraSamples_[static_cast<uint8_t>(which)].atMs; }
     void setExtras(bool enabled) { extras_ = enabled; }
     // V13.3, off by default: one more request each second, for the values that are only studied
@@ -326,6 +329,7 @@ private:
     bool everSent_ = false;
     uint32_t lastSendMs_ = 0;
     volatile bool everOnline_ = false;
+    volatile bool gearboxAnswers_ = false;
     volatile uint32_t lastResponseMs_ = 0;
     volatile bool testerSeen_ = false;
     volatile uint32_t lastTesterMs_ = 0;

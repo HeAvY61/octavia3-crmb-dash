@@ -1,4 +1,4 @@
-"""Writes everything the board sends into the capture file.
+"""Writes everything the board sends into the capture file, without the files of its card ($L, cable.py).
 
 The reading thread writes straight to the file; the screen is another thread. When the window is
 blocked (for example by text selected with the mouse), the capture goes on.
@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 import can_format as cf
 from app_info import VERSION
+from cable import PREFIX, Cable
 from i18n import tr
 from serial_port import PortBusy, PortLost
 
@@ -29,7 +30,7 @@ class Counters:
 
 
 class Recorder(threading.Thread):
-    """open_port: a function without arguments -> an object with read() / close()."""
+    """open_port: a function without arguments -> an object with read() / close() and, on the cable, write()."""
 
     def __init__(self, open_port, path, port_name="", retry_s=0.5):
         super().__init__(daemon=True)
@@ -39,7 +40,9 @@ class Recorder(threading.Thread):
         self.notes = queue.Queue()
         self.stop = threading.Event()
         self.error = None
+        self.cable = Cable()
         self._rest = b""                # unfinished line, only for the counters
+        self._held, self._middle = b"", False   # a line that may be one of the cable; the last byte was not \n
         self._at_start = True           # the last byte in the file is \n
         self._note_waits_since = None
         self._seq = self._t = self._boot = None
@@ -86,6 +89,26 @@ class Recorder(threading.Thread):
             self._pc("NOTE", text, at)
         self._note_waits_since = None
 
+    # ------------------------------------------------- the files of the card
+
+    def _without_files(self, b):
+        b, self._held = self._held + b, b""
+        if PREFIX not in b and b[-1:] != b"$" and b[-2:] != b"$L":
+            self._middle = b[-1:] != b"\n"
+            return b
+        lines = b.split(b"\n")
+        last, kept, starts = lines.pop(), [], not self._middle
+        for line in lines:
+            if starts and line.startswith(PREFIX):
+                self.cable.take(line)
+            else:
+                kept.append(line + b"\n")
+            starts = True
+        if last and starts and PREFIX.startswith(last[:3]) and len(last) < cf.LINE_MAX:
+            self._held, last = last, b""
+        self._middle = bool(last) or not starts
+        return b"".join(kept) + last
+
     # ------------------------------------------------------------- counting
 
     def _count(self, b):
@@ -123,6 +146,9 @@ class Recorder(threading.Thread):
     def _receive(self, b):
         # A USB packet often ends in the middle of a line. The PC's lines are put after
         # the last whole line, before the unfinished piece.
+        b = self._without_files(b)
+        if not b:
+            return
         at, before = self.time(), self._t
         self.c.bytes += len(b)
         self._count(b)
@@ -146,6 +172,7 @@ class Recorder(threading.Thread):
             self.c.connected, self.c.status = True, tr("connected")
             self._sync_at = 0.0
             self._pc("PORT", "open")
+            self.cable.opened(hasattr(port, "write"))
             return port
         except PortBusy:
             self.c.status = tr("PORT IN USE by another program (close the Serial Monitor / Arduino)")
@@ -157,7 +184,9 @@ class Recorder(threading.Thread):
 
     def _disconnected(self, why):
         self.c.connected = False
-        self._rest = b""
+        self.cable.lost()
+        self._rest = self._held = b""
+        self._middle = False
         self.c.disconnections += 1
         self._pc("PORT", "lost: %s" % why)
 
@@ -169,6 +198,8 @@ class Recorder(threading.Thread):
                     port = self._connect()
                     continue
                 try:
+                    while not self.cable.commands.empty():
+                        port.write(self.cable.commands.get_nowait())
                     b = port.read()
                 except PortLost as e:
                     port.close()
@@ -184,6 +215,7 @@ class Recorder(threading.Thread):
             self.error = "%s: %s" % (type(e).__name__, e)
             self.c.connected, self.c.status = False, tr("STOPPED: ") + self.error
         finally:
+            self.cable.lost()
             if port is not None:
                 port.close()
 

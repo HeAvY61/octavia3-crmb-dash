@@ -26,6 +26,7 @@ ADDRESS = re.compile(r"([A-Za-z0-9](?:[A-Za-z0-9.-]{0,60}[A-Za-z0-9])?)(?::(\d{1
 
 # The words the board or this PC can give as a reason, as shown to the user.
 WHY = {
+    "cable": Text("the board stopped answering over the cable"),
     "gone": Text("the board does not answer; is it on and in the same network?"),
     "api": Text("the board speaks another version of this language; update the PC application"),
     "key": Text("the board does not know this PC; pair it again"),
@@ -93,6 +94,7 @@ class _Counter:
 
 
 COUNTER = _Counter()
+_turn = threading.Lock()     # the requests of this program reach the board in the order of their numbers
 
 
 ATTEMPTS = 10       # a number that came too late was refused before anything was done: it can be asked again
@@ -162,16 +164,17 @@ class Board:
             self.hello()
         above = 0
         for attempt in range(1, ATTEMPTS + 1):
-            count = COUNTER.next(above)
             boot = self.boot
-            signature = sign(self.key, method, path, boot, count, digest or hashlib.sha256(body).hexdigest())
-            headers = {"X-Dash-Count": str(count), "X-Dash-Sign": signature}
             try:
-                return self._send(method, path, body if length is None else body(), headers, timeout, length)
+                with _turn:
+                    count = COUNTER.next(above)
+                    signature = sign(self.key, method, path, boot, count, digest or hashlib.sha256(body).hexdigest())
+                    headers = {"X-Dash-Count": str(count), "X-Dash-Sign": signature}
+                    return self._send(method, path, body if length is None else body(), headers, timeout, length)
             except BoardError as e:
                 if e.status != 401 or attempt == ATTEMPTS:
                     raise
-                if e.word == "count":               # another program of this PC was faster
+                if e.word == "count":               # another program on this PC was faster
                     above = int(e.data.get("last", 0))
                 elif self.hello()["boot"] == boot:  # not a restart: the key is not good any more
                     raise

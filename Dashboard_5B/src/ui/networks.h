@@ -14,9 +14,10 @@ NetworkRow network_rows[NETWORK_ROWS];
 lv_obj_t *networks_search = nullptr, *networks_more = nullptr, *networks_note = nullptr;
 QuestionBox networks_question;
 char networks_asked[WIFI_NAME_SIZE] = ""; // the network in the question
-// What is on the page now. A search that ends replaces it; nothing else moves the rows.
-SeenNetwork networks_seen[WifiLink::SEEN];
-bool networks_known[WifiLink::SEEN] = {};
+// What is on the page now. A search that ends replaces it; otherwise only a network that is not here
+// goes away, after it was forgotten.
+SeenNetwork networks_seen[NetView::LISTED]; // rssi 0: remembered, but not seen here
+bool networks_known[NetView::LISTED] = {};
 uint8_t networks_count = 0, networks_first = 0;
 uint32_t networks_searches = 0; // the searches ended when the page was filled
 
@@ -35,13 +36,20 @@ void take_networks() {
         networks_searches = net_shown.searches;
         networks_count = net_shown.seenCount;
         for (uint8_t i = 0; i < networks_count; ++i) networks_seen[i] = net_shown.seen[i];
-        if (networks_first >= networks_count) networks_first = 0;
     }
     for (uint8_t i = 0; i < networks_count; ++i) {
         networks_known[i] = false;
         for (uint8_t j = 0; j < net_shown.seenCount; ++j)
             if (strcmp(net_shown.seen[j].name, networks_seen[i].name) == 0) networks_known[i] = net_shown.known[j];
     }
+    uint8_t left = 0;
+    for (uint8_t i = 0; i < networks_count; ++i) {
+        if (networks_seen[i].rssi == 0 && !networks_known[i]) continue;
+        networks_seen[left] = networks_seen[i];
+        networks_known[left++] = networks_known[i];
+    }
+    networks_count = left;
+    if (networks_first >= networks_count) networks_first = 0;
 }
 
 void refresh_networks_page(bool force) {
@@ -56,7 +64,8 @@ void refresh_networks_page(bool force) {
         if (at >= networks_count) continue;
         const bool now = net_joined() && strcmp(net_shown.name, networks_seen[at].name) == 0;
         set_label(row.name, networks_seen[at].name, palette_white);
-        set_label(row.note, now ? tr("connected") : networks_known[at] ? tr("its password is remembered") :
+        set_label(row.note, now ? tr("connected") : networks_seen[at].rssi == 0 ? tr("remembered, not seen here") :
+                            networks_known[at] ? tr("its password is remembered") :
                             networks_seen[at].locked ? tr("with a password") : tr("without a password"),
                   lv_color_hex(now ? COLOR_GOOD : COLOR_CAPTION), true);
         row.bars.show(networks_seen[at].rssi);

@@ -70,8 +70,13 @@ bool extraAirFlow(const ObdExtraData *all, float &gramsPerSecond) { return extra
 
 bool extraAmbientAir(const ObdExtraData *all, float &degreesC) { return extraValue(AMBIENT_FIELD, all, degreesC); }
 
+ObdExtra lambdaSource(const ObdExtraData *all) {
+    return all[static_cast<uint8_t>(ObdExtra::Lambda)].length == 0 && all[static_cast<uint8_t>(ObdExtra::LambdaVoltage)].length != 0 ? ObdExtra::LambdaVoltage
+                                                                                                                                  : ObdExtra::Lambda;
+}
+
 bool extraLambda(const ObdExtraData *all, float &lambda, bool &full) {
-    const ObdExtraData &ratio = all[static_cast<uint8_t>(ObdExtra::Lambda)];
+    const ObdExtraData &ratio = all[static_cast<uint8_t>(lambdaSource(all))];
     const ObdExtraData &scale = all[static_cast<uint8_t>(ObdExtra::LambdaScale)];
     if (ratio.length != 4 || scale.length != 4) return false;
     const uint16_t raw = static_cast<uint16_t>((ratio.data[0] << 8) | ratio.data[1]);
