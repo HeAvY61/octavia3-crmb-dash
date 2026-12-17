@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Octavia3 PC</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/main.js"></script>
+</head>
+<body class="loading">
+<header>
+  <h1>Octavia3 PC</h1>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="live">Live</button>
+    <button role="tab" data-tab="trip">Trip and engine</button>
+    <button role="tab" data-tab="events">Events</button>
+    <button role="tab" data-tab="capture">Capture</button>
+    <button role="tab" data-tab="board">Board</button>
+  </nav>
+  <span id="status" class="warn"></span>
+  <span id="source" class="dim cut"></span>
+  <label id="period" class="dim right">Charts <select id="minutes">
+    <option value="5">5 minutes</option><option value="10" selected>10 minutes</option>
+    <option value="30">30 minutes</option><option value="120">2 hours</option>
+  </select></label>
+  <div id="languages" role="group" aria-label="Language"></div>
+</header>
+<div id="playback" role="group" aria-label="Playback">
+  <b class="warn">Playback</b>
+  <span id="play-name" class="dim"></span>
+  <button id="play-toggle" type="button"></button>
+  <span id="play-from" class="dim"></span>
+  <input id="play-at" type="range" min="0" step="1" aria-label="The moment of the drive">
+  <span id="play-to" class="dim"></span>
+  <b id="play-moment"></b>
+  <span id="play-time" class="dim"></span>
+  <select id="play-speed" aria-label="Speed of playback"></select>
+  <button id="play-close" type="button">Back to live</button>
+</div>
+<div id="notice" role="status"></div>
+
+<main id="live" role="tabpanel">
+  <div id="groups"></div>
+  <div class="lower">
+    <div id="charts"></div>
+    <section class="card log">
+      <form class="note"><input maxlength="200" placeholder="Note: going uphill" aria-label="The text of the note"><button>Write</button></form>
+      <h2><span>Latest events</span> <span class="reply" role="status"></span></h2>
+      <ul id="latest"></ul>
+    </section>
+  </div>
+</main>
+
+<main id="trip" role="tabpanel">
+  <div class="stack">
+    <section class="card"><h2>The trip</h2><table id="trip-table"></table></section>
+    <section class="card"><h2>Gears, rpm per km/h</h2><table id="gears"></table></section>
+  </div>
+  <section class="card">
+    <h2>Comparison with the car's display</h2>
+    <form id="compare">
+      <select aria-label="What the car shows"><option value="average">average, l/100</option><option value="instant">instant, l/100</option><option value="km">km</option><option value="oil">oil, C</option></select>
+      <input inputmode="decimal" maxlength="8" placeholder="5.8" aria-label="The value on the car's display"><button>Compare</button>
+    </form>
+    <p class="dim"><button id="reset" type="button">I have just reset the car's computer</button> <span>The average and the km count from the reset; without it, from the start of the capture.</span></p>
+    <div id="compare-reply" class="dim" role="status"></div>
+    <table id="compare-table"></table>
+  </section>
+  <section class="card">
+    <h2>State of the engine: only measurements, not a verdict</h2>
+    <table id="engine"></table>
+    <p class="dim">Keep the mouse on a row for an explanation.</p>
+  </section>
+</main>
+
+<main id="events" role="tabpanel">
+  <div class="bar">
+    <form class="note"><input maxlength="200" placeholder="Note: going uphill" aria-label="The text of the note"><button>Write</button></form>
+    <span class="dim reply cut" role="status"></span>
+    <span id="page" class="dim right"></span>
+    <button id="older" type="button">Older</button><button id="newer" type="button">Newer</button>
+  </div>
+  <ul id="all-events"></ul>
+</main>
+
+<main id="capture" role="tabpanel">
+  <section class="card"><h2>Link to the board</h2><table id="link"></table></section>
+  <section class="card"><h2>Losses and refusals</h2><table id="losses"></table></section>
+  <section class="card">
+    <h2>Play an old capture, as if you were driving now</h2>
+    <form id="play-form"><select id="captures" aria-label="The capture"></select><button id="play-open">Play</button></form>
+    <p id="play-reply" class="dim" role="status"></p>
+  </section>
+</main>
+
+<main id="board" role="tabpanel">
+  <section class="card">
+    <h2>Link</h2>
+    <div id="b-link" class="big" role="status"></div>
+    <table id="b-link-table"></table>
+    <ul id="b-first" class="steps"></ul>
+    <form id="b-form"><button id="b-go" class="main"></button><input id="b-input" maxlength="62" autocomplete="off"></form>
+    <div class="bar"><button id="b-live" type="button"></button><button id="b-again" type="button">Find again</button><button id="b-forget" type="button">Forget</button></div>
+    <p id="b-why" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>Logs on the card</h2>
+    <div id="b-logs" class="big"></div>
+    <table id="b-logs-table"></table>
+    <div class="bar"><button id="b-copy" type="button" class="main">Copy now</button><button id="b-folder" type="button">Open the folder</button></div>
+    <label class="dim"><input id="b-by-itself" type="checkbox"> Copy by itself with the engine stopped. The PC deletes nothing from the card.</label>
+    <p id="b-logs-note" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>The board's version</h2>
+    <div id="b-new" class="big"></div>
+    <ul id="b-steps" class="steps"></ul>
+    <p id="b-turn" role="status"></p>
+    <form id="b-send-form"><button id="b-send" class="main"></button><select id="b-version" aria-label="The version"></select></form>
+    <button id="b-cancel" type="button">Give up</button>
+  </section>
+</main>
+</body>
+</html>

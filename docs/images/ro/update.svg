@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.6: o versiune noua, cu intoarcere">
+<title>V13.6: o versiune noua, cu intoarcere</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="520" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.6: o versiune noua, cu intoarcere</text>
+<rect x="24" y="90" width="190" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="119" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">PC-ul anunta</text>
+<text x="119" y="146" font-size="14" text-anchor="middle" fill="#1c2733">versiunea, placa,</text>
+<text x="119" y="165" font-size="14" text-anchor="middle" fill="#1c2733">marimea, suma</text>
+<rect x="304" y="90" width="210" height="100" rx="9" fill="#ffeedd" stroke="#c25e00" stroke-width="2"/>
+<text x="409" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">&quot;Instaleaza&quot;</text>
+<text x="409" y="146" font-size="14" text-anchor="middle" fill="#1c2733">apesi pe placa,</text>
+<text x="409" y="165" font-size="14" text-anchor="middle" fill="#1c2733">cu motorul oprit</text>
+<rect x="604" y="90" width="210" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="709" y="118" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Se scrie</text>
+<text x="709" y="137" font-size="14" text-anchor="middle" fill="#1c2733">suma se verifica,</text>
+<text x="709" y="155" font-size="14" text-anchor="middle" fill="#1c2733">ecranul se stinge,</text>
+<text x="709" y="174" font-size="14" text-anchor="middle" fill="#1c2733">apoi langa cea veche</text>
+<rect x="904" y="90" width="192" height="100" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="1000" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Proba, 30 s</text>
+<text x="1000" y="146" font-size="14" text-anchor="middle" fill="#1c2733">ecran, ECU,</text>
+<text x="1000" y="165" font-size="14" text-anchor="middle" fill="#1c2733">driverul CAN</text>
+<path d="M214,140 L304,140" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M514,140 L604,140" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M814,140 L904,140" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="304" y="300" width="510" height="100" rx="9" fill="#f1f3f5" stroke="#5f6b76" stroke-width="2"/>
+<text x="559" y="346" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Ramane versiunea veche</text>
+<text x="559" y="365" font-size="14" text-anchor="middle" fill="#1c2733">setarile, drumurile si istoricul sunt neatinse</text>
+<rect x="904" y="300" width="192" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="1000" y="346" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Pastrata</text>
+<text x="1000" y="365" font-size="14" text-anchor="middle" fill="#1c2733">merge tot</text>
+<path d="M409,190 L409,300" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M709,190 L709,300" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M1030,190 L1030,300" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M950,190 L950,245 L870,245 L870,350 L814,350" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="460" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Intoarcerea nu are nevoie de PC, de cablu sau de tine.</text>
+<text x="859" y="131" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">reporneste</text>
+<text x="409" y="250" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">&quot;Nu acum&quot; sau 5 minute</text>
+<text x="709" y="250" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">fisier stricat, curent taiat</text>
+<text x="1058" y="250" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">bine</text>
+<text x="880" y="280" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">nu merge</text>
+</svg>

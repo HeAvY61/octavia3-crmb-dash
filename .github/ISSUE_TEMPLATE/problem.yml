@@ -1,0 +1,46 @@
+name: Something does not work
+description: A fault on the board, on the screen, in the log or in the PC application. English or Romanian.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach raw captures, logs of the card or VCDS reports, and no photo with the VIN.** They can show the VIN, the mileage and when you drove. Copy only the lines that matter.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Status page, the last line.
+    validations:
+      required: true
+  - type: input
+    id: car
+    attributes:
+      label: Car and engine
+      description: Model, year, engine code, ECU. No VIN and no number plate.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - On a desk, without the car
+        - On the car, with the engine stopped
+        - On a drive
+        - In the PC application
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: There is no VIN, name, place or mileage in what I wrote or attached.
+          required: true

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.4: regenerarea, fara pagina deschisa singura">
+<title>V13.4: regenerarea, fara pagina deschisa singura</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="560" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.4: regenerarea, fara pagina deschisa singura</text>
+<rect x="24" y="190" width="220" height="110" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="134" y="232" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">ECU-ul anunta</text>
+<text x="134" y="251" font-size="14" text-anchor="middle" fill="#1c2733">regenerarea a pornit</text>
+<text x="134" y="270" font-size="14" text-anchor="middle" fill="#1c2733">(semnalul 01 8B)</text>
+<rect x="320" y="80" width="340" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="490" y="117" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Flacara albastra in antet</text>
+<text x="490" y="136" font-size="14" text-anchor="middle" fill="#1c2733">pe toate paginile,</text>
+<text x="490" y="155" font-size="14" text-anchor="middle" fill="#1c2733">cat tine regenerarea</text>
+<rect x="320" y="310" width="340" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="490" y="347" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Mesaj pe pagina principala</text>
+<text x="490" y="366" font-size="14" text-anchor="middle" fill="#1c2733">&quot;Regenerare in curs - nu opri</text>
+<text x="490" y="385" font-size="14" text-anchor="middle" fill="#1c2733">motorul&quot;, 10 s</text>
+<rect x="760" y="80" width="330" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="925" y="126" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Pagina DPF</text>
+<text x="925" y="145" font-size="14" text-anchor="middle" fill="#1c2733">numai daca atingi flacara</text>
+<rect x="760" y="310" width="330" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="925" y="347" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Mesajul se inchide</text>
+<text x="925" y="366" font-size="14" text-anchor="middle" fill="#1c2733">nu mai revine la</text>
+<text x="925" y="385" font-size="14" text-anchor="middle" fill="#1c2733">aceeasi regenerare</text>
+<path d="M244,225 L282,225 L282,130 L320,130" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M244,265 L282,265 L282,360 L320,360" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M660,130 L760,130" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M660,360 L760,360" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="465" font-size="15" text-anchor="middle" fill="#1c2733">Opresti masina cu regenerarea in curs: mesajul mai apare o data, daca nu l-ai inchis.</text>
+<text x="560" y="495" font-size="15" text-anchor="middle" fill="#1c2733">La sfarsit flacara se stinge, iar pagina principala spune &quot;Regenerarea s-a terminat&quot;.</text>
+<text x="560" y="530" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Nicio pagina nu se deschide singura.</text>
+<text x="710" y="122" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">atingere</text>
+<text x="710" y="352" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">atingere</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Desenarea in V13.1: cine lucreaza si cine poate intrerupe">
+<title>Desenarea in V13.1: cine lucreaza si cine poate intrerupe</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="600" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">Desenarea in V13.1: cine lucreaza si cine poate intrerupe</text>
+<rect x="24" y="80" width="250" height="96" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="149" y="115" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">loop(), prioritate 3</text>
+<text x="149" y="134" font-size="14" text-anchor="middle" fill="#1c2733">se trezeste la 10 ms;</text>
+<text x="149" y="153" font-size="14" text-anchor="middle" fill="#1c2733">cel mult 20 cereri pe secunda</text>
+<rect x="435" y="80" width="250" height="96" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="560" y="115" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">LVGL, prioritate 2</text>
+<text x="560" y="134" font-size="14" text-anchor="middle" fill="#1c2733">verifica la 20 ms</text>
+<text x="560" y="153" font-size="14" text-anchor="middle" fill="#1c2733">ce s-a schimbat</text>
+<rect x="846" y="80" width="250" height="96" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="971" y="115" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Panoul</text>
+<text x="971" y="134" font-size="14" text-anchor="middle" fill="#1c2733">o imagine la 48,4 ms,</text>
+<text x="971" y="153" font-size="14" text-anchor="middle" fill="#1c2733">cel mult 20,6 pe secunda</text>
+<path d="M274,128 L435,128" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M685,128 L846,128" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="24" y="220" width="520" height="180" rx="14" fill="#e8f1fd" fill-opacity=".45" stroke="#2563a8" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="38" y="244" font-size="16" text-anchor="start" fill="#2563a8" font-weight="700">Pagina principala</text>
+<rect x="44" y="262" width="230" height="112" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="159" y="296" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">La fiecare imagine</text>
+<text x="159" y="315" font-size="14" text-anchor="middle" fill="#1c2733">acul, turatia,</text>
+<text x="159" y="333" font-size="14" text-anchor="middle" fill="#1c2733">viteza, treapta,</text>
+<text x="159" y="352" font-size="14" text-anchor="middle" fill="#1c2733">martorii</text>
+<rect x="294" y="262" width="230" height="112" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="409" y="305" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">La 0,1 s</text>
+<text x="409" y="324" font-size="14" text-anchor="middle" fill="#1c2733">cele 8 valori,</text>
+<text x="409" y="343" font-size="14" text-anchor="middle" fill="#1c2733">numai ce s-a schimbat</text>
+<rect x="576" y="220" width="520" height="180" rx="14" fill="#ffeedd" fill-opacity=".45" stroke="#c25e00" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="590" y="244" font-size="16" text-anchor="start" fill="#c25e00" font-weight="700">Luminozitatea, fara fir</text>
+<rect x="596" y="262" width="230" height="112" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="711" y="305" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Degetul se misca</text>
+<text x="711" y="324" font-size="14" text-anchor="middle" fill="#1c2733">se deseneaza numai</text>
+<text x="711" y="343" font-size="14" text-anchor="middle" fill="#1c2733">butonul, bara, procentul</text>
+<rect x="846" y="262" width="230" height="112" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="961" y="305" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Sta 0,25 s sau se ridica</text>
+<text x="961" y="324" font-size="14" text-anchor="middle" fill="#1c2733">se deseneaza tot ecranul,</text>
+<text x="961" y="343" font-size="14" text-anchor="middle" fill="#1c2733">o singura data</text>
+<path d="M826,318 L846,318" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M500,176 L500,198 L284,198 L284,220" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M620,176 L620,198 L836,198 L836,220" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="24" y="430" width="1072" height="66" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="560" y="459" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Datele folosite de ambele</text>
+<text x="560" y="478" font-size="14" text-anchor="middle" fill="#1c2733">valoarea si ora ei se citesc din nou daca a venit alta; DEMO porneste si se opreste numai cand LVGL nu lucreaza</text>
+<text x="560" y="535" font-size="15" text-anchor="middle" fill="#1c2733">Fiecare trezire a lui loop() opreste desenul; la 1 ms, ecranul aglomerat cadea la 9 imagini pe secunda.</text>
+<text x="560" y="565" font-size="15" text-anchor="middle" fill="#1c2733">Lista cererilor si pauza de 50 ms dintre ele au ramas neschimbate.</text>
+<text x="354" y="118" font-size="13" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">intrerupe desenul</text>
+<text x="765" y="118" font-size="13" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">asteapta panoul</text>
+</svg>

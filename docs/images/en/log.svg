@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.5: the same requests, better used">
+<title>V13.5: the same requests, better used</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="560" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.5: the same requests, better used</text>
+<rect x="24" y="70" width="320" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="184" y="107" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Air, then lambda</text>
+<text x="184" y="126" font-size="14" text-anchor="middle" fill="#1c2733">each 4 s, at most 1.5 s</text>
+<text x="184" y="145" font-size="14" text-anchor="middle" fill="#1c2733">apart</text>
+<rect x="24" y="220" width="320" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="184" y="257" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Km counter, soot</text>
+<text x="184" y="276" font-size="14" text-anchor="middle" fill="#1c2733">at the start, at the end</text>
+<text x="184" y="295" font-size="14" text-anchor="middle" fill="#1c2733">of a regeneration, at a drop</text>
+<rect x="24" y="370" width="320" height="100" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="184" y="416" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">DPF pressure</text>
+<text x="184" y="435" font-size="14" text-anchor="middle" fill="#1c2733">engine stopped: each second</text>
+<rect x="424" y="70" width="290" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="569" y="116" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Consumption</text>
+<text x="569" y="135" font-size="14" text-anchor="middle" fill="#1c2733">calculated only from pairs</text>
+<rect x="424" y="220" width="290" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="569" y="266" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Regenerations</text>
+<text x="569" y="285" font-size="14" text-anchor="middle" fill="#1c2733">at how many grams they started</text>
+<rect x="424" y="370" width="290" height="100" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="569" y="416" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Pressure offset</text>
+<text x="569" y="435" font-size="14" text-anchor="middle" fill="#1c2733">learned in about 20 s</text>
+<rect x="794" y="70" width="302" height="100" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="945" y="107" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The screen</text>
+<text x="945" y="126" font-size="14" text-anchor="middle" fill="#1c2733">Trip, the main page,</text>
+<text x="945" y="145" font-size="14" text-anchor="middle" fill="#1c2733">Regenerations</text>
+<rect x="794" y="220" width="302" height="250" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="945" y="323" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The card</text>
+<text x="945" y="342" font-size="14" text-anchor="middle" fill="#1c2733">9 new columns: ages, trip,</text>
+<text x="945" y="360" font-size="14" text-anchor="middle" fill="#1c2733">consumption, page, pictures</text>
+<text x="945" y="379" font-size="14" text-anchor="middle" fill="#1c2733">new events: CONTOR</text>
+<path d="M344,120 L424,120" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M344,270 L424,270" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M344,420 L424,420" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M714,120 L794,120" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M714,270 L794,270" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M714,420 L794,420" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="520" font-size="15" text-anchor="middle" fill="#1c2733">No new identifier to the ECU. The rule of the counter comes from the log, it is not guessed.</text>
+</svg>

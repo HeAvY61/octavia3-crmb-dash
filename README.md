@@ -1,0 +1,156 @@
+# Octavia 3 CRMB Dash
+
+A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU of a Skoda Octavia 3 (2016, 2.0 TDI CRMB, Bosch EDC17C64, manual gearbox) through the OBD socket and shows engine speed, road speed, temperatures, the state of the particle filter (DPF), fuel consumption and trips.
+
+[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.6](docs/en/V13.6.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
+
+![Main page](docs/images/en/main.png)
+
+> [!WARNING]
+> This is a hobby project, not a certified instrument. Do not use it as your only speed indication, and do not operate it while driving. Read [SAFETY](docs/en/SAFETY.md) before you connect it. You use it at your own risk.
+
+## What it does
+
+- **Main page:** rev counter, speed, calculated gear, 8 values that you choose in Settings, 7 warning lights.
+- **DPF:** soot, ash, pressure and distance since the last regeneration, with a verdict in colours. While a regeneration runs, a blue flame stays in the header of every page, and the main page asks you to keep the engine running. No page opens by itself.
+- **Regenerations:** the list of the last ones, with duration, distance, soot and the highest temperature.
+- **Exhaust temperatures**, with the limits for each sensor.
+- **Trips:** now, A and B, with a history that can be emptied; consumption estimated from air flow and lambda.
+- **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB.
+- **Without the car** it shows the last real values, in grey, with their date. Old speed, engine speed or pressure are never shown.
+- **Wi-Fi**, off until you turn it on: the clock sets itself, the PC sees the live values without a cable, copies the logs and offers new versions, which are installed only after you touch "Install" on the board.
+- **Demo:** only from Settings; it walks once through the pages with invented values and says so.
+- **Listening mode:** sends nothing at all, so that VCDS can be used at the same time.
+- Romanian and English on the screen. It starts in Romanian; for English: **Meniu > Setari > Limba > English**.
+
+| Car | DPF | Trip |
+| --- | --- | --- |
+| ![Car](docs/images/en/car.png) | ![DPF](docs/images/en/dpf.png) | ![Trip](docs/images/en/trip.png) |
+| **Settings** | **Exhaust** | **Board load** |
+| ![Settings](docs/images/en/settings.png) | ![Exhaust](docs/images/en/egt.png) | ![Board load](docs/images/en/load.png) |
+
+| A regeneration is running | Choosing what the main page shows |
+| --- | --- |
+| ![Regeneration message](docs/images/en/regeneration.png) | ![The places of the main page](docs/images/en/places.png) |
+| **Choosing a value** | **Date and time** |
+| ![The list of values](docs/images/en/values.png) | ![Date and time](docs/images/en/clock.png) |
+| **Without the car: the last real values** | **Regenerations** |
+| ![The last values](docs/images/en/last_values.png) | ![The list of regenerations](docs/images/en/regenerations.png) |
+| **Connection: Wi-Fi, the PC, the logs** | **The PC application** |
+| ![The Connection page](docs/images/en/connection.png) | ![The PC application](docs/images/en/pc_app.png) |
+
+The pictures of the board come from a PC simulator of the screen, which is not published. The values and the names of networks in all the pictures are invented.
+
+## State of the project
+
+| Part | State |
+| --- | --- |
+| V13.6 on the board, on a desk | 40 minutes without restarts, in a Wi-Fi network. With a simulated ECU the main page has about 18 pictures a second, 14 with every value changing; no CAN frame lost |
+| V13.6 on the car | not yet: live values with the full traffic of the car are not tried |
+| V13.2 on the car | two drives, 28 km, one with a complete regeneration; no loss on CAN |
+| Consumption | an estimate; compare it with the pump |
+| Values of the DPF | identifiers from public lists for related engines; see [PARAMETERS](docs/en/PARAMETERS.md) for which ones are confirmed |
+| Gears 1 to 6 | calculated; measured on one car within 2 % (few readings in 5 and 6) |
+| Another car or engine | not supported; the identifiers and the limits are for this engine |
+
+## What it is made with
+
+| Part | What |
+| --- | --- |
+| Board | Waveshare ESP32-S3-Touch-LCD-5B: ESP32-S3-WROOM-1-N16R8, two cores at 240 MHz, 16 MB flash, 8 MB PSRAM |
+| Screen | 5 inch, 1024 x 600, RGB bus; GT911 touch |
+| Also on the board | CAN transceiver, microSD slot, PCF85063A clock, CH422G outputs |
+| Program of the board | C++, Arduino core for ESP32 3.3.12 (ESP-IDF 5.5), FreeRTOS |
+| Screen library | LVGL 8.4.0, with ESP32_Display_Panel 1.0.5 |
+| Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
+| Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
+| PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
+| Tests | 39 C++ programs and 216 Python tests, all on a PC |
+
+## Hardware
+
+- [Waveshare ESP32-S3-Touch-LCD-5B](https://www.waveshare.com/esp32-s3-touch-lcd-5.htm): the 1024 x 600 version ("Upgraded Ver" on the page), with CAN, microSD and PCF85063A clock.
+- An OBD plug with three wires, and a supply that turns off with the ignition.
+- Optional: a microSD card; a wire that lets the program change the light of the screen, see [V13.0](docs/en/V13.0.md#brightness).
+
+| Board | OBD socket |
+| --- | --- |
+| `CAN_H` | pin 6 |
+| `CAN_L` | pin 14 |
+| `GND` | pin 4 or 5 |
+
+Keep the **120 ohm terminator of the board OFF**: the car has its own. Do not feed the board from permanent 12 V: its requests can keep the network of the car awake and drain the battery.
+
+## What it sends to the car
+
+| Frame | To | Why |
+| --- | --- | --- |
+| Mode `01` | `7DF` | standard values |
+| `22` | `7E0` | reads values from a fixed list |
+| `10 03`, `3E 80`, `10 01` | `7E0` | opens, keeps and closes the extended session; can be turned off in Settings |
+| flow control | `7E0` | receives long answers |
+
+There is no code for writing, coding, clearing errors, routines, resets or security access, and contributions that add them are not accepted. When the board sees another tester on the bus it stops asking.
+
+## Building
+
+Arduino core and libraries, in exactly these versions (version 2 of the display libraries and LVGL 9 do not fit). Skip the first line if you already have a configuration:
+
+```powershell
+arduino-cli config init
+arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32@3.3.12
+arduino-cli lib install "lvgl@8.4.0" "ESP32_Display_Panel@1.0.5" "ESP32_IO_Expander@1.1.1" "esp-lib-utils@0.2.3"
+```
+
+The country of the Wi-Fi channels, the time zone and the summer time are set for Romania in `Dashboard_5B/src/config.h` (`WIFI_COUNTRY`, `TIME_ZONE_HOURS`, `TIME_SUMMER_EU`); change them if you live elsewhere.
+
+Then, on Windows, from this folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Dashboard_5B\build.ps1
+powershell -ExecutionPolicy Bypass -File .\Dashboard_5B\build.ps1 -Port COM3
+```
+
+The first command only builds, the second also writes to the board. LVGL looks for its configuration beside its own folder, so the script copies `lv_conf.h` to the `libraries` folder; if another one is there, it keeps it as `lv_conf.h.bak`. The warning "`esp_panel_board_custom_conf.h` file version is outdated" is expected.
+
+In the Arduino IDE, copy `lv_conf.h` yourself and choose: board `ESP32S3 Dev Module`, USB CDC On Boot `Enabled`, USB Mode `Hardware CDC and JTAG`, PSRAM `OPI PSRAM`, flash `16MB`, partitions `16M Flash (3MB APP/9.9MB FATFS)`, Arduino Runs On `Core 1`.
+
+## Tests
+
+The logic has no Arduino in it, so it is tested on a PC. You need Python 3 and `g++`:
+
+```
+python Dashboard_5B/tests/run_tests.py
+python -m unittest discover -s pc_app/tests
+```
+
+The second line tests the PC application and needs Windows.
+
+## The PC application
+
+[pc_app](pc_app/README.md) records what the board sends, over USB or Wi-Fi, shows the values live in one page, plays old drives again and makes reports. Over Wi-Fi it also copies the logs from the card and offers new versions. It has no command for the car. Windows and Python 3.12 are enough.
+
+## Where things are
+
+```text
+Dashboard_5B/               the Arduino sketch
+|-- src/config.h            what each page shows, the menu, the limits: start here
+|-- src/ui/                 the pages; only drawing
+|-- src/*.h, src/*.cpp      the logic: DPF, trips, capture, clock
+|-- src/obd/                the OBD client, in parts
+|-- src/sd/                 the log on the card
+|-- src/net/                Wi-Fi: the connection, the requests of the PC, the updates
+|-- src/ui_text_ro.h        the Romanian texts
+|-- tests/                  PC tests
+\-- fonts/                  fonts, icons and their generators
+docs/                       English and Romanian
+pc_app/                     the PC application
+```
+
+## Licence
+
+[MIT](LICENSE) for the code of this project. Some files have their own licence: see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+
+This project has no connection with Skoda, Volkswagen, Bosch, Ross-Tech or Waveshare. The names are used only to say what it works with.

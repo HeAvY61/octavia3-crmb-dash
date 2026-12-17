@@ -1,0 +1,53 @@
+# Captures, logs and reports: they can contain the VIN, the mileage and the time of drives
+/pc_app/captures/
+/pc_app/logs/
+/pc_app/firmware/
+*_report/
+*_comparison/
+*_raport/
+*_comparatie/
+*.trc
+*.xmt
+captura_*.log
+captura_*.csv
+*_note.csv
+CAN_*.log
+CAN_*.csv
+/LOG/
+*.mp4
+*.pdf
+*.docx
+
+# Build results and backups: the binaries contain the path of the Windows account
+build/
+*.bin
+*.elf
+*.map
+*.zip
+
+# PC tests
+*.exe
+*.o
+*.out
+shot_test.bmp
+
+# Secrets: board.json has the key of the board
+/pc_app/board.json
+/pc_app/settings.json
+.env
+.env.*
+*.pem
+*.key
+
+# Python, editors, system
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+.claude/
+*.bak
+Thumbs.db
+desktop.ini
+.DS_Store

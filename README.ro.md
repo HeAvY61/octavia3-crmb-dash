@@ -1,0 +1,156 @@
+# Octavia 3 CRMB Dash
+
+Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului unei Skoda Octavia 3 (2016, 2.0 TDI CRMB, Bosch EDC17C64, cutie manuala) prin mufa OBD si arata turatia, viteza, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile.
+
+[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.6](docs/ro/V13.6.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
+
+![Pagina principala](docs/images/ro/main.png)
+
+> [!WARNING]
+> Este un proiect de hobby, nu un instrument omologat. Nu il folosi ca singura indicatie a vitezei si nu umbla la el in mers. Citeste [SIGURANTA](docs/ro/SIGURANTA.md) inainte sa o legi. Il folosesti pe raspunderea ta.
+
+## Ce face
+
+- **Pagina principala:** turometru, viteza, treapta calculata, 8 valori alese din Setari, 7 martori.
+- **DPF:** funingine, cenusa, presiune si distanta de la ultima regenerare, cu un verdict colorat. Cat tine o regenerare, o flacara albastra sta in antetul fiecarei pagini, iar pagina principala iti cere sa nu opresti motorul. Nicio pagina nu se deschide singura.
+- **Regenerari:** lista ultimelor, cu durata, distanta, funinginea si temperatura maxima.
+- **Temperaturile de evacuare**, cu limitele fiecarui senzor.
+- **Trip-uri:** acum, A si B, cu un istoric care se poate goli; consumul este estimat din debitul de aer si lambda.
+- **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB.
+- **Fara masina** arata ultimele valori reale, gri, cu data lor. Viteza, turatia si presiunea vechi nu se arata niciodata.
+- **Wi-Fi**, oprit pana il pornesti tu: ceasul se potriveste singur, PC-ul vede valorile live fara cablu, copiaza jurnalele si propune versiuni noi, care se instaleaza numai dupa ce apesi "Instaleaza" pe placa.
+- **Demo:** numai din Setari; trece o data prin pagini cu valori inventate si spune asta.
+- **Ascultare:** nu trimite nimic, deci VCDS poate fi folosit in acelasi timp.
+- Romana si engleza pe ecran; porneste in romana, iar limba se schimba din **Meniu > Setari**.
+
+| Masina | DPF | Trip |
+| --- | --- | --- |
+| ![Masina](docs/images/ro/car.png) | ![DPF](docs/images/ro/dpf.png) | ![Trip](docs/images/ro/trip.png) |
+| **Setari** | **Evacuare** | **Incarcarea placii** |
+| ![Setari](docs/images/ro/settings.png) | ![Evacuare](docs/images/ro/egt.png) | ![Incarcarea placii](docs/images/ro/load.png) |
+
+| O regenerare in curs | Ce arata pagina principala |
+| --- | --- |
+| ![Mesajul de regenerare](docs/images/ro/regeneration.png) | ![Locurile paginii principale](docs/images/ro/places.png) |
+| **Alegerea unei valori** | **Data si ora** |
+| ![Lista de valori](docs/images/ro/values.png) | ![Data si ora](docs/images/ro/clock.png) |
+| **Fara masina: ultimele valori reale** | **Regenerari** |
+| ![Ultimele valori](docs/images/ro/last_values.png) | ![Lista regenerarilor](docs/images/ro/regenerations.png) |
+| **Conexiune: Wi-Fi, PC-ul, jurnalele** | **Aplicatia de PC** |
+| ![Pagina Conexiune](docs/images/ro/connection.png) | ![Aplicatia de PC](docs/images/ro/pc_app.png) |
+
+Imaginile placii vin dintr-un simulator pe PC, care nu este publicat. Valorile si numele de retele din toate imaginile sunt inventate.
+
+## Stadiul proiectului
+
+| Parte | Stadiu |
+| --- | --- |
+| V13.6 pe placa, pe birou | 40 de minute fara reporniri, intr-o retea Wi-Fi. Cu un ECU simulat, pagina principala are cam 18 imagini pe secunda, 14 cand se schimba toate valorile; niciun cadru CAN pierdut |
+| V13.6 pe masina | inca nu: valorile live cu tot traficul masinii nu sunt incercate |
+| V13.2 pe masina | doua drumuri, 28 km, unul cu o regenerare intreaga; fara pierderi pe CAN |
+| Consumul | o estimare; compar-o cu pompa |
+| Valorile DPF | identificatori din liste publice pentru motoare inrudite; [PARAMETRI](docs/ro/PARAMETRI.md) spune care sunt confirmati |
+| Treptele 1-6 | calculate; masurate pe o masina, cu cel mult 2 % diferenta (putine citiri in 5 si 6) |
+| Alta masina sau alt motor | nu; identificatorii si limitele sunt pentru acest motor |
+
+## Din ce este facut
+
+| Parte | Ce |
+| --- | --- |
+| Placa | Waveshare ESP32-S3-Touch-LCD-5B: ESP32-S3-WROOM-1-N16R8, doua nuclee la 240 MHz, 16 MB flash, 8 MB PSRAM |
+| Ecranul | 5 inch, 1024 x 600, magistrala RGB; touch GT911 |
+| Tot pe placa | transceiver CAN, loc de microSD, ceas PCF85063A, iesiri CH422G |
+| Programul placii | C++, nucleul Arduino pentru ESP32 3.3.12 (ESP-IDF 5.5), FreeRTOS |
+| Biblioteca ecranului | LVGL 8.4.0, cu ESP32_Display_Panel 1.0.5 |
+| Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
+| Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
+| Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
+| Testele | 39 de programe C++ si 216 teste Python, toate pe PC |
+
+## Componente
+
+- [Waveshare ESP32-S3-Touch-LCD-5B](https://www.waveshare.com/esp32-s3-touch-lcd-5.htm): varianta de 1024 x 600 ("Upgraded Ver" pe pagina), cu CAN, microSD si ceas PCF85063A.
+- O mufa OBD cu trei fire si o alimentare care se opreste odata cu contactul.
+- Optional: un card microSD; un fir prin care programul poate schimba lumina ecranului, vezi [V13.0](docs/ro/V13.0.md#luminozitatea).
+
+| Placa | Mufa OBD |
+| --- | --- |
+| `CAN_H` | pinul 6 |
+| `CAN_L` | pinul 14 |
+| `GND` | pinul 4 sau 5 |
+
+Tine **terminatorul de 120 ohm al placii pe OFF**: masina il are pe al ei. Nu alimenta placa din 12 V permanent: cererile ei pot tine treaza reteaua masinii si descarca bateria.
+
+## Ce trimite catre masina
+
+| Cadru | Catre | De ce |
+| --- | --- | --- |
+| Mode `01` | `7DF` | valori standard |
+| `22` | `7E0` | citeste valori dintr-o lista fixa |
+| `10 03`, `3E 80`, `10 01` | `7E0` | deschide, pastreaza si inchide sesiunea extinsa; se poate opri din Setari |
+| confirmari de receptie | `7E0` | primeste raspunsurile lungi |
+
+Nu exista cod pentru scriere, codare, stergerea erorilor, rutine, reporniri sau acces de securitate, iar contributiile care le adauga nu se accepta. Cand vede alt tester pe magistrala, placa nu mai intreaba.
+
+## Compilare
+
+Nucleul Arduino si bibliotecile, exact in aceste versiuni (versiunea 2 a bibliotecilor de ecran si LVGL 9 nu se potrivesc). Sari peste prima linie daca ai deja o configuratie:
+
+```powershell
+arduino-cli config init
+arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32@3.3.12
+arduino-cli lib install "lvgl@8.4.0" "ESP32_Display_Panel@1.0.5" "ESP32_IO_Expander@1.1.1" "esp-lib-utils@0.2.3"
+```
+
+Tara canalelor Wi-Fi, fusul orar si ora de vara sunt puse pentru Romania in `Dashboard_5B/src/config.h` (`WIFI_COUNTRY`, `TIME_ZONE_HOURS`, `TIME_SUMMER_EU`); schimba-le daca stai in alta parte.
+
+Apoi, in Windows, din acest folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Dashboard_5B\build.ps1
+powershell -ExecutionPolicy Bypass -File .\Dashboard_5B\build.ps1 -Port COM3
+```
+
+Prima comanda numai compileaza, a doua scrie si pe placa. LVGL isi cauta configuratia langa folderul lui, deci scriptul copiaza `lv_conf.h` in folderul `libraries`; daca acolo este alta, o pastreaza ca `lv_conf.h.bak`. Avertismentul "`esp_panel_board_custom_conf.h` file version is outdated" este normal.
+
+In Arduino IDE, copiaza `lv_conf.h` cu mana si alege: placa `ESP32S3 Dev Module`, USB CDC On Boot `Enabled`, USB Mode `Hardware CDC and JTAG`, PSRAM `OPI PSRAM`, flash `16MB`, partitii `16M Flash (3MB APP/9.9MB FATFS)`, Arduino Runs On `Core 1`.
+
+## Teste
+
+Logica nu depinde de Arduino, deci se testeaza pe PC. Ai nevoie de Python 3 si `g++`:
+
+```
+python Dashboard_5B/tests/run_tests.py
+python -m unittest discover -s pc_app/tests
+```
+
+A doua linie incearca aplicatia de PC si are nevoie de Windows.
+
+## Aplicatia de PC
+
+[pc_app](pc_app/README.ro.md) inregistreaza ce trimite placa, prin USB sau Wi-Fi, arata valorile live intr-o singura pagina, reda drumurile vechi si face rapoarte. Prin Wi-Fi copiaza si jurnalele de pe card si propune versiuni noi. Nu are nicio comanda spre masina. Ajung Windows si Python 3.12.
+
+## Ce si unde
+
+```text
+Dashboard_5B/               sketch-ul Arduino, cu codul in engleza
+|-- src/config.h            ce arata fiecare pagina, meniul, limitele: de aici incepi
+|-- src/ui/                 paginile; numai desen
+|-- src/*.h, src/*.cpp      logica: DPF, trip-uri, captura, ceas
+|-- src/obd/                clientul OBD, pe bucati
+|-- src/sd/                 jurnalul de pe card
+|-- src/net/                Wi-Fi: legatura, cererile PC-ului, actualizarile
+|-- src/ui_text_ro.h        textele in romana
+|-- tests/                  teste pe PC
+\-- fonts/                  fonturi, pictograme si generatoarele lor
+docs/                       engleza si romana
+pc_app/                     aplicatia de PC
+```
+
+## Licenta
+
+[MIT](LICENSE) pentru codul acestui proiect. Unele fisiere au licenta lor: vezi [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+
+Proiectul nu are legatura cu Skoda, Volkswagen, Bosch, Ross-Tech sau Waveshare. Numele spun numai cu ce functioneaza.

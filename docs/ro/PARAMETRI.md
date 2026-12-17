@@ -1,0 +1,94 @@
+# Cereri si formule
+
+English: [PARAMETERS.md](../en/PARAMETERS.md). Motorul: 2.0 TDI CRMB (EA288), Bosch EDC17C64, MQB.
+
+Gateway-ul masinii nu trimite singur aceste valori. Placa intreaba, ECU-ul motorului raspunde. Ea intreaba pe `7DF` (Mode 01) sau pe `7E0` (celelalte); raspunsurile vin pe `7E8`, la 500 kbit/s.
+
+`A`, `B`, `C`... sunt octetii de date ai raspunsului. `u16` = 256 x A + B; `s16` este la fel, dar cu semn; `u32` are 4 octeti.
+
+## Cat suntem de siguri
+
+| Cuvant | Inteles |
+| --- | --- |
+| **confirmat** | raspunsul si intelesul lui au fost verificate pe un CRMB |
+| **raspunde** | ECU-ul raspunde si valoarea este plauzibila, dar nu a fost comparata cu VCDS in acelasi moment |
+| **refuzat** | acest ECU raspunde `7F 22 31`, si in sesiunea extinsa |
+| **neincercat** | luat dintr-o lista, niciodata cerut pe un CRMB |
+
+## Valori standard, Mode 01
+
+| PID | Valoare | Formula | Unitate |
+| --- | --- | --- | --- |
+| `01` | numarul de erori memorate | A si 7F | |
+| `04` | sarcina motorului | A x 100 / 255 | % |
+| `05`, `0F` | apa, aer admisie | A - 40 | C |
+| `0B` | presiune admisie, absoluta | A | kPa |
+| `0C` | turatie | u16 / 4 | rpm |
+| `0D` | viteza | A | km/h |
+| `10` | debit de aer | u16 / 100 | g/s |
+| `11`, `4C` | clapeta, masurata si ceruta | A x 100 / 255 | % |
+| `1F` | timpul de la pornirea motorului | u16 | s |
+| `21`, `31` | distanta cu martorul motor aprins; de la stergerea erorilor | u16 | km |
+| `23` | presiunea din rampa | u16 / 10 | bar |
+| `30` | incalziri de la stergerea erorilor | A | |
+| `33` | presiunea de afara | A | kPa |
+| `34`, `35` | lambda, senzorii 1 si 2 | u16 x scara / 65535; scara este octetul A din `4F`, de obicei 2 | |
+| `42` | tensiunea la ECU | u16 / 1000 | V |
+| `46` | aerul de afara | A - 40 | C |
+| `49` | pedala de acceleratie | A x 100 / 255 | % |
+| `62`, `63` | cuplu; cuplu de referinta | A - 125; u16 | %; Nm |
+| `67` | lichid de racire, senzorul 2 | C - 40 | C |
+| `69` | EGR, cerut si masurat | B, C x 100 / 255 | % |
+| `77` | aerul dupa racitor, 2 senzori | B - 40, C - 40 | C |
+| `78` | temperaturi de evacuare | senzorul 1: octetii B, C; senzorul 3: F, G; senzorul 4: H, I; fiecare u16 / 10 - 40 | C |
+| `8B` | starea regenerarii | vezi `src/obd_extra.h`; **confirmat** la drum, cu o regenerare reala | |
+
+Placa intreaba si ce PID-uri exista (`00`, `20`, `40`, `60`, `80`). Acest ECU nu anunta `2F` (nivel combustibil), `5C` (ulei), `7A` (presiune DPF) si `7C` (temperaturi DPF).
+
+## Valorile filtrului de particule, serviciul 22
+
+| Valoare | Identificator | Formula | Unitate | Pe CRMB | Sursa |
+| --- | --- | --- | --- | --- | --- |
+| Funingine calculata | `114F` | u16 / 100 | g | raspunde | T6, WC, YG |
+| | `2609`, `208B` | s16 / 100; u16 / 100 | g | refuzat | G7, T6 |
+| Funingine masurata | `114E` | s16 / 100 | g | raspunde | G7 |
+| | `1ABE`, `208C` | s16 / 100 | g | refuzat | G7, T6 |
+| Cenusa | `178C` | u16 / 10 | g | raspunde | T6, WC |
+| | `406C` | u16 / 100 | g | refuzat | T6 |
+| Distanta de la regenerare | `1156` | u32 / 1000 | km | raspunde | G7, YG |
+| | `1ABA`, `208D` | u16 / 10 | km | refuzat | G7, T6 |
+| Presiunea peste filtru | `14F5` | s16 minus offsetul citit cu motorul oprit | hPa | raspunde; creste cu turatia; scara de 1 hPa nu a fost inca comparata | G7 |
+| EGT 4 | `10F9` | u16 / 10 - 273,1 | C | raspunde; arata 0 C cu motorul oprit | G7, T6, WC |
+| EGT 3 | `11B2` | u16 / 10 - 273,1 | C | folosit numai daca `78` nu da nimic | G7, T6, WC |
+| Blocarea regenerarii | `1AC8` | A | | refuzat | G7 |
+| Temperatura uleiului | `11BE` | u16 / 10 - 273,1 | C | raspunde | G7 |
+
+Programul incearca identificatorii unei valori in ordinea din `CANDIDATES`, in `src/obd/tables.h`, si il pastreaza pe primul care raspunde.
+
+## Surse
+
+| Cod | Masina | Link |
+| --- | --- | --- |
+| G7 | Golf 7 GTD, cea mai apropiata: MQB, EA288 | https://github.com/SaulGoodman1337/Golf7_GTD_Torque_Custom_PIDS |
+| T6 | VW T6 | https://www.t6forum.com/threads/vw-t6-custom-pid-codes-for-dpf.33964/ |
+| WC | Audi A4 B8 2011 | https://github.com/meatpiHQ/wican-fw/issues/503 |
+| YG | 2.0 TDI CAGA | https://github.com/yangosoft/dpf |
+| DP | 1.4 TDI EA288; acolo `114F` cere sesiunea extinsa | https://github.com/Dvorinka/dashpi |
+
+## Limitele din spatele culorilor
+
+Vin dintr-un ghid pentru utilizatorii VCDS, nu de la Skoda sau Volkswagen. Numerele exacte sunt in `src/dpf_analysis.cpp`.
+
+| Valoare | Normal | Atentie sau critic |
+| --- | --- | --- |
+| Funingine calculata | pana la 23-24 g, cand porneste o regenerare | de la 23 g, rosu de la 30 g; peste 40 g o regenerare inseamna risc de incendiu |
+| Cenusa | 0-65 g | galben peste 65 g, rosu peste 80 g |
+| Presiune, ralanti cald | 3-12 hPa | galben peste 12 hPa (pana la 850 rpm), rosu peste 25 hPa |
+| Presiune, in sarcina | 50-150 hPa | galben peste 150 hPa, rosu peste 250 hPa |
+| EGT 1, inainte de turbo | 400-650 C in sarcina | galben peste 800 C, rosu peste 850 C |
+| EGT 3, inainte de DPF | 150-300 C; 580-650 C in regenerare | galben peste 650 C, rosu peste 750 C |
+| EGT 4, dupa DPF | 130-280 C; 600-680 C in regenerare | galben peste 750 C, rosu peste 800 C |
+
+## Verificarea unei valori cu VCDS
+
+**Numai cu masina parcata.** Leaga VCDS si placa printr-un cablu OBD in Y si deschide **Ascultare** pe placa: ea nu trimite nimic si inregistreaza cererile lui VCDS. Arata in VCDS cate o singura valoare si noteaza trei citiri diferite. Doua citiri dau scara si offsetul, a treia le verifica. Scoate VIN-ul inainte sa publici ceva.

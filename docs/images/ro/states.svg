@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.4: de unde vin valorile">
+<title>V13.4: de unde vin valorile</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="690" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.4: de unde vin valorile</text>
+<rect x="420" y="60" width="280" height="70" rx="9" fill="#f1f3f5" stroke="#5f6b76" stroke-width="2"/>
+<text x="560" y="91" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Asteapta</text>
+<text x="560" y="110" font-size="14" text-anchor="middle" fill="#1c2733">primele 3 s: &quot;--&quot;</text>
+<rect x="40" y="230" width="300" height="120" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="190" y="268" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Valori reale</text>
+<text x="190" y="287" font-size="14" text-anchor="middle" fill="#1c2733">ECU-ul raspunde</text>
+<text x="190" y="305" font-size="14" text-anchor="middle" fill="#1c2733">jurnal, trip, regenerari,</text>
+<text x="190" y="324" font-size="14" text-anchor="middle" fill="#1c2733">martori</text>
+<rect x="420" y="230" width="280" height="120" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="560" y="277" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Ultimele valori</text>
+<text x="560" y="296" font-size="14" text-anchor="middle" fill="#1c2733">gri, cu data in subsol</text>
+<text x="560" y="315" font-size="14" text-anchor="middle" fill="#1c2733">viteza si turatia: &quot;--&quot;</text>
+<rect x="800" y="230" width="280" height="120" rx="9" fill="#ffeedd" stroke="#c25e00" stroke-width="2"/>
+<text x="940" y="277" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Demo</text>
+<text x="940" y="296" font-size="14" text-anchor="middle" fill="#1c2733">13 opriri, circa un minut</text>
+<text x="940" y="315" font-size="14" text-anchor="middle" fill="#1c2733">valori inventate, nesalvate</text>
+<rect x="420" y="450" width="280" height="90" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="560" y="491" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Ascultare</text>
+<text x="560" y="510" font-size="14" text-anchor="middle" fill="#1c2733">placa nu trimite nimic</text>
+<path d="M420,95 L190,95 L190,230" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M560,130 L560,230" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M340,265 L420,265" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M420,320 L340,320" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M700,265 L800,265" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M800,320 L700,320" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M940,350 L940,415 L110,415 L110,350" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M560,450 L560,350" fill="none" stroke="#37474f" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#v)" marker-start="url(#v)"/>
+<rect x="40" y="580" width="1040" height="70" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="560" y="620" font-size="15" text-anchor="middle" fill="#1c2733">ECU-ul are intaietate in orice stare. Numai valorile reale ajung in jurnal, trip, istoricul regenerarilor si martori.</text>
+<text x="300" y="88" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">ECU-ul raspunde</text>
+<text x="600" y="185" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">dupa 3 s</text>
+<text x="380" y="222" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">tace 3 s</text>
+<text x="380" y="376" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">raspunde</text>
+<text x="750" y="222" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">din Setari</text>
+<text x="750" y="376" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">gata, atingere</text>
+<text x="250" y="405" font-size="14" text-anchor="start" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">in Demo raspunde ECU-ul: se deschide pagina principala</text>
+</svg>

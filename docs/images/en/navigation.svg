@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 720" width="1120" height="720" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13 navigation: two main pages, swipes, menu and settings">
+<title>V13 navigation: two main pages, swipes, menu and settings</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="720" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13 navigation: two main pages, swipes, menu and settings</text>
+<rect x="60" y="90" width="260" height="90" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="190" y="131" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Main page</text>
+<text x="190" y="151" font-size="15" text-anchor="middle" fill="#1c2733">gauge, 8 values, 7 lights</text>
+<rect x="440" y="90" width="260" height="90" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="570" y="131" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Car</text>
+<text x="570" y="151" font-size="15" text-anchor="middle" fill="#1c2733">Engine, DPF, EGT</text>
+<path d="M320,120 L440,120" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)" marker-start="url(#v)"/>
+<path d="M320,158 L440,158" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="800" y="70" width="130" height="68" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="865" y="100" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Engine</text>
+<text x="865" y="119" font-size="14" text-anchor="middle" fill="#1c2733">9 values</text>
+<path d="M700,135 L750,135 L750,104 L800,104" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="800" y="150" width="130" height="68" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="865" y="180" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">DPF</text>
+<text x="865" y="199" font-size="14" text-anchor="middle" fill="#1c2733">large values</text>
+<path d="M700,135 L750,135 L750,184 L800,184" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="970" y="150" width="126" height="68" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="1033" y="180" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Limits</text>
+<text x="1033" y="199" font-size="14" text-anchor="middle" fill="#1c2733">table of limits</text>
+<path d="M930,184 L970,184" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="800" y="230" width="130" height="68" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="865" y="260" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">EGT</text>
+<text x="865" y="279" font-size="14" text-anchor="middle" fill="#1c2733">3 sensors</text>
+<path d="M700,135 L750,135 L750,264 L800,264" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="970" y="230" width="126" height="68" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="1033" y="260" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Limits</text>
+<text x="1033" y="279" font-size="14" text-anchor="middle" fill="#1c2733">table of limits</text>
+<path d="M930,264 L970,264" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="750" y="62" font-size="14" text-anchor="middle" fill="#1c2733" font-weight="700">the band&#x27;s &quot;i&quot; button</text>
+<rect x="60" y="290" width="190" height="70" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="155" y="321" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Trip</text>
+<text x="155" y="341" font-size="15" text-anchor="middle" fill="#1c2733">now, A, B</text>
+<rect x="60" y="400" width="190" height="60" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="155" y="426" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Trip history</text>
+<text x="155" y="445" font-size="14" text-anchor="middle" fill="#1c2733">the last 8</text>
+<path d="M155,360 L155,400" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="280" y="290" width="190" height="70" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="375" y="321" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Status</text>
+<text x="375" y="341" font-size="15" text-anchor="middle" fill="#1c2733">ECU, CAN, card, clock</text>
+<path d="M110,180 L110,290" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M270,180 L270,235 L375,235 L375,290" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="520" y="290" width="180" height="70" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="610" y="321" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Menu</text>
+<text x="610" y="341" font-size="15" text-anchor="middle" fill="#1c2733">from both pages</text>
+<path d="M610,180 L610,290" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="520" y="400" width="136" height="60" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="588" y="435" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Regenerations</text>
+<path d="M610,360 L610,380 L588,380 L588,400" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="666" y="400" width="136" height="60" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="734" y="435" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Card</text>
+<path d="M610,360 L610,380 L734,380 L734,400" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="812" y="400" width="136" height="60" rx="9" fill="#fdeaea" stroke="#b3261e" stroke-width="2"/>
+<text x="880" y="435" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Listening</text>
+<path d="M610,360 L610,380 L880,380 L880,400" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="958" y="400" width="136" height="60" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="1026" y="435" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Settings</text>
+<path d="M610,360 L610,380 L1026,380 L1026,400" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="520" y="510" width="184" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="612" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Main page</text>
+<text x="612" y="557" font-size="14" text-anchor="middle" fill="#1c2733">what each place shows</text>
+<path d="M1026,460 L1026,485 L612,485 L612,510" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="716" y="510" width="184" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="808" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Board load</text>
+<text x="808" y="557" font-size="14" text-anchor="middle" fill="#1c2733">cores, memory</text>
+<path d="M1026,460 L1026,485 L808,485 L808,510" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="912" y="510" width="184" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="1004" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Date and time</text>
+<text x="1004" y="557" font-size="14" text-anchor="middle" fill="#1c2733">+ and -, or keypad</text>
+<path d="M1026,460 L1026,485 L1004,485 L1004,510" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="60" y="510" width="410" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="265" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Directly on the Settings page</text>
+<text x="265" y="557" font-size="14" text-anchor="middle" fill="#1c2733">sound, language, session, picture, brightness</text>
+<text x="560" y="612" font-size="15" text-anchor="middle" fill="#1c2733">At the top right: &quot;Home&quot;. On the left: &quot;Back&quot;, or &quot;Menu&quot; on the pages opened from the main page.</text>
+<text x="560" y="640" font-size="15" text-anchor="middle" fill="#1c2733">A swipe means &quot;Back&quot; on the other pages; so does a touch, on the pages without settings.</text>
+<text x="560" y="668" font-size="15" text-anchor="middle" fill="#1c2733">The warning lights and the message at the bottom open their page. While listening: only the buttons.</text>
+<text x="560" y="696" font-size="15" text-anchor="middle" fill="#1c2733">Regeneration: the DPF page opens by itself for 60 s. It does not interrupt the settings.</text>
+<text x="380" y="111" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">swipe</text>
+<text x="380" y="128" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"></text>
+<text x="380" y="177" font-size="12.5" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">tap on the right</text>
+<text x="84" y="240" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">down</text>
+<text x="330" y="228" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">up</text>
+</svg>

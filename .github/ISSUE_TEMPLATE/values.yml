@@ -1,0 +1,29 @@
+name: Values from another car
+description: Which identifiers answer, and what VCDS shows at the same moment. English or Romanian.
+labels: [values]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only reading. Please do not send results of writing, coding, routines or guessed identifiers. **No VIN, no raw captures.**
+  - type: input
+    id: car
+    attributes:
+      label: Car and engine
+      description: Model, year, engine code, ECU. No VIN.
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Request, answer, value shown by VCDS
+      placeholder: "22 114E -> 62 114E 08 5C; VCDS at the same moment: 21.40 g"
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Private data
+      options:
+        - label: There is no VIN, name, place or mileage in what I wrote.
+          required: true

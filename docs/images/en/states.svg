@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.4: where the values come from">
+<title>V13.4: where the values come from</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="690" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.4: where the values come from</text>
+<rect x="420" y="60" width="280" height="70" rx="9" fill="#f1f3f5" stroke="#5f6b76" stroke-width="2"/>
+<text x="560" y="91" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Waiting</text>
+<text x="560" y="110" font-size="14" text-anchor="middle" fill="#1c2733">the first 3 s: &quot;--&quot;</text>
+<rect x="40" y="230" width="300" height="120" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="190" y="268" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Real values</text>
+<text x="190" y="287" font-size="14" text-anchor="middle" fill="#1c2733">the ECU replies</text>
+<text x="190" y="305" font-size="14" text-anchor="middle" fill="#1c2733">log, trip, regenerations,</text>
+<text x="190" y="324" font-size="14" text-anchor="middle" fill="#1c2733">warning lights</text>
+<rect x="420" y="230" width="280" height="120" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="560" y="277" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Last values</text>
+<text x="560" y="296" font-size="14" text-anchor="middle" fill="#1c2733">grey, with the date in the footer</text>
+<text x="560" y="315" font-size="14" text-anchor="middle" fill="#1c2733">speed and rpm: &quot;--&quot;</text>
+<rect x="800" y="230" width="280" height="120" rx="9" fill="#ffeedd" stroke="#c25e00" stroke-width="2"/>
+<text x="940" y="277" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Demo</text>
+<text x="940" y="296" font-size="14" text-anchor="middle" fill="#1c2733">13 stops, about a minute</text>
+<text x="940" y="315" font-size="14" text-anchor="middle" fill="#1c2733">invented values, not saved</text>
+<rect x="420" y="450" width="280" height="90" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="560" y="491" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Listening</text>
+<text x="560" y="510" font-size="14" text-anchor="middle" fill="#1c2733">the board sends nothing</text>
+<path d="M420,95 L190,95 L190,230" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M560,130 L560,230" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M340,265 L420,265" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M420,320 L340,320" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M700,265 L800,265" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M800,320 L700,320" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M940,350 L940,415 L110,415 L110,350" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M560,450 L560,350" fill="none" stroke="#37474f" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#v)" marker-start="url(#v)"/>
+<rect x="40" y="580" width="1040" height="70" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="560" y="620" font-size="15" text-anchor="middle" fill="#1c2733">The ECU comes first in every state. Only real values reach the log, the trip, the regeneration history and the lights.</text>
+<text x="300" y="88" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">the ECU replies</text>
+<text x="600" y="185" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">after 3 s</text>
+<text x="380" y="222" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">silent 3 s</text>
+<text x="380" y="376" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">answers</text>
+<text x="750" y="222" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">from Settings</text>
+<text x="750" y="376" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">end, touch</text>
+<text x="250" y="405" font-size="14" text-anchor="start" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">the ECU answers during Demo: the main page opens</text>
+</svg>

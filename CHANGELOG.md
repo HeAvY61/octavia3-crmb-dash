@@ -1,0 +1,58 @@
+# Changelog
+
+Dates are day.month.year. Versions before V13.6 were not published.
+
+## V13.6 (17.12.2026)
+
+- The Connection page: the board enters a Wi-Fi network and takes the time from the internet. Wi-Fi is off until you turn it on.
+- The PC application receives the live values and copies the logs without a cable, and offers new versions. They are installed only after "Install" on the board.
+- A version that does not work goes back by itself to the one before. A blocked screen or ECU reading restarts the board.
+- "Home" is always on the right. The trip enters the history one minute after the engine stops.
+- Old logs are deleted from the card only if the PC has copied them.
+- Fixed: the picture could stay moved by 30 lines after a write in the flash.
+- Details and measurements: [docs/en/V13.6.md](docs/en/V13.6.md).
+
+## V13.5 (16.12.2026)
+
+- Air flow and lambda are read one after the other, every 4 seconds, and used only together. The consumption shown is somewhat higher and closer to the car computer.
+- The Regenerations page says at how many grams of soot the last one started.
+- The log has 9 new columns, and an event with the counters of the ECU at each start.
+- The whole code was reviewed. Fixed: a trip stored several times in the history after short starts; a regeneration unseen for 10 minutes after a single "wait" from the ECU.
+- Details: [docs/en/V13.5.md](docs/en/V13.5.md).
+
+## V13.4 (16.12.2026)
+
+- Without the car the board shows the last real values, in grey, with their date. Demo starts only from Settings.
+- No page opens by itself during a regeneration: a flame in the header and a message.
+- "Soot" is the measured value. The gauge was written again. Details: [docs/en/V13.4.md](docs/en/V13.4.md).
+
+## V13.3 (16.12.2026)
+
+- More values for study, only in the log on the card. Details: [docs/en/V13.3.md](docs/en/V13.3.md).
+
+## V13.2 (16.12.2026)
+
+- The history of the trips and that of the regenerations can be emptied from the Card page.
+- A finished trip is written to the log on the card.
+- The OBD client and the card log are split into smaller files. The requests to the ECU are the same: the two clients were compared on 8.8 million requests, without a difference. Details: [docs/en/V13.2.md](docs/en/V13.2.md).
+
+## V13.1 (16.12.2026)
+
+- A busy main page is drawn at about 15 pictures a second instead of 13, and the requests to the ECU stay at about 19 a second instead of falling to 14.
+- The brightness slider follows the finger.
+- LVGL is compiled for speed. Details and measurements: [docs/en/V13.1.md](docs/en/V13.1.md).
+
+## V13.0 (15.12.2026)
+
+- New interface in Romanian and English: 8 values to choose, 7 warning lights, large digits for DPF and exhaust.
+- Consumption now, trips A and B, the history of the trips.
+- Pages for the load of the board and for date and time.
+- What each page shows is in one file, `src/config.h`. Details: [docs/en/V13.0.md](docs/en/V13.0.md).
+
+## Earlier
+
+- **V12.9:** pressure offset that adapts, trip, history of the regenerations.
+- **V12.8:** regeneration read from the ECU (`01 8B`), DPF pressure in hPa. Made the first drive.
+- **V12.3 to V12.7:** calculated gear, extended session, CAN capture, Listening mode, card management, pictures of the screen.
+- **V12 to V12.2:** DPF and exhaust pages, log on the card.
+- **V11:** the first one that reads real values.

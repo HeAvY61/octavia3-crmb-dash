@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Codul in V13.2: clientul OBD si jurnalul, pe bucati">
+<title>Codul in V13.2: clientul OBD si jurnalul, pe bucati</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="690" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">Codul in V13.2: clientul OBD si jurnalul, pe bucati</text>
+<rect x="24" y="80" width="220" height="110" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="134" y="122" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">loop()</text>
+<text x="134" y="141" font-size="14" text-anchor="middle" fill="#1c2733">trimite cererile si</text>
+<text x="134" y="160" font-size="14" text-anchor="middle" fill="#1c2733">primeste raspunsurile</text>
+<rect x="290" y="60" width="806" height="310" rx="14" fill="#e7f6ea" fill-opacity=".45" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="304" y="84" font-size="16" text-anchor="start" fill="#2e7d32" font-weight="700">src/obd: clasa ObdClient</text>
+<rect x="310" y="105" width="240" height="110" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="430" y="147" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">client.cpp</text>
+<text x="430" y="166" font-size="14" text-anchor="middle" fill="#1c2733">starea, raspunsurile,</text>
+<text x="430" y="185" font-size="14" text-anchor="middle" fill="#1c2733">trimite cererile de date</text>
+<path d="M244,135 L310,135" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)" marker-start="url(#v)"/>
+<rect x="596" y="105" width="226" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="709" y="133" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">choose.cpp</text>
+<text x="709" y="152" font-size="14" text-anchor="middle" fill="#1c2733">ce cerere urmeaza</text>
+<rect x="596" y="190" width="226" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="709" y="218" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">sources.cpp</text>
+<text x="709" y="237" font-size="14" text-anchor="middle" fill="#1c2733">ce identificator se foloseste</text>
+<rect x="596" y="275" width="226" height="64" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="709" y="303" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">session.cpp</text>
+<text x="709" y="322" font-size="14" text-anchor="middle" fill="#1c2733">deschide si inchide sesiunea</text>
+<path d="M550,160 L573,160" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M573,137 L573,307" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M573,137 L596,137" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M573,222 L596,222" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M573,307 L596,307" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="850" y="105" width="226" height="64" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="963" y="133" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">tables</text>
+<text x="963" y="152" font-size="14" text-anchor="middle" fill="#1c2733">formule si limite</text>
+<rect x="850" y="190" width="226" height="64" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="963" y="218" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">constants.h</text>
+<text x="963" y="237" font-size="14" text-anchor="middle" fill="#1c2733">toate duratele</text>
+<rect x="850" y="275" width="226" height="64" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="963" y="303" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">client_log.cpp</text>
+<text x="963" y="322" font-size="14" text-anchor="middle" fill="#1c2733">ce scrie in jurnal</text>
+<rect x="310" y="262" width="240" height="88" rx="9" fill="#fdeaea" stroke="#b3261e" stroke-width="2"/>
+<text x="430" y="293" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">vcds_listener</text>
+<text x="430" y="312" font-size="14" text-anchor="middle" fill="#1c2733">asculta VCDS; nu are</text>
+<text x="430" y="331" font-size="14" text-anchor="middle" fill="#1c2733">cum sa trimita</text>
+<path d="M430,215 L430,262" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="24" y="450" width="220" height="110" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="134" y="492" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">sd_logger.h</text>
+<text x="134" y="511" font-size="14" text-anchor="middle" fill="#1c2733">ce foloseste restul</text>
+<text x="134" y="530" font-size="14" text-anchor="middle" fill="#1c2733">programului</text>
+<rect x="290" y="410" width="806" height="180" rx="14" fill="#e0f5f2" fill-opacity=".45" stroke="#00796b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="304" y="434" font-size="16" text-anchor="start" fill="#00796b" font-weight="700">Jurnalul de pe card</text>
+<rect x="310" y="455" width="240" height="110" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="430" y="497" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">sd_logger.cpp</text>
+<text x="430" y="516" font-size="14" text-anchor="middle" fill="#1c2733">numai pe placa: cardul,</text>
+<text x="430" y="535" font-size="14" text-anchor="middle" fill="#1c2733">taskul, coada</text>
+<path d="M244,505 L310,505" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="596" y="455" width="226" height="110" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="709" y="497" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">sd/log_writer.h</text>
+<text x="709" y="516" font-size="14" text-anchor="middle" fill="#1c2733">ce se scrie, cand,</text>
+<text x="709" y="535" font-size="14" text-anchor="middle" fill="#1c2733">ce se sterge</text>
+<path d="M550,505 L596,505" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="850" y="455" width="226" height="110" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="963" y="488" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">sd/log_card.h</text>
+<text x="963" y="507" font-size="14" text-anchor="middle" fill="#1c2733">ce i se cere cardului;</text>
+<text x="963" y="525" font-size="14" text-anchor="middle" fill="#1c2733">testul pe PC da</text>
+<text x="963" y="544" font-size="14" text-anchor="middle" fill="#1c2733">un card simulat</text>
+<path d="M822,505 L850,505" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="630" font-size="15" text-anchor="middle" fill="#1c2733">obd_client.h si sd_logger.h au ramas aceleasi pentru restul programului.</text>
+<text x="560" y="660" font-size="15" text-anchor="middle" fill="#1c2733">Cererile au fost comparate cu V13.1 la fiecare milisecunda, in 2.400 de scenarii.</text>
+</svg>

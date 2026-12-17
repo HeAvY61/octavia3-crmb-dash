@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="Arhitectura V13: ce se configureaza si pe unde trec datele">
+<title>Arhitectura V13: ce se configureaza si pe unde trec datele</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="640" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">Arhitectura V13: ce se configureaza si pe unde trec datele</text>
+<rect x="24" y="90" width="200" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="124" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">ECU motor</text>
+<text x="124" y="146" font-size="14" text-anchor="middle" fill="#1c2733">raspunde numai</text>
+<text x="124" y="165" font-size="14" text-anchor="middle" fill="#1c2733">cand este intrebat</text>
+<rect x="290" y="90" width="230" height="100" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="405" y="118" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">obd_client</text>
+<text x="405" y="137" font-size="14" text-anchor="middle" fill="#1c2733">lista fixa de cereri</text>
+<text x="405" y="155" font-size="14" text-anchor="middle" fill="#1c2733">turatia 1/2, viteza 1/4,</text>
+<text x="405" y="174" font-size="14" text-anchor="middle" fill="#1c2733">restul: ce este pe ecran</text>
+<rect x="586" y="90" width="230" height="100" rx="9" fill="#fff6da" stroke="#b7860b" stroke-width="2"/>
+<text x="701" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">ValueSource</text>
+<text x="701" y="146" font-size="14" text-anchor="middle" fill="#1c2733">o copie a tuturor valorilor</text>
+<text x="701" y="165" font-size="14" text-anchor="middle" fill="#1c2733">de 10 ori pe secunda</text>
+<path d="M290,125 L224,125" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M224,165 L290,165" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M520,140 L586,140" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="586" y="260" width="230" height="100" rx="9" fill="#ffeedd" stroke="#c25e00" stroke-width="2"/>
+<text x="701" y="297" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">dash_values</text>
+<text x="701" y="316" font-size="14" text-anchor="middle" fill="#1c2733">catalogul: titlu, unitate,</text>
+<text x="701" y="335" font-size="14" text-anchor="middle" fill="#1c2733">zecimale, culoare</text>
+<path d="M701,190 L701,260" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="290" y="260" width="230" height="100" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="405" y="297" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">src/config.h</text>
+<text x="405" y="316" font-size="14" text-anchor="middle" fill="#1c2733">ce arata fiecare pagina,</text>
+<text x="405" y="335" font-size="14" text-anchor="middle" fill="#1c2733">meniul, glisarile, pragurile</text>
+<path d="M520,310 L586,310" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="24" y="260" width="200" height="100" rx="9" fill="#f3eafb" stroke="#6a1b9a" stroke-width="2"/>
+<text x="124" y="297" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Setari </text>
+<text x="124" y="316" font-size="14" text-anchor="middle" fill="#1c2733">locurile alese de om</text>
+<text x="124" y="335" font-size="14" text-anchor="middle" fill="#1c2733">9 octeti pastrati</text>
+<path d="M224,310 L290,310" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="882" y="260" width="214" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="989" y="288" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">src/ui: paginile</text>
+<text x="989" y="307" font-size="14" text-anchor="middle" fill="#1c2733">tabelul din pages.h</text>
+<text x="989" y="325" font-size="14" text-anchor="middle" fill="#1c2733">deseneaza numai ce s-a</text>
+<text x="989" y="344" font-size="14" text-anchor="middle" fill="#1c2733">schimbat</text>
+<path d="M816,310 L882,310" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="882" y="90" width="214" height="100" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="989" y="127" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">ui_text</text>
+<text x="989" y="146" font-size="14" text-anchor="middle" fill="#1c2733">engleza din cod</text>
+<text x="989" y="165" font-size="14" text-anchor="middle" fill="#1c2733">sau romana, din Setari</text>
+<path d="M989,190 L989,260" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="24" y="430" width="340" height="100" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="194" y="458" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Logica, fara ecran</text>
+<text x="194" y="477" font-size="14" text-anchor="middle" fill="#1c2733">dpf_analysis, telltales, trip_meter,</text>
+<text x="194" y="495" font-size="14" text-anchor="middle" fill="#1c2733">regen_history, smooth_needle, date_editor</text>
+<text x="194" y="514" font-size="14" text-anchor="middle" fill="#1c2733">fiecare cu test pe PC</text>
+<rect x="390" y="430" width="340" height="100" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="560" y="467" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">loop(), nucleul 1</text>
+<text x="560" y="486" font-size="14" text-anchor="middle" fill="#1c2733">cererile, trip-urile, regenerarile</text>
+<text x="560" y="505" font-size="14" text-anchor="middle" fill="#1c2733">salvarile in memorie</text>
+<rect x="756" y="430" width="340" height="100" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="926" y="476" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Nucleul 0</text>
+<text x="926" y="495" font-size="14" text-anchor="middle" fill="#1c2733">primirea CAN, cardul, captura USB</text>
+<path d="M364,480 L390,480" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M730,480 L756,480" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="575" font-size="15" text-anchor="middle" fill="#1c2733">Nimic din config.h nu poate trimite o cerere noua pe CAN: lista lor este numai in obd_client.</text>
+<text x="560" y="605" font-size="15" text-anchor="middle" fill="#1c2733">Jurnalul de pe card este in romana, oricare ar fi limba ecranului.</text>
+<text x="257" y="116" font-size="12.5" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">cerere</text>
+<text x="257" y="184" font-size="12.5" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">raspuns</text>
+<text x="257" y="301" font-size="12.5" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">in locul</text>
+</svg>
