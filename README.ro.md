@@ -2,7 +2,7 @@
 
 Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului prin mufa OBD si arata turatia, viteza, treapta, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile. A fost facut pentru o Skoda Octavia 3 (2016) cu 2.0 TDI CRMB si cutie manuala, apoi a mers la drum cu un 1.6 TDI CXXB si cutia automata DQ200; vezi [Motoare si cutii](#motoare-si-cutii).
 
-[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.7](docs/ro/V13.7.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
+[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.8](docs/ro/V13.8.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
 
 ![Pagina principala](docs/images/ro/main.png)
 
@@ -68,8 +68,8 @@ Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identifi
 
 | Parte | Stadiu |
 | --- | --- |
-| V13.7 pe placa, pe birou | copiaza jurnalele prin cablu cu cam 425 KB pe secunda, aceiasi octeti, cu captura pornita, dar fara masina; intra singura inapoi in reteaua Wi-Fi |
-| V13.7 pe masina | inca nu |
+| V13.8 pe placa, pe birou | copiaza jurnalele prin cablu cu cam 425 KB pe secunda, aceiasi octeti, cu captura pornita, dar fara masina; intra singura inapoi in reteaua Wi-Fi |
+| V13.7, V13.8 pe masina | inca nu; drumul lui 1.6 TDI a fost redat pe PC: cutia si treptele sunt recunoscute |
 | V13.6 pe placa, pe birou | 40 de minute fara reporniri, intr-o retea Wi-Fi. Cu un ECU simulat, pagina principala are cam 18 imagini pe secunda, 14 cand se schimba toate valorile; niciun cadru CAN pierdut |
 | V13.6 pe masina | un drum cu 1.6 TDI CXXB; valorile live prin Wi-Fi cu tot traficul masinii nu sunt incercate |
 | V13.2 pe masina | doua drumuri cu 2.0 TDI CRMB, 28 km, unul cu o regenerare intreaga; fara pierderi pe CAN |
@@ -90,7 +90,7 @@ Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identifi
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 40 de programe C++ si 243 teste Python, toate pe PC |
+| Testele | 41 de programe C++ si 245 teste Python, toate pe PC |
 
 ## Componente
 

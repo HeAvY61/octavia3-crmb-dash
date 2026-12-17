@@ -76,7 +76,7 @@
 <text x="265" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Directly on the Settings page</text>
 <text x="265" y="557" font-size="14" text-anchor="middle" fill="#1c2733">sound, language, session, picture, brightness</text>
 <text x="560" y="612" font-size="15" text-anchor="middle" fill="#1c2733">At the top right: &quot;Home&quot;. On the left: &quot;Back&quot;, or &quot;Menu&quot; on the pages opened from the main page.</text>
-<text x="560" y="640" font-size="15" text-anchor="middle" fill="#1c2733">A swipe means &quot;Back&quot; on the other pages; so does a touch, on the pages without settings.</text>
+<text x="560" y="640" font-size="15" text-anchor="middle" fill="#1c2733">On the other pages only the buttons leave. Until V13.7 a swipe left them too.</text>
 <text x="560" y="668" font-size="15" text-anchor="middle" fill="#1c2733">The warning lights and the message at the bottom open their page. While listening: only the buttons.</text>
 <text x="560" y="696" font-size="15" text-anchor="middle" fill="#1c2733">Regeneration: the DPF page opens by itself for 60 s. It does not interrupt the settings.</text>
 <text x="380" y="111" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">swipe</text>

@@ -12,7 +12,7 @@ struct PageInfo {
     void (*make)(lv_obj_t *page);
     void (*refresh)(bool force);             // while visible; force: something has just changed
     uint16_t refreshMs;
-    void (*tap)(const lv_point_t &point);    // under the header; nullptr: a touch anywhere is "Back"
+    void (*tap)(const lv_point_t &point);    // under the header; nullptr: nothing to touch
     ObdFocus focus;                          // what the ECU is asked for while it is visible
     uint8_t flags;
     void (*open)(uint8_t from);              // before the first refresh
@@ -20,6 +20,7 @@ struct PageInfo {
     // there belongs to the page, and is neither a tap nor a swipe.
     bool (*press)(const lv_point_t &start, const lv_point_t &point, bool pressed);
     const char *(*liveTitle)();              // instead of "title"
+    void (*scroll)(int8_t step) = nullptr;   // a list: a swipe up (1) or down (-1) moves it
 };
 
 constexpr ObdFocus PLAIN = ObdFocus::None;
@@ -45,7 +46,7 @@ constexpr PageInfo PAGE_TABLE[] = {
     {PAGE_CLOCK, TEXT("Date and time"), make_clock_page, refresh_clock_page, 250, tap_clock_page, PLAIN, 0, open_clock_page, press_clock_page, nullptr},
     {PAGE_KEYPAD, TEXT("Date and time"), make_keypad_page, refresh_keypad_page, 1000, tap_keypad_page, PLAIN, 0, open_keypad_page, nullptr, keypad_page_title},
     {PAGE_CONNECTION, TEXT("Connection"), make_connection_page, refresh_connection_page, 250, tap_connection_page, PLAIN, NO_PICTURE, open_connection_page, nullptr, nullptr},
-    {PAGE_NETWORKS, TEXT("Choose the network"), make_networks_page, refresh_networks_page, 250, tap_networks_page, PLAIN, NO_PICTURE, open_networks_page, nullptr, nullptr},
+    {PAGE_NETWORKS, TEXT("Choose the network"), make_networks_page, refresh_networks_page, 250, tap_networks_page, PLAIN, NO_PICTURE, open_networks_page, nullptr, nullptr, scroll_networks_page},
     {PAGE_KEYBOARD, TEXT("Password"), make_keyboard_page, refresh_keyboard_page, 250, tap_keyboard_page, PLAIN, NO_PICTURE, open_keyboard_page, press_keyboard_page, keyboard_page_title},
 };
 

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" width="1120" height="400" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.8: unde misca degetul pagina">
+<title>V13.8: unde misca degetul pagina</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="400" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.8: unde misca degetul pagina</text>
+<rect x="24" y="90" width="330" height="210" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="189" y="154" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Principala si Masina</text>
+<text x="189" y="173" font-size="14" text-anchor="middle" fill="#1c2733">stanga / dreapta: alta pagina</text>
+<text x="189" y="192" font-size="14" text-anchor="middle" fill="#1c2733">in jos: Trip</text>
+<text x="189" y="210" font-size="14" text-anchor="middle" fill="#1c2733">in sus: Status</text>
+<text x="189" y="229" font-size="14" text-anchor="middle" fill="#1c2733">martorii si &quot;i&quot; deschid</text>
+<text x="189" y="247" font-size="14" text-anchor="middle" fill="#1c2733">pagina lor</text>
+<rect x="395" y="90" width="330" height="210" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="560" y="163" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Lista de retele</text>
+<text x="560" y="183" font-size="14" text-anchor="middle" fill="#1c2733">in sus / in jos: misca lista</text>
+<text x="560" y="201" font-size="14" text-anchor="middle" fill="#1c2733">stanga / dreapta: nimic</text>
+<text x="560" y="220" font-size="14" text-anchor="middle" fill="#1c2733">un rand atins: alege reteaua</text>
+<text x="560" y="238" font-size="14" text-anchor="middle" fill="#1c2733">iesirea: butoanele de sus</text>
+<rect x="766" y="90" width="330" height="210" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="931" y="163" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Toate celelalte pagini</text>
+<text x="931" y="183" font-size="14" text-anchor="middle" fill="#1c2733">glisarea: nimic</text>
+<text x="931" y="201" font-size="14" text-anchor="middle" fill="#1c2733">un loc gol: nimic</text>
+<text x="931" y="220" font-size="14" text-anchor="middle" fill="#1c2733">iesirea: &quot;Inapoi&quot;, &quot;Meniu&quot;</text>
+<text x="931" y="238" font-size="14" text-anchor="middle" fill="#1c2733">sau &quot;Acasa&quot;, sus</text>
+<text x="560" y="350" font-size="15" text-anchor="middle" fill="#1c2733">Pana la V13.7, glisarea si locul gol insemnau &quot;Inapoi&quot;.</text>
+</svg>

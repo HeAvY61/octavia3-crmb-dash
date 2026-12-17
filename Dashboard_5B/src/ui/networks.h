@@ -124,6 +124,15 @@ void tap_networks_page(const lv_point_t &point) {
     refresh_networks_page(true);
 }
 
+void scroll_networks_page(int8_t step) {
+    if (networks_question.isOpen()) return;
+    const uint8_t first = listFirst(networks_first, NETWORK_ROWS, networks_count, step);
+    if (first == networks_first) return;
+    networks_first = first;
+    buzzer_feedback_on_page_navigation();
+    refresh_networks_page(true);
+}
+
 void make_networks_page(lv_obj_t *page) {
     networks_note = make_centered_label(page, "", &style_ui_item, -70);
     for (uint8_t i = 0; i < NETWORK_ROWS; ++i) {

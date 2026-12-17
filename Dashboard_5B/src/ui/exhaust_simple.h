@@ -87,12 +87,11 @@ void make_dpf_page(lv_obj_t *page) {
     make_button(page, tr("Regeneration history"), &style_ui_item, DPF_REGENS_HIT);
 }
 
-// Beside the buttons a touch anywhere is "Back", as on the other pages of details.
 void tap_dpf_page(const lv_point_t &point) {
+    const bool limits = hit(DPF_LIMITS_HIT, point);
+    if (!limits && !hit(DPF_REGENS_HIT, point)) return;
     buzzer_feedback_on_page_navigation();
-    if (hit(DPF_LIMITS_HIT, point)) open_page(PAGE_DPF_TABLE);
-    else if (hit(DPF_REGENS_HIT, point)) open_page(PAGE_REGEN);
-    else go_back();
+    open_page(limits ? PAGE_DPF_TABLE : PAGE_REGEN);
 }
 
 // ---- EGT
@@ -113,7 +112,7 @@ void make_egt_page(lv_obj_t *page) {
 }
 
 void tap_egt_page(const lv_point_t &point) {
+    if (!hit(EGT_LIMITS_HIT, point)) return;
     buzzer_feedback_on_page_navigation();
-    if (hit(EGT_LIMITS_HIT, point)) open_page(PAGE_EGT_TABLE);
-    else go_back();
+    open_page(PAGE_EGT_TABLE);
 }

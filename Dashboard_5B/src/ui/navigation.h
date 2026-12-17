@@ -84,13 +84,7 @@ void handle_tap(const lv_point_t &point) {
         open_page(PAGE_DPF);
         return;
     }
-    const PageInfo &info = page_info(page);
-    if (info.tap != nullptr) {
-        info.tap(point);
-        return;
-    }
-    buzzer_feedback_on_page_navigation();
-    go_back();
+    if (page_info(page).tap != nullptr) page_info(page).tap(point);
 }
 
 // Reads the LVGL pointer device directly. Detection does not depend on the
@@ -158,27 +152,20 @@ void touch_navigation_timer_cb(lv_timer_t *timer) {
 
     const int32_t deltaX = static_cast<int32_t>(lastPoint.x) - startPoint.x;
     const int32_t deltaY = static_cast<int32_t>(lastPoint.y) - startPoint.y;
-    const int32_t absX = deltaX >= 0 ? deltaX : -deltaX;
-    const int32_t absY = deltaY >= 0 ? deltaY : -deltaY;
-    constexpr int32_t SWIPE_MIN_DISTANCE = 80;
+    const auto scroll = page_info(current_page_index).scroll;
+    const Gesture gesture = gestureOf(deltaX, deltaY, scroll != nullptr);
 
     // When the finger is lifted the gesture is recognised once. The buzzer
     // starts as soon as the command is accepted, before its effect on screen.
-    if (absX < SWIPE_MIN_DISTANCE && absY < SWIPE_MIN_DISTANCE) {
+    if (gesture == Gesture::Tap) {
         handle_tap(startPoint);
         return;
     }
-    const uint8_t page = current_page_index;
-    if (page == PAGE_LISTEN && listenMode.active()) return; // only the buttons leave this mode
-    if (page >= MAIN_PAGE_COUNT) {
-        buzzer_feedback_on_page_navigation();
-        go_back(); // any swipe
+    if (scroll != nullptr && (gesture == Gesture::Up || gesture == Gesture::Down)) {
+        scroll(gesture == Gesture::Up ? 1 : -1);
         return;
     }
-    uint8_t target = page;
-    if (absX <= absY) target = deltaY > 0 ? SWIPE_DOWN_PAGE : SWIPE_UP_PAGE;
-    else if (deltaX < 0 && page + 1 < MAIN_PAGE_COUNT) target = page + 1;
-    else if (deltaX > 0) target = page > 0 ? page - 1 : SWIPE_RIGHT_PAGE;
+    const uint8_t page = current_page_index, target = swipeTarget(page, gesture);
     if (target == page) return;
     buzzer_feedback_on_page_navigation();
     open_page(target);

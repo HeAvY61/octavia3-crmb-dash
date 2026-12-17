@@ -2,6 +2,12 @@
 
 Dates are day.month.year. Versions before V13.6 were not published.
 
+## V13.8 (17.12.2026)
+
+- A swipe changes the page only on the main page and on Car. Elsewhere only the buttons at the top leave a page, and a touch on an empty place does nothing.
+- The list of Wi-Fi networks moves with a swipe up or down.
+- Two new tests of the PC application: it finds the oil temperature and the position of the lever from what another tester reads and the notes you write. Details: [docs/en/V13.8.md](docs/en/V13.8.md).
+
 ## V13.7 (17.12.2026)
 
 - A second engine and an automatic gearbox: the 1.6 TDI CXXB with the DQ200 G2, after a drive with V13.6. The title of the project changed with it.

@@ -76,7 +76,7 @@
 <text x="265" y="538" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Direct pe pagina Setari</text>
 <text x="265" y="557" font-size="14" text-anchor="middle" fill="#1c2733">sunet, limba, sesiune, poza, luminozitate</text>
 <text x="560" y="612" font-size="15" text-anchor="middle" fill="#1c2733">Sus, in dreapta: &quot;Acasa&quot;. In stanga: &quot;Inapoi&quot;, sau &quot;Meniu&quot; pe paginile deschise de pe Principala.</text>
-<text x="560" y="640" font-size="15" text-anchor="middle" fill="#1c2733">Glisarea inseamna &quot;Inapoi&quot; pe celelalte pagini; la fel o atingere, pe paginile fara reglaje.</text>
+<text x="560" y="640" font-size="15" text-anchor="middle" fill="#1c2733">Pe celelalte pagini se iese numai din butoane. Pana la V13.7 iesea si glisarea.</text>
 <text x="560" y="668" font-size="15" text-anchor="middle" fill="#1c2733">Martorii si mesajul de jos deschid pagina lor. Cat asculta: numai butoanele.</text>
 <text x="560" y="696" font-size="15" text-anchor="middle" fill="#1c2733">Regenerare: pagina DPF se deschide singura 60 s. Nu intrerupe reglajele.</text>
 <text x="380" y="111" font-size="14" text-anchor="middle" fill="#22303c" paint-order="stroke" stroke="#ffffff" stroke-width="6" stroke-linejoin="round">glisare</text>

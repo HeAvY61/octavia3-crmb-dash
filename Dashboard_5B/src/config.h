@@ -22,7 +22,7 @@ enum PageId : uint8_t {
     PAGE_COUNT
 };
 static_assert(PAGE_PLACES == 15 && PAGE_KEYPAD == 19 && PAGE_KEYBOARD == 22, "The log keeps these numbers: a new page goes at the end");
-// From a main page. On the other pages any swipe means "Back".
+// From a main page. The other pages are left only with their buttons (src/touch_rules.h).
 constexpr uint8_t SWIPE_DOWN_PAGE = PAGE_TRIP;
 constexpr uint8_t SWIPE_UP_PAGE = PAGE_STATUS;
 constexpr uint8_t SWIPE_RIGHT_PAGE = PAGE_CONNECTION; // from the first page: it is at its left

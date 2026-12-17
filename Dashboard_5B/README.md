@@ -15,7 +15,7 @@ Open `Dashboard_5B.ino` in the Arduino IDE, or run `build.ps1`. The connections,
 | Regenerations, Card, Listening, Settings | Menu |
 | Choice of values, board load, date and time, language, Demo, brightness | Settings |
 
-On the other pages a swipe means "Back". So does a touch beside the buttons on the pages that only show values. On Listening, use the button.
+On the other pages a swipe or a touch on an empty place does nothing: "Back", "Menu" and "Home", at the top, leave them. The list of networks moves with a swipe up or down.
 
 ## Changing it
 

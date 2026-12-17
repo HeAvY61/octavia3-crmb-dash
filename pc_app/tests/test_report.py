@@ -10,12 +10,13 @@ import random
 import re
 import unittest
 
-from fake_board import Base, Board, in_both_languages
+from fake_board import T0, Base, Board, in_both_languages
 
 import analyze
 import correlate
 import i18n
 import report_data as rd
+from can_format import to_time
 from capture_file import read_capture
 from comparison import compare
 from isotp import two_byte_binary
@@ -178,6 +179,32 @@ class Reports(Base):
             self.assertEqual(analyze.main(["--lang", "en", "coreleaza", card, "--note-din", usb, "--eticheta", "Treapta", "--fereastra", "0.3"]), 0)
             self.assertEqual(analyze.main(["--lang", "en", "correlate", card, "--label", "angle"]), 1)
         return out.getvalue()
+
+    def listening(self, label, steps, can_id, answer):
+        """The board in Listening, another tester that asks one module, and notes typed in the page now and then."""
+        b, notes = Board(), ["time;note"]
+        for i, value in enumerate(steps):
+            for k in range(15):
+                b.ask("222203", 0x714, dt=0.3); b.answer("622203%04X" % (i * 37 % 200), 0x77E)
+                b.ask(answer(value)[0], can_id, dt=0.3); b.answer(answer(value)[1], can_id + (0x6A if can_id < 0x7E0 else 8))
+                b.frame("R", 0x17F00010, bytes.fromhex("2010000000000080"), True, 0.1)
+                if k == 8:
+                    notes.append("%s;%s %d" % (to_time(T0 + b.t), label, value))
+            b.sync()
+        capture = self.write(b.b, label + ".log")
+        self.write("\n".join(notes), label + "_note.csv", "w")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(analyze.main(["--lang", "en", "correlate", capture, "--label", label]), 0)
+        return out.getvalue().splitlines()[1]          # the best candidate
+
+    def test_oil_shown_by_another_tester(self):
+        best = self.listening("oil", (28, 35, 43, 52, 60, 66, 71, 80), 0x714, lambda c: ("22202F", "62202F%02X" % (c + 40)))
+        self.assertIn("77E  202F  byte 1  x * 1 - 40", best)
+
+    def test_lever_of_an_automatic_gearbox(self):
+        code = {1: 0x08, 2: 0x07, 3: 0x06, 4: 0x05}                # P R N D
+        best = self.listening("lever", (1, 2, 3, 4, 3, 2, 1, 4), 0x7E1, lambda n: ("223815", "623815%02X" % code[n]))
+        self.assertIn("7E9  3815  byte 1", best)
 
     def test_language_before_or_after_the_command(self):
         for words in (["--lang", "en", "report", "x"], ["report", "x", "--lang", "en"], ["raport", "--lang", "en", "x"]):

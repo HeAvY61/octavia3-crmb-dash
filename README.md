@@ -2,7 +2,7 @@
 
 A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU through the OBD socket and shows engine speed, road speed, gear, temperatures, the state of the particle filter (DPF), fuel consumption and trips. It was made for a Skoda Octavia 3 (2016) with the 2.0 TDI CRMB and the manual gearbox, and was then driven with a 1.6 TDI CXXB and the automatic gearbox DQ200; see [Engines and gearboxes](#engines-and-gearboxes).
 
-[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.7](docs/en/V13.7.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
+[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.8](docs/en/V13.8.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
 
 ![Main page](docs/images/en/main.png)
 
@@ -68,8 +68,8 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 
 | Part | State |
 | --- | --- |
-| V13.7 on the board, on a desk | copies the logs over the cable at about 425 KB a second, the same bytes, with the capture running but no car connected; goes back into the Wi-Fi network by itself |
-| V13.7 on the car | not yet |
+| V13.8 on the board, on a desk | copies the logs over the cable at about 425 KB a second, the same bytes, with the capture running but no car connected; goes back into the Wi-Fi network by itself |
+| V13.7, V13.8 on the car | not yet; the drive of the 1.6 TDI was played back on a PC: gearbox and gears recognised |
 | V13.6 on the board, on a desk | 40 minutes without restarts, in a Wi-Fi network. With a simulated ECU the main page has about 18 pictures a second, 14 with every value changing; no CAN frame lost |
 | V13.6 on the car | one drive with the 1.6 TDI CXXB; live values over Wi-Fi with the full traffic of the car are not tried |
 | V13.2 on the car | two drives with the 2.0 TDI CRMB, 28 km, one with a complete regeneration; no loss on CAN |
@@ -90,7 +90,7 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 40 C++ programs and 243 Python tests, all on a PC |
+| Tests | 41 C++ programs and 245 Python tests, all on a PC |
 
 ## Hardware
 
