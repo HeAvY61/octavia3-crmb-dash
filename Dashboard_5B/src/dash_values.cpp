@@ -16,7 +16,9 @@ template <ObdSignal SIGNAL> bool signal(const ValueSource &source, float &value)
 }
 
 bool oil(const ValueSource &source, float &value) {
-    return signal<ObdSignal::OilTemp>(source, value) || signal<ObdSignal::OilTempUds>(source, value);
+    if (signal<ObdSignal::OilTemp>(source, value) || signal<ObdSignal::OilTempUds>(source, value)) return true;
+    value = source.clusterOilC;
+    return source.hasClusterOil;
 }
 
 bool boost(const ValueSource &source, float &value) { // bar over the ambient pressure
@@ -147,7 +149,8 @@ ValueId valueToShow(ValueId chosen, const ValueSource &source) {
     if (source.regenerating)
         for (const ValueSwap &swap : REGENERATION_SWAPS)
             if (swap.usual == chosen) return swap.regenerating;
-    if (!source.old && chosen == ValueId::Oil && refused(source.at(ObdSignal::OilTemp)) && refused(source.at(ObdSignal::OilTempUds))) return ValueId::Egt3;
+    if (!source.old && chosen == ValueId::Oil && refused(source.at(ObdSignal::OilTemp)) && refused(source.at(ObdSignal::OilTempUds)) &&
+        !source.hasClusterOil && !source.clusterOilAsked) return ValueId::Egt3;
     return chosen;
 }
 

@@ -142,6 +142,8 @@ class Recorder(threading.Thread):
             c.board = x.fields
         elif x.name in ("START", "INFO", "MODE"):
             c.info = {**c.info, **x.fields}
+        elif x.name == "CAR":
+            c.info = {**c.info, "car": cf.car_text(x.fields)}
 
     def _receive(self, b):
         # A USB packet often ends in the middle of a line. The PC's lines are put after

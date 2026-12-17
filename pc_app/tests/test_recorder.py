@@ -146,6 +146,14 @@ class Recording(Base):
         r._receive(cf.marker_line(5, 1000, "INFO", boot="1") + cf.marker_line(90, 9000, "INFO", boot="2"))
         self.assertEqual((r.c.lost, r.c.restarts), (0, 1))
 
+    def test_the_page_gets_the_car_without_its_vin(self):
+        r = self.recorder(None, "b.log")
+        r._receive(cf.marker_line(5, 1000, "INFO", boot="1", fw="V13.9") +
+                   cf.marker_line(6, 2000, "CAR", vin="TMBZZZNEZG0000000", make="Skoda", model="Octavia_3", year="2016",
+                                  engine="CRMB", engine_name="2.0_TDI", gearbox="manual"))
+        self.assertEqual(r.c.info.get("car"), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")
+        self.assertNotIn("TMBZZZNEZG0000000", repr(r.c.info))
+
     def test_pieces_that_never_end_with_a_new_line(self):
         a = b"".join(speed_frames(Board(), 60).b)
         cuts = [m.start() + 8 for m in re.finditer(b"\n", a)][:-1]

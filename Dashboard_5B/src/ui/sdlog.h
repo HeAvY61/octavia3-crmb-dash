@@ -65,6 +65,14 @@ void update_sd_log() {
     row.rpmPerKmh = gear_estimator.measured();
     row.gear = gear_estimator.gear();
     row.automatic = gear_estimator.automatic();
+    // V13.9: the bytes of the cluster and of the gearbox, for the comparison after a drive.
+    static_assert(LogRow::GEAR_REVERSE == GearboxGear::REVERSE, "The same code for R");
+    ObdModuleData byte;
+    if (obdClient.module(ObdModule::ClusterOil, now, CLUSTER_OIL_MAX_AGE_MS, byte)) row.hasClusterOil = clusterOilC(byte.data[0], row.clusterOilC);
+    if (obdClient.module(ObdModule::Gear, now, GEARBOX_GEAR_MAX_AGE_MS, byte)) row.gearRaw = byte.data[0];
+    if (obdClient.module(ObdModule::Clutch1, now, CLUSTER_OIL_MAX_AGE_MS, byte)) row.clutch1Raw = byte.data[0];
+    if (obdClient.module(ObdModule::Clutch2, now, CLUSTER_OIL_MAX_AGE_MS, byte)) row.clutch2Raw = byte.data[0];
+    row.gearShown = gear_shown;
     uint32_t rawAtMs = 0;
     row.hasRawPressure = obdClient.rawPressure(now, row.rawPressure, rawAtMs);
     row.hasRawOffset = true; // the one in use, also before it is measured

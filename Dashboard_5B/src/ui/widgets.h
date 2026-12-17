@@ -59,6 +59,12 @@ constexpr HitArea RIGHT_HIT = {814, 0, 1023, HEADER_HIT_Y2};
 constexpr HitArea FLAME_HIT = {224, 0, 327, HEADER_HIT_Y2};
 // The picture button, on every page while it is turned on in Settings.
 constexpr HitArea SHOT_HIT = {450, 544, 613, 599}; // after the longest text of the footer
+// V13.9: while the main page shows a message (a regeneration, a warning), the message leaves
+// this end of the footer to the button, so that a picture can be taken exactly then.
+constexpr HitArea SHOT_MESSAGE_HIT = {860, 544, 1023, 599};
+static_assert(SHOT_MESSAGE_HIT.x2 - SHOT_MESSAGE_HIT.x1 == SHOT_HIT.x2 - SHOT_HIT.x1, "The same button, moved");
+bool shot_button_by_message = false; // only in the LVGL task
+const HitArea &shot_hit() { return shot_button_by_message ? SHOT_MESSAGE_HIT : SHOT_HIT; }
 
 bool hit(const HitArea &area, const lv_point_t &point) {
     return point.x >= area.x1 && point.x <= area.x2 && point.y >= area.y1 && point.y <= area.y2;

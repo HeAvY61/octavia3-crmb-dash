@@ -52,9 +52,11 @@ Pentru `R`, `t` este momentul in care cadrul a fost scos din coada driverului, n
 | `RTC` | cand se seteaza ceasul | `rtc=2026-12-15T10:20:30`, `rtc_ok=1` sau `0` |
 | `STAT` | la 1 s | `rx`, `tx`, `twai_lost`, `usb_drop`, `sd_drop`, `bus_err`, `usb_max`, `sd_max` |
 | `TXFAIL` | cadru acceptat, dar netrimis | `id`, `n` |
+| `CAR` | de la V13.9: dupa ce masina a fost recunoscuta, apoi dupa fiecare `INFO` | `vin`, `make`, `model`, `year`, `engine`, `engine_name`, `gearbox`, `gearbox_name`, `proof`, `limits`; lipsesc cele nestiute |
 
 - `boot`: 8 cifre hexa aleatoare (`esp_random()`), aceleasi pana la urmatoarea pornire. Leaga fisierul USB de cel de pe card.
 - `INFO` este obligatoriu pentru ca PC-ul se conecteaza de obicei dupa `START`.
+- `CAR`: in valori, spatiul este scris `_`. `gearbox` este `manual`, `automatic` sau `unknown`; `proof` spune de unde se stie motorul: `code`, `lists`, `code+lists` sau `none`; `limits=1` cand placa are limite scrise pentru acest motor. **`vin` este seria de sasiu:** fisierul ramane pe PC, iar programele de aici nu o arata nicaieri. Lipseste cand placa a fost compilata cu `DASH_LOG_VIN 0`.
 - `rtc`: ora locala, fara fus. `rtc_ok=1` numai daca ceasul este de incredere, cu aceeasi regula ca la stergerea jurnalelor.
 - Contoarele `STAT` sunt **cumulate de la pornire**, nu pe secunda. `twai_lost` = cadre pierdute inainte sa primeasca `seq`: `rx_missed_count` + `rx_overrun_count` din `twai_get_status_info()`. Aceste pierderi **nu** lasa gaura in `seq`; se vad numai aici. `usb_drop` si `sd_drop` = inregistrari aruncate pe fiecare drum. `usb_max`, `sd_max` = umplerea maxima a bufferului, in procente.
 

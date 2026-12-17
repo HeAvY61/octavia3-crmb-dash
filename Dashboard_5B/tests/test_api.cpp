@@ -36,7 +36,7 @@ struct Rig final : ApiBoard {
         writer.begin(card, rows.data(), events.data(), 16384); writer.setReader(blocks.data(), copied.data()); writer.poll(1); writer.poll(2);
         capture.begin(usb.data(), sd.data(), 1024, text.data(), 4096, clockUs); capture.beginLive(net.data(), 1024);
     }
-    void status(BoardStatus &s) override { s.uptimeS = 100; s.engineOff = off; s.rssi = -55; s.heapFree = 120000; s.card = "ready"; s.cardFreeMb = 28000; s.clock = "net"; }
+    void status(BoardStatus &s) override { s.uptimeS = 100; s.engineOff = off; s.rssi = -55; s.heapFree = 120000; s.card = "ready"; s.cardFreeMb = 28000; s.clock = "net"; snprintf(s.car, sizeof(s.car), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual"); }
     bool engineOff() override { return off; }
     uint32_t now() override { return nowMs; }
     void sleep(uint32_t ms) override { nowMs += ms; if (meanwhile) meanwhile(); writer.poll(nowMs); }
@@ -94,7 +94,7 @@ static void signature() {
     MemoryHttp c("POST", "/v1/update", "cancel=1"); r.sign(c, "cancel=2"); r.give(c); CHECK(no(c, 401, "key"));
     MemoryHttp d("GET", "/v1/status"); r.sign(d, ""); d.headers["X-Dash-Sign"] += std::string(400, 'a'); r.give(d); CHECK(no(d, 401, "key"));
     CHECK(r.ask("GET", "/v1/status").answer == "{\"fw\":\"V13.6\",\"uptime_s\":100,\"engine\":\"off\",\"rssi\":-55,\"heap_free\":120000,\"heap_min\":0,\"psram_free\":0,\"can\":{\"rx\":0,\"lost\":0,\"errors\":0},"
-          "\"card\":{\"state\":\"ready\",\"free_mb\":28000,\"total_mb\":0},\"live\":{\"on\":false,\"allowed\":true,\"dropped\":0},\"clock\":\"net\",\"crash\":false,\"store\":{\"left\":0,\"free\":0,\"erases\":0}}");
+          "\"card\":{\"state\":\"ready\",\"free_mb\":28000,\"total_mb\":0},\"live\":{\"on\":false,\"allowed\":true,\"dropped\":0},\"clock\":\"net\",\"crash\":false,\"store\":{\"left\":0,\"free\":0,\"erases\":0},\"car\":\"Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual\"}");
 }
 static void files() {
     Rig r; std::string whole(100000, ' '); for (size_t i = 0; i < whole.size(); ++i) whole[i] = static_cast<char>(i * 2654435761u >> 24);

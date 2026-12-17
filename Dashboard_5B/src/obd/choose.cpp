@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "constants.h"
+#include "modules.h"
 #include "tables.h"
 
 using namespace obd;
@@ -70,13 +71,16 @@ ObdClient::Choice ObdClient::choose(uint32_t nowMs, ObdFocus focus, bool backgro
     const bool study = !log && extras_ && study_ && chooseStudy(nowMs, extra);
     const bool pressure = background && static_cast<uint32_t>(nowMs - rawAskedMs_) >= STOPPED_PRESSURE_MS && zeroRpm(nowMs) &&
                           rawAllowed(nowMs) && activeCandidate(ObdSignal::DpfPressure) == NO_SOURCE;
-    if ((page || car || due || log || study || pressure) && pageTurn_) {
+    Choice module = choice;
+    const bool other = chooseModule(nowMs, module);
+    if ((page || car || due || log || study || pressure || other) && pageTurn_) {
         if (!guardUsed_) {
             choice.id = overduePid(nowMs, choice.slowIndex);
             choice.turn = Turn::Guard;
             if (choice.id != 0) return choice;
         }
         if (due && choosePage(nowMs, focus, true, choice)) return choice;
+        if (other) return module;
         if (log || study) return extra;
         if (pressure) {
             choice.service = READ_DID;
@@ -271,6 +275,14 @@ void ObdClient::sent(const Choice &choice, ObdFocus focus, uint32_t nowMs) {
             extraPos_ = choice.roundPos;
             break;
         case Turn::Pressure: guardUsed_ = false; break;
+        case Turn::Module: {
+            guardUsed_ = false;
+            ModuleSample &sample = moduleSamples_[choice.module];
+            sample.asked = true;
+            sample.askedMs = nowMs;
+            modulePos_ = static_cast<uint8_t>((choice.module + 1) % OBD_MODULE_COUNT);
+            break;
+        }
         case Turn::Study:
             guardUsed_ = false;
             studyMs_ = nowMs;

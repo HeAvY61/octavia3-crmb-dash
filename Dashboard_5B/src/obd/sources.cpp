@@ -80,6 +80,7 @@ void ObdClient::resetTracks() {
     rawTimeouts_ = rawBusy_ = 0;
     rawWaitMs_ = 0;
     for (ExtraSample &sample : extraSamples_) sample.rested();
+    resetModules();
     for (Track &t : tracks_) {
         t.state = ObdState::Waiting;
         t.confirmed = t.exhausted = t.session = t.refused = t.implausible = false;
@@ -156,6 +157,7 @@ void ObdClient::refreshTracks(uint32_t nowMs) {
 void ObdClient::requestFailed(Failure failure, uint32_t nowMs) {
     const uint8_t service = pendingService_;
     const uint16_t id = pendingId_;
+    if (modulePending()) return moduleFailed(failure, 0, nowMs);
     if (service == SESSION_CONTROL) return sessionFailed(0, nowMs);
     pending_ = false;
     longActive_ = false;

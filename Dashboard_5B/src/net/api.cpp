@@ -163,16 +163,16 @@ void Api::status(HttpExchange &http) {
     BoardStatus s;
     board_.status(s);
     const auto n = [](uint32_t value) { return static_cast<unsigned long>(value); };
-    char text[640];
+    char text[768];
     snprintf(text, sizeof(text),
              "{\"fw\":\"%s\",\"uptime_s\":%lu,\"engine\":\"%s\",\"rssi\":%d,\"heap_free\":%lu,\"heap_min\":%lu,\"psram_free\":%lu,"
              "\"can\":{\"rx\":%lu,\"lost\":%lu,\"errors\":%lu},\"card\":{\"state\":\"%s\",\"free_mb\":%lu,\"total_mb\":%lu},"
              "\"live\":{\"on\":%s,\"allowed\":%s,\"dropped\":%lu},\"clock\":\"%s\",\"crash\":%s,"
-             "\"store\":{\"left\":%u,\"free\":%u,\"erases\":%u}}",
+             "\"store\":{\"left\":%u,\"free\":%u,\"erases\":%u},\"car\":\"%s\"}",
              version_, n(s.uptimeS), s.engineOff ? "off" : "running", s.rssi, n(s.heapFree), n(s.heapMin), n(s.psramFree), n(s.canReceived),
              n(s.canLost), n(s.canErrors), s.card, n(s.cardFreeMb), n(s.cardTotalMb), liveTaken_ ? "true" : "false",
              board_.liveAllowed() ? "true" : "false", n(capture_.counters.liveDropped), s.clock, s.crash ? "true" : "false",
-             s.storeLeft, s.storeFree, s.storeErases);
+             s.storeLeft, s.storeFree, s.storeErases, s.car);
     say(http, text);
 }
 

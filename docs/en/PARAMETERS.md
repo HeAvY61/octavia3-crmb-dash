@@ -67,6 +67,20 @@ The board also asks which PIDs exist (`00`, `20`, `40`, `60`, `80`). The CRMB do
 
 The program tries the identifiers of a value in the order of `CANDIDATES`, in `src/obd/tables.h`, and keeps the first one that answers.
 
+## Who the car is, and the other computers (V13.9)
+
+Read-only requests, each one always with the same bytes. The first two are sent once after the engine answers; without an answer they are tried three times and then left until the next start.
+
+| Value | Request | To | Formula | State | Source |
+| --- | --- | --- | --- | --- | --- |
+| Engine code | `22 F1AD` | `7E0` | 4 letters | seen answered to VCDS on the CRMB; not asked by the board on a car yet | a capture of our own |
+| VIN | `09 02` | `7DF` | 17 characters, read on the board: make, model, year | seen answered to VCDS on the CRMB; not asked by the board on a car yet | SAE J1979 |
+| Oil temperature | `22 202F` | `714`, instrument cluster | A - 58 C; `FF` = no value | **not tried**: in none of our captures | G7, TT |
+| Gear of the gearbox | `22 3816` | `7E1`, DQ200 | A - 2, or A - 1 in another list; the board keeps the one that agrees with the calculated gear | **not tried** | G7 |
+| Clutch temperatures | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **not tried**; only in the log | G7 |
+
+Because they are not tried, the board does not trust them: the gear of the gearbox is shown only after it has agreed with the gear calculated from the speeds, several times and in at least two gears, and R, N and P are not shown at all; the oil is shown only between -40 and 170 C; every raw answer is written in the log. The oil is asked only on an engine whose sheet says the ECU does not give it, and the gearbox only when it has answered at `7E9`.
+
 ## Sources
 
 | Code | Car | Link |
@@ -76,10 +90,11 @@ The program tries the identifiers of a value in the order of `CANDIDATES`, in `s
 | WC | Audi A4 B8 2011 | https://github.com/meatpiHQ/wican-fw/issues/503 |
 | YG | 2.0 TDI CAGA | https://github.com/yangosoft/dpf |
 | DP | 1.4 TDI EA288; there `114F` needs the extended session | https://github.com/Dvorinka/dashpi |
+| TT | Audi TT, a proposal for the OBDb list; only read here, nothing copied | https://github.com/OBDb/Audi-TT/pull/47 |
 
 ## The limits behind the colours
 
-**They are for the CRMB.** On the CXXB they were not checked: its ash limit, for example, may be another one.
+**They are for the CRMB.** From V13.9 on the board applies them only when it has recognised that engine; on the CXXB, and on an engine it does not know, the values stay white and no verdict is given. Up to V13.8 they were applied to every engine.
 
 They come from a guide for VCDS users, not from Skoda or Volkswagen. The exact numbers are in `src/dpf_analysis.cpp`.
 

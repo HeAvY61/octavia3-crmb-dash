@@ -28,6 +28,16 @@ void log_event(const char *type, const char *text) {
 #endif
 }
 
+// The same, and at the start of every events file opened later.
+void log_first_event(const char *type, const char *text) {
+#if DASH_SD_LOG
+    sdLogger.firstEvent(current_log_time(), type, text);
+#else
+    (void)type;
+    (void)text;
+#endif
+}
+
 // Turns the ESP-IDF reset reason into readable text for the Serial Monitor.
 const char *reset_reason_name(esp_reset_reason_t reason) {
     switch (reason) {

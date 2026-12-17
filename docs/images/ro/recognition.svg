@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.9: cum isi da seama placa ce masina este">
+<title>V13.9: cum isi da seama placa ce masina este</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="540" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.9: cum isi da seama placa ce masina este</text>
+<rect x="24" y="80" width="300" height="84" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="174" y="109" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Codul motorului</text>
+<text x="174" y="128" font-size="14" text-anchor="middle" fill="#1c2733">22 F1AD la 7E0, o data</text>
+<text x="174" y="147" font-size="14" text-anchor="middle" fill="#1c2733">are intaietate</text>
+<rect x="24" y="180" width="300" height="84" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="174" y="209" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Listele ECU-ului</text>
+<text x="174" y="228" font-size="14" text-anchor="middle" fill="#1c2733">01 20 si 01 60</text>
+<text x="174" y="247" font-size="14" text-anchor="middle" fill="#1c2733">cand codul lipseste</text>
+<rect x="24" y="280" width="300" height="84" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="174" y="309" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">VIN</text>
+<text x="174" y="328" font-size="14" text-anchor="middle" fill="#1c2733">09 02 la 7DF, o data</text>
+<text x="174" y="347" font-size="14" text-anchor="middle" fill="#1c2733">marca, model, an</text>
+<rect x="24" y="380" width="300" height="84" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="174" y="409" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Raspunde cutia?</text>
+<text x="174" y="428" font-size="14" text-anchor="middle" fill="#1c2733">7E9, la cererile obisnuite</text>
+<text x="174" y="447" font-size="14" text-anchor="middle" fill="#1c2733">da: cutie automata</text>
+<rect x="410" y="170" width="300" height="204" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="560" y="231" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Fisa motorului</text>
+<text x="560" y="250" font-size="14" text-anchor="middle" fill="#1c2733">2.0 TDI CRMB:</text>
+<text x="560" y="269" font-size="14" text-anchor="middle" fill="#1c2733">limite din ghid</text>
+<text x="560" y="287" font-size="14" text-anchor="middle" fill="#1c2733">1.6 TDI CXXB: fara limite,</text>
+<text x="560" y="306" font-size="14" text-anchor="middle" fill="#1c2733">ulei de la bord, DSG 7</text>
+<text x="560" y="324" font-size="14" text-anchor="middle" fill="#1c2733">alt motor: necunoscut</text>
+<rect x="796" y="80" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="109" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Culori si verdict</text>
+<text x="946" y="128" font-size="14" text-anchor="middle" fill="#1c2733">numai cu limite scrise</text>
+<text x="946" y="147" font-size="14" text-anchor="middle" fill="#1c2733">altfel valori albe</text>
+<rect x="796" y="180" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="209" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Cereri in plus</text>
+<text x="946" y="228" font-size="14" text-anchor="middle" fill="#1c2733">ulei la bord (714)</text>
+<text x="946" y="247" font-size="14" text-anchor="middle" fill="#1c2733">treapta, ambreiaje (7E1)</text>
+<rect x="796" y="280" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="309" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Pagina Status</text>
+<text x="946" y="328" font-size="14" text-anchor="middle" fill="#1c2733">randul &quot;Masina&quot;</text>
+<text x="946" y="347" font-size="14" text-anchor="middle" fill="#1c2733">fara VIN</text>
+<rect x="796" y="380" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="409" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Jurnale</text>
+<text x="946" y="428" font-size="14" text-anchor="middle" fill="#1c2733">incep cu masina si VIN-ul</text>
+<text x="946" y="447" font-size="14" text-anchor="middle" fill="#1c2733">raman pe card si pe PC</text>
+<path d="M324,122 L367,122 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M324,222 L367,222 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M324,322 L367,322 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M324,422 L367,422 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M710,272 L753,272 L753,122 L796,122" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,222 L796,222" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,322 L796,322" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,422 L796,422" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="505" font-size="15" text-anchor="middle" fill="#1c2733">Cererile noi sunt numai de citire. Lista lor este fixa: sase cadre.</text>
+</svg>

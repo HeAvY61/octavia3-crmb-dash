@@ -138,6 +138,13 @@ class Capture:
                     s.rtc.append(time - x.t / 1e6)
             if x.name == "INFO" and old_mode == s.info.get("mode"):
                 return
+        if x.name == "CAR":                 # said again at the start of every file: shown when it changes, without the VIN
+            car = cf.car_text(x.fields)
+            if not car or car == s.info.get("car"):
+                return
+            s.info["car"] = car
+            self.uds.event(len(self.segments) - 1, x.t, "", "", "BOARD", "CAR " + car)
+            return
         text = "%s %s" % (x.name, " ".join("%s=%s" % p for p in x.fields.items()))
         self.uds.event(len(self.segments) - 1, x.t, "", "", "BOARD", text)
 

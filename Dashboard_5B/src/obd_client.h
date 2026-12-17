@@ -14,6 +14,12 @@
  * and the confirmation (flow control) of the long replies to its own requests: 78, 7A, 7C
  * and, since V12.8, the ObdExtra values (69, 8B). It listens for replies from 0x7E8.
  *
+ * V13.9, with setModuleReads(true): six more read-only requests, each one always the same
+ * eight bytes (the table in obd/modules.cpp): 22 F1AD to 0x7E0 and 09 02 to 0x7DF, once, to
+ * know which car this is; 22 202F to 0x714 (instrument cluster) only where the engine has no
+ * oil temperature; 22 3816, 22 102B and 22 102C to 0x7E1 only where an automatic gearbox
+ * answers. No session and no other service is ever sent to 0x714 or 0x7E1.
+ *
  * With setExtendedSession(true), which Settings can turn off,
  * it also sends exactly three frames, only to 0x7E0: 02 10 03 (opens
  * the extended session), 02 3E 80 (keeps it alive) and 02 10 01
@@ -79,6 +85,23 @@ enum class ObdExtra : uint8_t {
     Count
 };
 constexpr uint8_t OBD_EXTRA_COUNT = static_cast<uint8_t>(ObdExtra::Count);
+
+// V13.9: who the car is, and what the engine ECU does not have. See obd/modules.h.
+enum class ObdModule : uint8_t {
+    EngineCode, // 22 F1AD at 7E0: the four letters of the engine
+    Vin,        // 09 02 at 7DF: 17 characters
+    ClusterOil, // 22 202F at 714, the instrument cluster: oil temperature, one byte
+    Gear,       // 22 3816 at 7E1, the automatic gearbox: one byte
+    Clutch1,    // 22 102B at 7E1: temperature, one byte
+    Clutch2,    // 22 102C at 7E1
+    Count
+};
+constexpr uint8_t OBD_MODULE_COUNT = static_cast<uint8_t>(ObdModule::Count);
+
+struct ObdModuleData {
+    uint8_t data[17] = {}; // as received, after the identifier
+    uint8_t length = 0;
+};
 
 struct ObdExtraData {
     uint8_t data[18] = {}; // after "41 PID"; the longest answer that the client accepts
@@ -203,6 +226,17 @@ public:
     uint8_t wishes() const { return wishes_; }
     bool extra(ObdExtra which, uint32_t nowMs, ObdExtraData &result) const;
 
+    // V13.9, off by default. From any task; the three calls below only from loop(), except
+    // for the one-byte values, which may be read from anywhere.
+    void setModuleReads(bool enabled) { modules_ = enabled; }
+    // The last answer, as bytes. false: none, or older than maxAgeMs (0: any age).
+    bool module(ObdModule which, uint32_t nowMs, uint32_t maxAgeMs, ObdModuleData &result) const;
+    uint32_t moduleAtMs(ObdModule which) const { return moduleSamples_[static_cast<uint8_t>(which)].atMs; }
+    // Waiting, Value, Unsupported (refused or unknown format) or NoReply.
+    ObdState moduleState(ObdModule which) const;
+    // The lists of PIDs 21-40 and 61-80, once the ECU has said all its lists.
+    bool masks(uint8_t mask20[4], uint8_t mask60[4]) const;
+
     uint32_t requestCount() const { return requests_; }
     uint32_t responseCount() const { return responses_; }
 
@@ -216,7 +250,7 @@ private:
     static constexpr uint8_t LONG_CAPACITY = 20;     // useful bytes in a multi-frame reply
 
     enum class Failure : uint8_t { Timeout, Busy, Refused, Session, BadReply, Implausible };
-    enum class Turn : uint8_t { Mask, Normal, ExtraRpm, Guard, Page, Rare, Boost, Extra, Wish, Study, Pressure };
+    enum class Turn : uint8_t { Mask, Normal, ExtraRpm, Guard, Page, Rare, Boost, Extra, Wish, Study, Pressure, Module };
 
     struct Sample { volatile float value = 0; volatile uint32_t atMs = 0; volatile bool valid = false;
         volatile bool ecuDefault = false;     // the raw value the ECU sends when it has none
@@ -248,6 +282,14 @@ private:
         uint8_t roundPos = 0;
         uint8_t wishStep = 0;
         uint32_t roundAsked = 0;
+        uint8_t module = 0xFF; // index in obd::MODULES; 0xFF: an ordinary request
+    };
+    struct ModuleSample { ObdModuleData data; volatile uint32_t atMs = 0; volatile bool known = false;
+        bool refused = false; // not asked again until the ECU has been silent
+        bool asked = false;
+        uint8_t failures = 0; // without an answer, in a row
+        uint8_t logged = 0;   // the last result written
+        uint32_t askedMs = 0;
     };
     struct ExtraSample { ObdExtraData data; uint32_t atMs = 0; bool known = false;
         uint8_t failures = 0; // in a row
@@ -286,6 +328,14 @@ private:
     void extraReply(uint8_t index, const uint8_t *payload, uint8_t length, uint32_t nowMs);
     void extraFailed(uint8_t index, Failure failure, uint32_t nowMs);
     void sent(const Choice &choice, ObdFocus focus, uint32_t nowMs);
+    // V13.9: the reads of obd/modules.cpp
+    bool modulePending() const { return pending_ && pendingModule_ != 0xFF; }
+    bool moduleWanted(uint8_t index, uint32_t nowMs) const;
+    bool chooseModule(uint32_t nowMs, Choice &choice) const;
+    bool moduleFrame(uint32_t id, const uint8_t *data, uint8_t length, uint32_t nowMs);
+    void moduleReply(uint8_t index, const uint8_t *payload, uint8_t length, uint32_t nowMs);
+    void moduleFailed(Failure failure, uint8_t code, uint32_t nowMs);
+    void resetModules();
     void requestFailed(Failure failure, uint32_t nowMs);
     void restartDiscovery();
     void updateMissing();
@@ -326,6 +376,10 @@ private:
     bool pendingWait_ = false;  // the ECU asked for time (NRC 78)
     uint8_t pendingService_ = 0;
     uint16_t pendingId_ = 0;
+    uint8_t pendingModule_ = 0xFF; // the pending request is a read of obd/modules.cpp
+    uint8_t modulePos_ = 0;        // the next one to look at
+    volatile bool modules_ = false;
+    ModuleSample moduleSamples_[OBD_MODULE_COUNT];
     bool everSent_ = false;
     uint32_t lastSendMs_ = 0;
     volatile bool everOnline_ = false;

@@ -54,7 +54,7 @@
 #define LV_MEM_CUSTOM 0
 #if LV_MEM_CUSTOM == 0
     /*Size of the memory available for `lv_mem_alloc()` in bytes (>= 2kB)*/
-    #define LV_MEM_SIZE (256U * 1024U)         /*[bytes] - in PSRAM; the 23 pages take about 128 KB */
+    #define LV_MEM_SIZE (320U * 1024U)         /*[bytes] - in PSRAM; the 23 pages take about 129 KB and twice that must fit (V13.9: 256 -> 320) */
 
     /*Set an address for the memory pool instead of allocating it as a normal array. Can be in external SRAM too.*/
     #define LV_MEM_ADR 0     /*0: unused*/

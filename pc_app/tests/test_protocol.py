@@ -29,6 +29,18 @@ class Format(Base):
     def test_crc(self):
         self.assertEqual(cf.crc16(b"123456789"), 0x29B1)
 
+    def test_the_car_marker(self):
+        """V13.9: who the car is. The VIN stays in the file; the text shown has none."""
+        body = ("M,A,7A120,CAR,vin=TMBZZZNEZG0000000;make=Skoda;model=Octavia_3;year=2016;engine=CRMB;"
+                "engine_name=2.0_TDI;gearbox=manual;proof=code+lists;limits=1")
+        kind, x = cf.parse_line(("$%s*%04X\n" % (body, cf.crc16(body.encode()))).encode())
+        self.assertEqual((kind, x.name, x.fields["vin"], x.fields["model"]), ("M", "CAR", "TMBZZZNEZG0000000", "Octavia_3"))
+        self.assertEqual(cf.car_text(x.fields), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")
+        self.assertEqual(cf.car_text({"engine": "CXXB", "engine_name": "1.6_TDI", "gearbox": "automatic", "gearbox_name": "DSG_7_DQ200"}),
+                         "1.6 TDI CXXB, DSG 7 DQ200")
+        self.assertEqual(cf.car_text({"vin": "TMBZZZNEZG0000000", "gearbox": "unknown", "proof": "none", "limits": "0"}), "")
+        self.assertEqual(cf.car_text({}), "")
+
     def test_examples_of_the_documents(self):
         lines = self.examples("FORMAT.md")
         self.assertEqual(lines, self.examples("FORMAT_EN.md"))

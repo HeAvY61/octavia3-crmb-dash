@@ -350,6 +350,30 @@ static void filter_holds() {
 }
 
 // The last values, while the ECU is silent: the numbers, without any judgement.
+// V13.9: an engine whose limits are not known. No colour and no verdict, whatever the values;
+// the regeneration is still announced, because the ECU itself says it.
+static void an_unknown_engine_gets_no_colours_and_no_verdict() {
+    DpfInput in;
+    for (uint8_t i = 0; i < DPF_ROW_COUNT; ++i) { in.rows[i].state = ObdState::Value; in.rows[i].value = 900; }
+    in.at(DpfRow::AshMass).value = 83.5f; in.at(DpfRow::SootCalculated).value = 45; in.at(DpfRow::Offset).state = ObdState::NoIdentifier;
+    in.rpm.state = ObdState::Value; in.rpm.value = 2000;
+    CHECK(analyzeDpf(in).level == DpfLevel::Critical);     // with the limits of the 2.0 TDI
+    in.limitsKnown = false; DpfAnalysis a = analyzeDpf(in);
+    CHECK(a.level == DpfLevel::Unknown && !strcmp(a.headline, "No limits for this engine") && a.lines[0][0] != 0);
+    for (uint8_t i = 0; i < DPF_ROW_COUNT; ++i) CHECK(a.rows[i] == (static_cast<DpfRow>(i) == DpfRow::Offset ? DpfLimit::Missing : DpfLimit::Neutral));
+    CHECK(a.available == DPF_ROW_COUNT - 1 && a.total == DPF_ROW_COUNT - 1 && a.unconfirmed);
+    in.ecuRegen = DpfRegenSignal::On; a = analyzeDpf(in);
+    CHECK(a.level == DpfLevel::RegenActive && !strcmp(a.headline, "Regeneration running") && !strcmp(a.lines[1], "Announced by the ECU (01 8B)"));
+    CHECK(a.row(DpfRow::AshMass) == DpfLimit::Neutral);
+    in.rpm.value = 0; CHECK(analyzeDpf(in).level == DpfLevel::Unknown); // the engine is stopped: nothing burns
+    // Hot sensors alone say nothing here: how hot this engine runs is not known.
+    in.ecuRegen = DpfRegenSignal::Off; in.rpm.value = 2000; in.at(DpfRow::Egt3).value = 600; in.at(DpfRow::Egt4).value = 560;
+    CHECK(analyzeDpf(in).level == DpfLevel::Unknown);
+    // Before the first value there is nothing to say about limits: the same waiting text as on a known engine.
+    DpfInput empty; const DpfAnalysis waiting = analyzeDpf(empty); empty.limitsKnown = false; const DpfAnalysis unknown = analyzeDpf(empty);
+    CHECK(unknown.level == DpfLevel::Unknown && !strcmp(unknown.headline, waiting.headline) && !strcmp(unknown.lines[0], waiting.lines[0]));
+    CHECK(strcmp(unknown.headline, "No limits for this engine") != 0);
+}
 static void old_values_have_no_verdict() {
     DpfInput in = good(); in.at(DpfRow::SootCalculated) = val(45); in.at(DpfRow::Egt4) = val(900); in.at(DpfRow::Pressure) = miss(ObdState::Waiting);
     in.ecuRegen = DpfRegenSignal::On;
@@ -361,7 +385,7 @@ int main() {
     good_is_green(); every_boundary(); soot_rules(); pressure_is_judged_at_its_own_rpm(); distance_never_alone(); lock_with_soot();
     regeneration_in_progress(); regeneration_told_by_the_ecu(); idle_pressure_limits_need_a_cool_filter(); insufficient_data(); pressure_needs_rpm(); two_reasons_in_order();
     display_rounding(); verdict_never_milder_than_rows(); filter_holds();
-    old_values_have_no_verdict();
+    old_values_have_no_verdict(); an_unknown_engine_gets_no_colours_and_no_verdict();
     printf("%d checks, %d failed\n", checks, failures);
     return failures != 0;
 }

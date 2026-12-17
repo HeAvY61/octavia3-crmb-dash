@@ -61,6 +61,7 @@ Dupa aceea se gasesc singure.
 
 - **Jurnalele** si pozele noi se copiaza singure in `pc_app\logs`, numai cu motorul oprit. Merge si prin cablu, fara Wi-Fi si fara legare, cu firmware V13.7 sau mai nou. PC-ul nu sterge nimic de pe card; placa sterge mai tarziu singura jurnalele mai vechi de 7 zile care au fost copiate. Capturile CAN brute, mari, se iau numai cu comanda din [docs/AUTOMATIZARE.md](docs/AUTOMATIZARE.md).
 - **O versiune noua:** fisierul `.bin` sta in `pc_app\firmware`. Apesi **Trimite la placa**, apoi **Instaleaza** pe ecranul ei. Daca versiunea nu merge, placa revine singura la cea veche.
+- **Masina recunoscuta** (firmware V13.9 sau mai nou): marca, modelul, anul, motorul si cutia, in fila **Placa** si in tabelul capturii. Seria de sasiu nu este aratata nicaieri, nici in rapoarte; ea exista numai in fisierele de captura si in jurnale. **Nu le trimite nimanui fara sa stergi randurile `MASINA` si marcajele `CAR`.**
 - `board.json` tine cheia legarii. Nu il da nimanui; daca s-a pierdut, leaga placa din nou.
 - **Uita placa** rupe legarea de pe PC. Cere inca o apasare in 4 secunde, deci o atingere din greseala nu schimba nimic.
 

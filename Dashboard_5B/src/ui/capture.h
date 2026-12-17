@@ -53,6 +53,7 @@ void update_capture() {
     if (infoDue) {
         infoMs = now;
         write_capture_clock(true);
+        if (vehicle_capture_text[0] != '\0') canCapture.marker("CAR,%s", vehicle_capture_text);
     }
     if (capture_rtc_set) {
         capture_rtc_set = false;

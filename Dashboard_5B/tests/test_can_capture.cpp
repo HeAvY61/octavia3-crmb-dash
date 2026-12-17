@@ -85,6 +85,17 @@ static void masking() {
         }
         CHECK(got(a, {3, 0x7F, 0x27, 0x35}, ext) == "037F2735"); // a refusal is not secret
     }
+    // V13.9: the VIN, asked by us or by another tester, is never in the frames of a capture.
+    CHECK(got(0x7E8, {0x10, 0x14, 0x49, 0x02, 0x01, 'T', 'M', 'B'}) == "1014490201XXXXXX");
+    CHECK(got(0x7E8, {0x21, 'Z', 'Z', 'Z', 'N', 'E', 'Z', 'G'}) == "21XXXXXXXXXXXXXX");
+    CHECK(got(0x7E8, {0x22, '0', '0', '0', '0', '0', '0', '0'}) == "22XXXXXXXXXXXXXX");
+    CHECK(got(0x7E8, {4, 0x41, 0x0C, 0x0C, 0x80}) == "04410C0C80");
+    CHECK(got(0x7E8, {0x10, 0x14, 0x62, 0xF1, 0x90, 'T', 'M', 'B'}) == "101462F190XXXXXX");
+    CHECK(got(0x7E8, {0x21, 'Z', 'Z', 'Z', 'N', 'E', 'Z', 'G'}) == "21XXXXXXXXXXXXXX");
+    CHECK(got(0x7E8, {0x10, 0x0E, 0x62, 0xF1, 0x87, 0x30, 0x34, 0x4C}) == "100E62F18730344C"); // a part number is not hidden
+    CHECK(got(0x7E8, {0x21, '9', '0', '6'}) == "21393036");
+    CHECK(got(0x7E8, {7, 0x62, 0xF1, 0xAD, 'C', 'R', 'M', 'B'}) == "0762F1AD43524D42");                       // nor the engine code
+    CHECK(got(0x7DF, {2, 0x09, 0x02}) == "020902");
     // The two directions are separate.
     rx(c, 0x7E0, {0x10, 12, 0x27, 4, 9, 9, 9, 9}); next(c.usb());
     const uint8_t mine[3] = {0x21, 1, 2}; c.sent(0x7E0, false, mine, 3); CHECK(body(next(c.usb())) == "210102");

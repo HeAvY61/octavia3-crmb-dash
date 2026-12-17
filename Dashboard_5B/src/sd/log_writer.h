@@ -187,6 +187,13 @@ public:
     void addEvent(const LogTime &time, const char *type, const char *text, uint32_t nowMs) {
         add(EVENTS, time, formatLogEvent(time, type, text, line_, sizeof(line_)), nowMs);
     }
+    // An event that every later events file begins with too: who the car is (V13.9).
+    void setFirstEvent(const LogTime &time, const char *type, const char *text, uint32_t nowMs) {
+        snprintf(firstType_, sizeof(firstType_), "%s", type == nullptr ? "" : type);
+        snprintf(firstText_, sizeof(firstText_), "%s", text == nullptr ? "" : text);
+        addEvent(time, type, text, nowMs);
+        firstTold_ = true; // it goes into the file that is open now, or into the next one
+    }
 
     // The only place that reaches the card. It can
     // take long: call it only from the logger task.
@@ -781,7 +788,12 @@ private:
         }
         const size_t length = file == ROWS ? formatLogHeader(line_, sizeof(line_)) :
                                              formatLogEventHeader(line_, sizeof(line_));
-        return append(file, line_, length);
+        if (!append(file, line_, length)) return false;
+        if (firstTold_ || firstType_[0] == '\0') return true;
+        // A file begun later: the car is its first event, and the values get an events file for it.
+        if (file == ROWS) return open_[EVENTS] || openFile(EVENTS);
+        firstTold_ = true;
+        return append(EVENTS, line_, formatLogEvent(lastTime_, firstType_, firstText_, line_, sizeof(line_)));
     }
 
     // Date and time or, without the RTC (or if the name exists), the next free number.
@@ -813,6 +825,7 @@ private:
             bytes_[file] = 0;
         }
         named_ = false;
+        firstTold_ = false;
     }
 
     bool readFree() {
@@ -898,6 +911,8 @@ private:
     char names_[NAME_SLOTS][LOG_NAME_SIZE] = {};
     uint8_t nameSlot_ = 0;
     char line_[LOG_LINE_SIZE] = "";
+    char firstType_[LOG_EVENT_TYPE] = "", firstText_[LOG_EVENT_TEXT] = "";
+    bool firstTold_ = false;
 };
 
 } // namespace sdlog

@@ -197,6 +197,24 @@ class Reports(Base):
             self.assertEqual(analyze.main(["--lang", "en", "correlate", capture, "--label", label]), 0)
         return out.getvalue().splitlines()[1]          # the best candidate
 
+    @in_both_languages
+    def test_the_car_is_named_without_its_vin(self):
+        vin, car = "TMBZZZNEZG0000000", dict(make="Skoda", model="Octavia_3", year="2016", engine="CRMB", engine_name="2.0_TDI",
+                                              gearbox="manual", proof="code+lists", limits="1")
+        b = Board()
+        b.marker("CAR", vin=vin, **car)
+        b.ask("22F40C"); b.answer("62F40C1234")
+        b.marker("CAR", vin=vin, **car)                       # said again when a file starts: one event only
+        b.ask("22F40C"); b.answer("62F40C1234")
+        r = read_capture(self.write(b.b))
+        self.assertEqual(r.segments[0].info.get("car"), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")
+        out = self.analyze("report", os.path.join(self.d, "c.log"), "--output", os.path.join(self.d, "r"))
+        files = self.outputs("r")
+        for name, x in {**files, "stdout": out}.items():
+            self.assertNotIn(vin, x, name)
+            self.assertNotIn("vin=", x, name)
+        self.assertEqual(files[i18n.tr("timeline.csv")].count("CAR Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual"), 1)
+
     def test_oil_shown_by_another_tester(self):
         best = self.listening("oil", (28, 35, 43, 52, 60, 66, 71, 80), 0x714, lambda c: ("22202F", "62202F%02X" % (c + 40)))
         self.assertIn("77E  202F  byte 1  x * 1 - 40", best)

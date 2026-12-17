@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "constants.h"
+#include "modules.h"
 #include "tables.h"
 #include "../steady_read.h"
 
@@ -159,6 +160,8 @@ void ObdClient::alive(uint32_t nowMs) {
 
 void ObdClient::onFrame(uint32_t id, bool extended, const uint8_t *data, uint8_t length, uint32_t nowMs) {
     if (extended || data == nullptr) return;
+    // V13.9: the answer of the cluster or of the gearbox to our own request is not a tester.
+    if (id != ENGINE_RESPONSE_ID && moduleFrame(id, data, length, nowMs)) return;
     if (isOtherTesterTraffic(id)) {
         lastTesterMs_ = nowMs; // before the index: another task may read them in between
         testerSeen_ = true;
@@ -190,10 +193,12 @@ void ObdClient::onFrame(uint32_t id, bool extended, const uint8_t *data, uint8_t
     } else if (data[1] == 0x62 && size >= 3) {
         // 62 F4 PID is the UDS mirror of the standard PIDs, used by VCDS.
         if (data[2] == 0xF4) modeReply(data[3], &data[4], size - 3, nowMs);
-        else pageReply(READ_DID, word16(&data[2]), &data[4], size - 3, nowMs);
+        else if (!moduleFrame(id, data, length, nowMs)) pageReply(READ_DID, word16(&data[2]), &data[4], size - 3, nowMs);
     } else if (data[1] == (SESSION_CONTROL | 0x40)) {
         if (!otherTesterActive(nowMs)) sessionReply(data[2], nowMs);
     } else if (data[1] == 0x7F && pending_ && data[2] == pendingService_) {
+        // Asked from another computer: a refusal from the engine is not about it.
+        if (modulePending() && MODULES[pendingModule_].replyId != ENGINE_RESPONSE_ID) return;
         // The negative reply does not contain the identifier, so it belongs only to the pending request.
         negativeReply(size >= 3 ? data[3] : 0, nowMs);
     }
@@ -321,6 +326,10 @@ void ObdClient::pageReply(uint8_t service, uint16_t id, const uint8_t *payload, 
 }
 
 void ObdClient::negativeReply(uint8_t code, uint32_t nowMs) {
+    if (modulePending()) {
+        if (code != 0x78) moduleFailed(code == 0x21 || code == 0x22 ? Failure::Busy : Failure::Refused, code, nowMs);
+        return;
+    }
     // The ECU is working; wait without sending anything else. For an ordinary
     // request we do not wait, as in V11: the silence would blank the whole screen.
     const bool extra = pendingService_ == MODE_01 && extraIndex(pendingId_) < OBD_EXTRA_COUNT;
@@ -353,7 +362,9 @@ void ObdClient::firstFrame(const uint8_t *data, uint8_t length, uint32_t nowMs) 
     const bool ownDid = pendingService_ == READ_DID && data[2] == 0x62 && word16(&data[3]) == pendingId_;
     const bool ownPid = pendingService_ == MODE_01 && (isLongPid(pendingId_) || extraIndex(pendingId_) < OBD_EXTRA_COUNT) &&
                         data[2] == 0x41 && data[3] == pendingId_;
-    if (!ownDid && !ownPid) return;
+    // V13.9: the VIN, the only long answer taken outside Mode 01.
+    const bool ownVin = modulePending() && pendingService_ == VIN_SERVICE && data[2] == (VIN_SERVICE | 0x40) && data[3] == pendingId_;
+    if (!ownDid && !ownPid && !ownVin) return;
     if (ownDid || total < 8 || total > LONG_CAPACITY) { // longer than any known format
         const uint8_t service = pendingService_;
         const uint16_t id = pendingId_;
@@ -387,6 +398,7 @@ void ObdClient::consecutiveFrame(const uint8_t *data, uint8_t length, uint32_t n
     longAtMs_ = nowMs;
     if (longHave_ < longTotal_) return;
     longActive_ = false;
+    if (modulePending()) return moduleReply(pendingModule_, &long_[3], static_cast<uint8_t>(longTotal_ - 3), nowMs); // after 49 02 and the count
     if (extraIndex(long_[1]) < OBD_EXTRA_COUNT) extraReply(extraIndex(long_[1]), &long_[2], longTotal_ - 2, nowMs);
     else pageReply(MODE_01, long_[1], &long_[2], longTotal_ - 2, nowMs);
 }
@@ -473,7 +485,9 @@ void ObdClient::poll(uint32_t nowMs) {
     const uint8_t low = static_cast<uint8_t>(choice.id & 0xFF);
     const uint8_t standard[8] = {0x02, MODE_01, low, 0, 0, 0, 0, 0};
     const uint8_t did[8] = {0x03, READ_DID, static_cast<uint8_t>(choice.id >> 8), low, 0x55, 0x55, 0x55, 0x55};
+    const uint8_t vin[8] = {0x02, VIN_SERVICE, low, 0, 0, 0, 0, 0};
     const bool uds = choice.service == READ_DID;
+    const bool other = choice.module != NO_MODULE;
     lastSendMs_ = nowMs;
     everSent_ = true;
     // Before transmitting: the reply can arrive from inside send_() itself.
@@ -481,7 +495,9 @@ void ObdClient::poll(uint32_t nowMs) {
     pendingWait_ = false;
     pendingService_ = choice.service;
     pendingId_ = choice.id;
-    if (!send_(uds ? PHYSICAL_REQUEST_ID : REQUEST_ID, uds ? did : standard, 8)) {
+    pendingModule_ = choice.module;
+    if (!send_(other ? MODULES[choice.module].requestId : uds ? PHYSICAL_REQUEST_ID : REQUEST_ID,
+               uds ? did : choice.service == VIN_SERVICE ? vin : standard, 8)) {
         pending_ = false; // the same request will be sent again after the minimum interval
         return;
     }

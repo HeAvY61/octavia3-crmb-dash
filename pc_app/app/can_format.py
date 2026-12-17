@@ -70,6 +70,17 @@ class Marker:
         self.seq, self.t, self.name, self.fields = seq, t, name, fields
 
 
+def car_text(fields):
+    """The CAR marker of the board (V13.9) as one line: "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual".
+    Never the VIN: it stays in the capture file, which is not for publishing."""
+    def word(key):
+        return fields.get(key, "").replace("_", " ").strip()
+    gearbox = word("gearbox_name") or (word("gearbox") if word("gearbox") in ("manual", "automatic") else "")
+    parts = (" ".join(filter(None, (word("make"), word("model")))), word("year"),
+             " ".join(filter(None, (word("engine_name"), word("engine")))), gearbox if word("engine") else "")
+    return ", ".join(p for p in parts if p)
+
+
 def repeated(x):
     """How many frames, identical to the one before, a REPEAT marker stands for; 0 for everything else."""
     if not isinstance(x, Marker) or x.name != "REPEAT":

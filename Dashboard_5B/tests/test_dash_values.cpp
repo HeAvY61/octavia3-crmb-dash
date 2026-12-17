@@ -68,6 +68,14 @@ static void oil_has_two_sources_and_a_substitute() {
     CHECK(text(ValueId::Oil, s) == "96"); CHECK(valueToShow(ValueId::Oil, s) == ValueId::Oil);
     s.at(ObdSignal::OilTempUds).state = ObdState::Waiting; CHECK(valueToShow(ValueId::Oil, s) == ValueId::Oil); // may still come
     s.at(ObdSignal::OilTempUds).state = ObdState::Unsupported; CHECK(valueToShow(ValueId::Oil, s) == ValueId::Egt3);
+    { // V13.9: the oil of the instrument cluster, where the engine has none
+        ValueSource c = s; c.clusterOilAsked = true; CHECK(valueToShow(ValueId::Oil, c) == ValueId::Oil); // still waited for
+        CHECK(text(ValueId::Oil, c) == "--");
+        c.hasClusterOil = true; c.clusterOilC = 86; CHECK(valueToShow(ValueId::Oil, c) == ValueId::Oil); CHECK(text(ValueId::Oil, c) == "86");
+        c.clusterOilAsked = false; CHECK(valueToShow(ValueId::Oil, c) == ValueId::Oil);
+        c.at(ObdSignal::OilTempUds).state = ObdState::Value; c.at(ObdSignal::OilTempUds).value = 91; // the engine's own value comes first
+        CHECK(text(ValueId::Oil, c) == "91");
+    }
     s.old = true; CHECK(valueToShow(ValueId::Oil, s) == ValueId::Oil); s.old = false; // nobody refuses anything while the ECU is silent
     s.at(ObdSignal::OilTemp).state = ObdState::Value; s.at(ObdSignal::OilTemp).value = 80; CHECK(text(ValueId::Oil, s) == "80");
 }

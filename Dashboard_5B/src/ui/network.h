@@ -25,6 +25,7 @@ void network_facts(BoardStatus &status) {
     status.cardFreeMb = sdLogger.freeMegabytes();
     status.cardTotalMb = sdLogger.totalMegabytes();
     status.clock = clock_is_trusted(current_log_time()) ? "set" : "none";
+    describeVehicle(current_vehicle(), false, status.car, sizeof(status.car));
 }
 
 void network_log(const char *type, const char *text) {

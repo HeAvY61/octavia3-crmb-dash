@@ -43,6 +43,13 @@ struct LogRow {
     float rpmPerKmh = 0;          // the measured ratio; 0 = empty cell
     uint8_t gear = 0;             // calculated gear; 0 = empty cell
     bool automatic = false;       // V13.7: which gearbox it was calculated for
+    // V13.9: read from the instrument cluster and from the gearbox, not confirmed on our cars.
+    static constexpr int16_t NO_BYTE = -1;   // empty cell
+    static constexpr uint8_t GEAR_REVERSE = 0xFE;
+    bool hasClusterOil = false;
+    float clusterOilC = 0;
+    int16_t gearRaw = NO_BYTE, clutch1Raw = NO_BYTE, clutch2Raw = NO_BYTE; // the byte as received
+    uint8_t gearShown = 0;        // on the screen: 1-7, GEAR_REVERSE, or 0 = empty cell
     // 22 14F5 and our offset for it (src/dpf_raw.h), raw numbers without a unit.
     bool hasRawPressure = false, hasRawOffset = false; // false = empty cell
     int16_t rawPressure = 0, rawOffset = 0;

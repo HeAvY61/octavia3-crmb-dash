@@ -67,6 +67,20 @@ Placa intreaba si ce PID-uri exista (`00`, `20`, `40`, `60`, `80`). CRMB nu anun
 
 Programul incearca identificatorii unei valori in ordinea din `CANDIDATES`, in `src/obd/tables.h`, si il pastreaza pe primul care raspunde.
 
+## Cine este masina si celelalte calculatoare (V13.9)
+
+Cereri numai de citire, fiecare mereu cu aceiasi octeti. Primele doua se trimit o data dupa ce raspunde motorul; fara raspuns se incearca de trei ori, apoi raman pana la pornirea urmatoare.
+
+| Valoare | Cerere | Catre | Formula | Stare | Sursa |
+| --- | --- | --- | --- | --- | --- |
+| Codul motorului | `22 F1AD` | `7E0` | 4 litere | vazut raspunzand lui VCDS la CRMB; inca necerut de placa pe o masina | o captura de-a noastra |
+| VIN | `09 02` | `7DF` | 17 caractere, descifrate pe placa: marca, model, an | vazut raspunzand lui VCDS la CRMB; inca necerut de placa pe o masina | SAE J1979 |
+| Temperatura uleiului | `22 202F` | `714`, bord | A - 58 C; `FF` = fara valoare | **neincercat**: in nicio captura de-a noastra | G7, TT |
+| Treapta cutiei | `22 3816` | `7E1`, DQ200 | A - 2, sau A - 1 in alta lista; placa o pastreaza pe cea care se potriveste cu treapta calculata | **neincercat** | G7 |
+| Temperaturile ambreiajelor | `22 102B`, `22 102C` | `7E1`, DQ200 | A, in C | **neincercat**; numai in jurnal | G7 |
+
+Fiind neincercate, placa nu se increde in ele: treapta cutiei se arata numai dupa ce s-a potrivit cu treapta calculata din turatie si viteza, de mai multe ori si in cel putin doua trepte, iar R, N si P nu se arata deloc; uleiul se arata numai intre -40 si 170 C; fiecare raspuns brut este scris in jurnal. Uleiul se cere numai la motorul a carui fisa spune ca ECU-ul nu il da, iar cutia numai dupa ce a raspuns pe `7E9`.
+
 ## Surse
 
 | Cod | Masina | Link |
@@ -76,10 +90,11 @@ Programul incearca identificatorii unei valori in ordinea din `CANDIDATES`, in `
 | WC | Audi A4 B8 2011 | https://github.com/meatpiHQ/wican-fw/issues/503 |
 | YG | 2.0 TDI CAGA | https://github.com/yangosoft/dpf |
 | DP | 1.4 TDI EA288; acolo `114F` cere sesiunea extinsa | https://github.com/Dvorinka/dashpi |
+| TT | Audi TT, o propunere pentru lista OBDb; aici doar citita, nimic copiat | https://github.com/OBDb/Audi-TT/pull/47 |
 
 ## Limitele din spatele culorilor
 
-**Sunt pentru CRMB.** Pe CXXB nu au fost verificate: limita de cenusa, de exemplu, poate fi alta.
+**Sunt pentru CRMB.** De la V13.9 placa le aplica numai cand a recunoscut acest motor; la CXXB si la un motor necunoscut valorile raman albe si nu se da niciun verdict. Pana la V13.8 se aplicau oricarui motor.
 
 Vin dintr-un ghid pentru utilizatorii VCDS, nu de la Skoda sau Volkswagen. Numerele exacte sunt in `src/dpf_analysis.cpp`.
 

@@ -10,6 +10,12 @@
 | `22` | `7E0` | a fixed list of identifiers |
 | `10 03`, `3E 80`, `10 01` | `7E0` | opens, keeps and closes the extended session |
 | flow control | `7E0` | receives long answers |
+| `22 F1AD`, once | `7E0` | the engine code (V13.9) |
+| `09 02`, once | `7DF` | the VIN (V13.9) |
+| `22 202F` | `714`, the instrument cluster | the oil temperature, only on an engine that does not give it (V13.9) |
+| `22 3816`, `22 102B`, `22 102C` | `7E1`, the automatic gearbox | the gear and the clutch temperatures, only when that gearbox answers (V13.9) |
+
+Up to V13.8 the board talks only to the engine. V13.9 adds the last four rows: six frames, always the same bytes, written in one table (`Dashboard_5B/src/obd/modules.cpp`). The cluster and the gearbox get no session, no other service and no flow control. Their identifiers come from public lists and we have not seen them answered on a car; see [PARAMETERS](PARAMETERS.md#who-the-car-is-and-the-other-computers-v139). If you want a board that asks nothing outside the engine, stay on V13.8.
 
 It never sends `10 02`, `11`, `14`, `27`, `28`, `2E`, `2F`, `31` or `85`: no programming session, reset, clearing of errors, security access, writing, control of parts or routines. It does not try identifiers that are not in the list. A test in `Dashboard_5B/tests/test_obd_client.cpp` checks every frame.
 
@@ -34,6 +40,8 @@ When the board sees another tester on the bus it becomes silent. With VCDS use t
 ## Your data
 
 Captures and logs can contain the VIN, the mileage and the time of the drives. They stay on the card and on your PC. Do not publish them.
+
+From V13.9 on this is certain, not only possible: every log and every capture begins with the car and its VIN (the `MASINA` row, the `CAR` marker). The VIN is never on the screen, in a picture of the screen or in the page of the PC application. Delete those rows before you give a file to anybody, or build with `DASH_LOG_VIN 0`.
 
 Wi-Fi is off until you turn it on. With it, the board asks the internet only for the time (`pool.ntp.org`); the values, the logs and the new versions go directly between the board and your PC, in your own network. No request from the network reaches the car: the list of requests is closed and is in [NETWORK](../../pc_app/docs/NETWORK_EN.md).
 

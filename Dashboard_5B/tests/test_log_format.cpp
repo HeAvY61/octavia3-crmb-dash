@@ -28,7 +28,7 @@ constexpr size_t SIGNALS = static_cast<size_t>(ObdSignal::OilTempUds); // V13: t
 constexpr size_t FIRST_SIGNAL = 3; // after date, time, uptime_s
 enum After : size_t { LEVEL = FIRST_SIGNAL + SIGNALS, REASON, MISSING, UNCONFIRMED, FRAMES, ERRORS, REQUESTS, RESPONSES, RATIO, GEAR, RAW_PRESSURE, RAW_OFFSET, FIRST_EXTRA,
     RAW_EGR = FIRST_EXTRA + FIRST_STUDY_VALUE, RAW_CHARGE_AIR, RAW_AFTERTREATMENT, RAW_LAMBDA, RAW_LAMBDA_SCALE, OIL_UDS, FIRST_STUDY,
-    RAW_COOLANT_2 = FIRST_STUDY + EXTRA_VALUE_COUNT - FIRST_STUDY_VALUE, RAW_LAMBDA_2, AIR_AGE, LAMBDA_AGE, LOAD_AGE, PAGE, TRIP_METRES, TRIP_FUEL, TRIP_FUEL_METRES, FUEL_NOW, PICTURES, RAW_LAMBDA_24, GEARBOX, COLUMNS_TOTAL };
+    RAW_COOLANT_2 = FIRST_STUDY + EXTRA_VALUE_COUNT - FIRST_STUDY_VALUE, RAW_LAMBDA_2, AIR_AGE, LAMBDA_AGE, LOAD_AGE, PAGE, TRIP_METRES, TRIP_FUEL, TRIP_FUEL_METRES, FUEL_NOW, PICTURES, RAW_LAMBDA_24, GEARBOX, CLUSTER_OIL, GEAR_RAW, GEAR_SHOWN, CLUTCH_1, CLUTCH_2, COLUMNS_TOTAL };
 
 static std::vector<std::string> split(const std::string &line) { // only rows without quotes
     std::vector<std::string> cells(1);
@@ -87,7 +87,8 @@ static void testHeader() {
         "clapeta_ceruta_pct;clapeta_pct;timp_de_la_pornire_s;km_de_la_stergere_erori;incalziri_de_la_stergere_erori;km_cu_martor_aprins;"
         "lichid_racire_2_C;raspuns_01_67_hex;raspuns_01_35_hex;"
         "vechime_aer_s;vechime_lambda_s;vechime_sarcina_s;pagina_nr;trip_distanta_m;trip_motorina_g;trip_metri_cu_motorina;"
-        "consum_acum_g_s;imagini_pe_s;raspuns_01_24_hex;cutie\n");
+        "consum_acum_g_s;imagini_pe_s;raspuns_01_24_hex;cutie"
+        ";ulei_bord_714_202F_C_neconfirmat;cutie_7E1_3816_brut_neconfirmat;treapta_afisata;ambreiaj1_7E1_102B_brut_neconfirmat;ambreiaj2_7E1_102C_brut_neconfirmat\n");
     const auto cells = split(headerText());
     CHECK(cells.size() == COLUMNS_TOTAL);
     CHECK(std::set<std::string>(cells.begin(), cells.end()).size() == cells.size());
@@ -118,6 +119,11 @@ static void testExtras() {
     for (size_t i = FIRST_STUDY; i < AIR_AGE; ++i) EQUAL(cells[i], study[i - FIRST_STUDY]);
     CHECK(sizeof(study) / sizeof(study[0]) == AIR_AGE - FIRST_STUDY); EQUAL(cells[OIL_UDS], "");
     EQUAL(cells[RAW_LAMBDA_24], "0A 00 7F FF"); EQUAL(cells[GEARBOX], "manuala"); row.automatic = true; EQUAL(split(rowText(row))[GEARBOX], "automata");
+    // V13.9: what the cluster and the gearbox said. Empty where nothing was read.
+    for (size_t i = CLUSTER_OIL; i <= CLUTCH_2; ++i) EQUAL(cells[i], "");
+    row.hasClusterOil = true; row.clusterOilC = 86; row.gearRaw = 5; row.gearShown = 3; row.clutch1Raw = 0; row.clutch2Raw = 255;
+    cells = split(rowText(row)); EQUAL(cells[CLUSTER_OIL], "86"); EQUAL(cells[GEAR_RAW], "5"); EQUAL(cells[GEAR_SHOWN], "3"); EQUAL(cells[CLUTCH_1], "0"); EQUAL(cells[CLUTCH_2], "255");
+    row.gearShown = LogRow::GEAR_REVERSE; EQUAL(split(rowText(row))[GEAR_SHOWN], "R"); row.gearShown = 0; EQUAL(split(rowText(row))[GEAR_SHOWN], "");
 }
 
 // V13.5: what the board already knows, without any request: how old the values of the consumption
@@ -599,7 +605,7 @@ static void testBufferOverflow() {
     b.run(40000);
     CHECK(b.writer.dropped == dropped && b.writer.written == b.sent - dropped);
     everyRowOnce(b, dropped, __LINE__);
-    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0;;manuala\n") != std::string::npos); // the last one stayed
+    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0;;manuala;;;;;\n") != std::string::npos); // the last one stayed
     LineBuffer tiny;
     char data[16];
     tiny.begin(data, sizeof(data));
@@ -699,6 +705,41 @@ static void testRotation() {
     b.run(6000);
     everyRowOnce(b, 0, __LINE__);
     CHECK(b.card.mounts == 1 && !b.card.misuse);
+}
+
+// V13.9: who the car is stands at the start of every events file, also of one begun later.
+static void testFirstEvent() {
+    Bench b;
+    b.run(1000);
+    const auto eventsFile = [&b]() { const std::string n = b.name(); return b.card.files[n.substr(0, n.size() - 4) + "_EV.csv"]; };
+    const auto secondLine = [](const std::string &text) { const size_t a = text.find('\n') + 1; return text.substr(a, text.find('\n', a) - a); };
+    b.event("inainte");
+    b.writer.setFirstEvent(b.time(), "MASINA", "VIN TMBZZZNEZG0000000; Skoda Octavia 3", b.now);
+    b.run(20000, 500);
+    const std::string first = b.name();
+    CHECK(countLines(eventsFile(), ";MASINA;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"\n") == 1); // told once, where it came
+    // The card was taken out and put back: a new file, and the car is its first event.
+    b.card.present = false; b.run(11000, 500);
+    b.card.present = true; b.run(36000, 500);
+    CHECK(b.name() != first && b.name() != "-");
+    CHECK(secondLine(eventsFile()).find(";MASINA;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"") != std::string::npos);
+    CHECK(countLines(eventsFile(), ";MASINA;") == 1);
+    // It also has an events file when nothing else happens in that drive.
+    const std::string second = b.name();
+    while (b.name() == second) { b.row(); b.now += 50; b.writer.poll(b.now); }
+    b.run(6000, 1000);
+    CHECK(secondLine(eventsFile()).find(";MASINA;\"VIN TMBZZZNEZG0000000") != std::string::npos && countLines(eventsFile(), ";MASINA;") == 1);
+    // Another car, or more is known: written where it came, and from then on only the new text.
+    b.writer.setFirstEvent(b.time(), "MASINA", "1.6 TDI CXXB", b.now);
+    b.run(6000, 1000);
+    CHECK(countLines(eventsFile(), ";MASINA;1.6 TDI CXXB\n") == 1 && countLines(eventsFile(), ";MASINA;") == 2);
+    b.card.present = false; b.run(11000, 500);
+    b.card.present = true; b.run(36000, 500);
+    CHECK(secondLine(eventsFile()).find(";MASINA;1.6 TDI CXXB") != std::string::npos && countLines(eventsFile(), ";MASINA;") == 1);
+    CHECK(!b.card.misuse);
+    // Nothing is said about the car: files as before.
+    Bench plain; plain.run(20000, 500);
+    CHECK(plain.card.files.size() == 1 && plain.card.all("").find("MASINA") == std::string::npos);
 }
 
 static void testNumbering() {
@@ -1205,7 +1246,7 @@ int main() {
     testText(); testLimits(); testFileNames(); testParseFileName(); testCalendar(); testLocale();
 #if DASH_SD_LOG
     testNormalRun(); testFlushTiming(); testEventsOnly(); testLateCard(); testBufferOverflow();
-    testRemovedWhileWriting(); testWriteErrors(); testFull(); testRotation(); testNumbering();
+    testRemovedWhileWriting(); testWriteErrors(); testFull(); testRotation(); testFirstEvent(); testNumbering();
     testNameStaysReadable();
     testSevenDays(); testUntrustedClock(); testKeepNewest(); testEventsOnlySessions(); testFutureAndForeign(); testLoneFiles();
     testCurrentSession(); testFullCard(); testRemoveFails(); testCleanupPacing(); testCleanupInterrupted();

@@ -61,7 +61,7 @@ void open_menu() {
 // or through the buttons, so that a touch while driving does not change it.
 void handle_tap(const lv_point_t &point) {
     const uint8_t page = current_page_index;
-    if (!lv_obj_has_flag(shot_button, LV_OBJ_FLAG_HIDDEN) && hit(SHOT_HIT, point)) {
+    if (!lv_obj_has_flag(shot_button, LV_OBJ_FLAG_HIDDEN) && hit(shot_hit(), point)) {
         buzzer_feedback_on_page_navigation();
         shot_requested = true;
         shot_button_used_ms = millis();

@@ -33,6 +33,7 @@ struct BoardStatus {
     bool crash = false;         // a report of a crash waits in the flash
     uint8_t storeLeft = 0, storeFree = 0; // the memory of the networks: src/net/net_memory.h
     uint16_t storeErases = 0;
+    char car[80] = "";          // V13.9: make, model, year, engine, gearbox; never the VIN
 };
 
 // The rest of the board.

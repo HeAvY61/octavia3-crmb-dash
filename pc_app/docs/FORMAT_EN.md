@@ -52,9 +52,11 @@ For `R`, `t` is the moment the frame was taken out of the driver queue, not the 
 | `RTC` | when the clock is set | `rtc=2026-12-15T10:20:30`, `rtc_ok=1` or `0` |
 | `STAT` | every 1 s | `rx`, `tx`, `twai_lost`, `usb_drop`, `sd_drop`, `bus_err`, `usb_max`, `sd_max` |
 | `TXFAIL` | frame accepted but not sent | `id`, `n` |
+| `CAR` | from V13.9 on: after the car was recognised, then after every `INFO` | `vin`, `make`, `model`, `year`, `engine`, `engine_name`, `gearbox`, `gearbox_name`, `proof`, `limits`; the unknown ones are missing |
 
 - `boot`: 8 random hex digits (`esp_random()`), the same until the next start. It links the USB file to the one on the card.
 - `INFO` is mandatory because the PC usually connects after `START`.
+- `CAR`: in the values a space is written `_`. `gearbox` is `manual`, `automatic` or `unknown`; `proof` says how the engine is known: `code`, `lists`, `code+lists` or `none`; `limits=1` when the board has written limits for this engine. **`vin` is the chassis number:** the file stays on the PC, and the programs here show it nowhere. It is missing when the board was built with `DASH_LOG_VIN 0`.
 - `rtc`: local time, no time zone. `rtc_ok=1` only if the clock can be trusted, by the same rule as for deleting logs.
 - The `STAT` counters are **cumulative since start**, not per second. `twai_lost` = frames lost before receiving a `seq`: `rx_missed_count` + `rx_overrun_count` from `twai_get_status_info()`. These losses do **not** leave a gap in `seq`; they are visible only here. `usb_drop` and `sd_drop` = records dropped on each path. `usb_max`, `sd_max` = maximum buffer fill, in percent.
 

@@ -5,6 +5,11 @@
 // speed. "-" when the ratio matches no gear (clutch, coasting, standstill).
 // Updated only from loop(); the LVGL task reads only gear().
 GearEstimator gear_estimator;
+// V13.9: the gear said by the automatic gearbox, shown only after it has agreed with the
+// calculated one (src/module_values.h). Until then, and on a manual gearbox, the calculated one.
+GearboxGear gearbox_gear;
+constexpr uint32_t GEARBOX_GEAR_MAX_AGE_MS = 1500; // asked twice a second
+volatile uint8_t gear_shown = GearEstimator::NONE;
 
 void update_gear_estimate() {
     const uint32_t now = millis();
@@ -13,6 +18,18 @@ void update_gear_estimate() {
     speed.valid = obdClient.sample(ObdSignal::Speed, now, speed.value, speed.atMs);
     gear_estimator.setAutomatic(obdClient.gearboxAnswers());
     gear_estimator.update(rpm, speed, now);
+
+    ObdModuleData said;
+    const bool fresh = obdClient.module(ObdModule::Gear, now, GEARBOX_GEAR_MAX_AGE_MS, said) && said.length == 1;
+    const bool wasConfirmed = gearbox_gear.confirmed();
+    if (fresh) gearbox_gear.update(said.data[0], obdClient.moduleAtMs(ObdModule::Gear), gear_estimator.gear());
+    gear_shown = gearbox_gear.shown(gear_estimator.gear(), fresh);
+    if (gearbox_gear.confirmed() && !wasConfirmed) {
+        char text[LOG_EVENT_TEXT];
+        snprintf(text, sizeof(text), "treapta din 7E1 22 3816 se potriveste cu cea calculata: treapta = octet - %u; de acum se arata ea",
+                 gearbox_gear.offset());
+        log_event("CUTIE", text);
+    }
 }
 
 Gauge gauge;
@@ -23,7 +40,7 @@ GaugeReading read_gauge(uint32_t now) {
     if (mode_is(DataMode::Live)) {
         in.hasRpm = obdClient.sample(ObdSignal::Rpm, now, in.rpm, in.rpmAtMs);
         in.hasSpeed = obdClient.value(ObdSignal::Speed, now, in.speed);
-        in.gear = gear_estimator.gear();
+        in.gear = gear_shown;
     } else if (mode_is(DataMode::Tour)) {
         constexpr uint32_t STEP_MS = 120; // as often as the ECU answers
         const uint32_t step = (now - demo_tour.startMs()) / STEP_MS * STEP_MS;
@@ -119,11 +136,15 @@ lv_color_t light_color(TellColor color) {
 // The long reasons of the DPF are written in smaller letters, on one line.
 void show_message_text(const char *text, lv_color_t color) {
     static const char *measured = nullptr; // a constant text, another one in each language
-    if (text != measured) {
+    static lv_coord_t measuredFor = 0;
+    // V13.9: with the picture button turned on, the message leaves it the right end of the footer.
+    const lv_coord_t room = shot_button_enabled ? SHOT_MESSAGE_HIT.x1 - 24 : 1000;
+    if (text != measured || room != measuredFor) {
         measured = text;
+        measuredFor = room;
         for (const lv_font_t *font : {&lv_font_montserrat_30, &lv_font_montserrat_24, &lv_font_montserrat_20}) {
             lv_obj_set_style_text_font(message_text, font, 0);
-            if (lv_txt_get_width(text, strlen(text), font, 0, LV_TEXT_FLAG_NONE) <= 1000) break;
+            if (lv_txt_get_width(text, strlen(text), font, 0, LV_TEXT_FLAG_NONE) <= room) break;
         }
     }
     set_label(message_text, text, color, true);

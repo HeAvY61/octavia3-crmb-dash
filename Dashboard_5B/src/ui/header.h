@@ -32,9 +32,17 @@ void make_header_and_footer(lv_obj_t *root) {
     lv_obj_add_flag(message_bar, LV_OBJ_FLAG_HIDDEN);
 }
 
-// The picture button is never over the message of the main page, nor on a page with private texts.
+// The picture button is never on a page with private texts. V13.9: next to the message of the
+// main page, not hidden by it: the message is shortened and the button takes its right end.
 void refresh_shot_button() {
-    set_visible(shot_button, shot_button_enabled && lv_obj_has_flag(message_bar, LV_OBJ_FLAG_HIDDEN) && pictures_allowed());
+    const bool shown = shot_button_enabled && pictures_allowed();
+    const bool message = shown && !lv_obj_has_flag(message_bar, LV_OBJ_FLAG_HIDDEN);
+    if (message != shot_button_by_message || lv_obj_get_width(message_bar) != (message ? SHOT_MESSAGE_HIT.x1 : MESSAGE_HIT.x2 + 1)) {
+        shot_button_by_message = message;
+        lv_obj_set_width(message_bar, message ? SHOT_MESSAGE_HIT.x1 : MESSAGE_HIT.x2 + 1);
+        lv_obj_set_pos(shot_button, shot_hit().x1 + 4, shot_hit().y1 + 4);
+    }
+    set_visible(shot_button, shown);
 }
 
 // The title and the buttons of the visible page; on the main page the warning lights are in

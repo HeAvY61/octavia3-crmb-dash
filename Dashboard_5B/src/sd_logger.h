@@ -119,6 +119,8 @@ public:
     bool row(const LogRow &row);
     // The type has at most 15 characters, the text 191; the rest is cut off.
     bool event(const LogTime &time, const char *type, const char *text);
+    // The same, and every events file opened later begins with it too: who the car is (V13.9).
+    bool firstEvent(const LogTime &time, const char *type, const char *text);
     // The current time, from loop(), about once per second. trusted = false
     // or now.rtcValid = false: nothing is deleted (without any error). A
     // time before the build date is not trusted either. Non-blocking; false

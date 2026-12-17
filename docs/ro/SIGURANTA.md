@@ -10,6 +10,12 @@
 | `22` | `7E0` | o lista fixa de identificatori |
 | `10 03`, `3E 80`, `10 01` | `7E0` | deschide, tine si inchide sesiunea extinsa |
 | confirmari de receptie | `7E0` | primeste raspunsurile lungi |
+| `22 F1AD`, o data | `7E0` | codul motorului (V13.9) |
+| `09 02`, o data | `7DF` | VIN-ul (V13.9) |
+| `22 202F` | `714`, bordul | temperatura uleiului, numai la motorul care nu o da (V13.9) |
+| `22 3816`, `22 102B`, `22 102C` | `7E1`, cutia automata | treapta si temperaturile ambreiajelor, numai cand raspunde aceasta cutie (V13.9) |
+
+Pana la V13.8 placa vorbeste numai cu motorul. V13.9 adauga ultimele patru randuri: sase cadre, mereu aceiasi octeti, scrise intr-un singur tabel (`Dashboard_5B/src/obd/modules.cpp`). Bordul si cutia nu primesc nicio sesiune, niciun alt serviciu si nicio confirmare de receptie. Identificatorii lor vin din liste publice si nu i-am vazut inca raspunzand pe o masina; vezi [PARAMETRI](PARAMETRI.md#cine-este-masina-si-celelalte-calculatoare-v139). Daca vrei o placa ce nu intreaba nimic in afara motorului, ramai la V13.8.
 
 Nu trimite niciodata `10 02`, `11`, `14`, `27`, `28`, `2E`, `2F`, `31` sau `85`: nicio sesiune de programare, resetare, stergere de erori, acces de securitate, scriere, comanda de piese sau rutina. Nu incearca identificatori din afara listei. Un test din `Dashboard_5B/tests/test_obd_client.cpp` verifica fiecare cadru.
 
@@ -34,6 +40,8 @@ Cand vede alt tester pe magistrala, placa tace. Cu VCDS foloseste pagina **Ascul
 ## Datele tale
 
 Capturile si jurnalele pot contine seria de sasiu, kilometrajul si ora drumurilor. Raman pe card si pe PC-ul tau. Nu le publica.
+
+De la V13.9 acest lucru este sigur, nu doar posibil: fiecare jurnal si fiecare captura incepe cu masina si cu seria ei de sasiu (randul `MASINA`, marcajul `CAR`). Seria nu apare niciodata pe ecran, intr-o poza a ecranului sau in pagina aplicatiei de PC. Sterge acele randuri inainte sa dai cuiva un fisier, sau compileaza cu `DASH_LOG_VIN 0`.
 
 Wi-Fi este oprit pana il pornesti tu. Cu el, placa cere de pe internet numai ora (`pool.ntp.org`); valorile, jurnalele si versiunile noi merg direct intre placa si PC-ul tau, in reteaua ta. Nicio cerere din retea nu ajunge la masina: lista de cereri este inchisa si se gaseste in [RETEA](../../pc_app/docs/RETEA.md).
 

@@ -50,6 +50,9 @@ struct DpfInput {
     // the pressure is read often, but for the log only every ~20 s.
     ObdReading pressureRpm;
     DpfRegenSignal ecuRegen = DpfRegenSignal::Unknown;
+    // V13.9: false for an engine whose limits are not known (src/vehicle.h). Then no row gets a
+    // colour and there is no verdict; only the regeneration announced by the ECU is still said.
+    bool limitsKnown = true;
     ObdReading &at(DpfRow row) { return rows[static_cast<uint8_t>(row)]; }
     const ObdReading &at(DpfRow row) const { return rows[static_cast<uint8_t>(row)]; }
 };

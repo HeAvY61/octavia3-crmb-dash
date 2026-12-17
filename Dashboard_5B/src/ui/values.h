@@ -17,6 +17,7 @@ void fill_real_exhaust(uint32_t now, DpfInput &input) {
     for (uint8_t i = 0; i < DPF_ROW_COUNT; ++i) input.rows[i] = obdClient.reading(exhaust_signals[i], now);
     input.rpm = obdClient.reading(ObdSignal::Rpm, now);
     input.ecuRegen = ecu_regen_signal;
+    input.limitsKnown = vehicle_limits_known; // V13.9
     ObdReading &pressure = input.at(DpfRow::Pressure);
     int16_t raw = 0;
     uint32_t atMs = 0;
@@ -36,6 +37,8 @@ void fill_real_exhaust(uint32_t now, DpfInput &input) {
     if (!rpmKnown) input.pressureRpm.value = 0;
 }
 
+constexpr uint32_t CLUSTER_OIL_MAX_AGE_MS = 25000; // asked every 10 s
+
 // Only in the LVGL task or under the mutex. Remade at each refresh of the visible page.
 ValueSource value_source;
 DpfInput exhaust_input;
@@ -53,6 +56,11 @@ void read_from_ecu(uint32_t now) {
     for (uint8_t i = 0; i < static_cast<uint8_t>(ObdSignal::Count); ++i)
         source.signals[i] = obdClient.reading(static_cast<ObdSignal>(i), now);
     source.at(ObdSignal::DpfPressure) = exhaust_input.at(DpfRow::Pressure); // the corrected one
+    // V13.9: the oil of the instrument cluster, asked only where the engine has none.
+    ObdModuleData oil;
+    source.hasClusterOil = obdClient.module(ObdModule::ClusterOil, now, CLUSTER_OIL_MAX_AGE_MS, oil) && clusterOilC(oil.data[0], source.clusterOilC);
+    const ObdState asked = obdClient.moduleState(ObdModule::ClusterOil);
+    source.clusterOilAsked = asked == ObdState::Waiting || (asked == ObdState::Value && source.hasClusterOil);
     source.hasAmbient = journey_shown.hasAmbient;
     source.ambientC = journey_shown.ambientC;
     source.hasFuelNow = journey_shown.hasFuelNow;
@@ -117,6 +125,7 @@ void read_values(uint32_t now) {
     source.hasConsumption = TripMeter::consumption(trip, source.consumption, source.upperLimit);
     exhaust_input = DpfInput(); // nothing stays from another source
     source.hasFuelNow = source.fuelPerHour = source.fuelNowLimit = false;
+    source.hasClusterOil = source.clusterOilAsked = false;
     if (tour) read_demo_values();
     else if (mode_is(DataMode::LastValues)) read_last_values();
     else read_from_ecu(now);

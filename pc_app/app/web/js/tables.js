@@ -48,6 +48,7 @@ export function showCapture(state) {
     [tr("File"), state.file || "--"],
     [tr("The board's program"), info.fw ?? "?"],
     [tr("The board's mode"), info.mode ?? "?"],
+    ...(info.car ? [[tr("Recognised car"), info.car]] : []),
     [tr("CAN frames"), state.frames],
     [tr("The PC application"), state.version],
   ]);

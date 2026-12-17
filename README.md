@@ -2,7 +2,7 @@
 
 A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU through the OBD socket and shows engine speed, road speed, gear, temperatures, the state of the particle filter (DPF), fuel consumption and trips. It was made for a Skoda Octavia 3 (2016) with the 2.0 TDI CRMB and the manual gearbox, and was then driven with a 1.6 TDI CXXB and the automatic gearbox DQ200; see [Engines and gearboxes](#engines-and-gearboxes).
 
-[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.8](docs/en/V13.8.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
+[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.9](docs/en/V13.9.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
 
 ![Main page](docs/images/en/main.png)
 
@@ -16,11 +16,12 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 ## What it does
 
 - **Main page:** rev counter, speed, calculated gear (6 on the manual gearbox, 7 on the automatic one), 8 values that you choose in Settings, 7 warning lights.
-- **DPF:** soot, ash, pressure and distance since the last regeneration, with a verdict in colours. While a regeneration runs, a blue flame stays in the header of every page, and the main page asks you to keep the engine running. No page opens by itself.
+- **It recognises the car** (V13.9): from the engine code, the lists of the ECU, the VIN and the gearbox. The Status page says, for example, "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual". The VIN is never shown on the screen.
+- **DPF:** soot, ash, pressure and distance since the last regeneration, with a verdict in colours on the engine the limits were written for. While a regeneration runs, a blue flame stays in the header of every page, and the main page asks you to keep the engine running. No page opens by itself.
 - **Regenerations:** the list of the last ones, with duration, distance, soot and the highest temperature.
 - **Exhaust temperatures**, with the limits for each sensor.
 - **Trips:** now, A and B, with a history that can be emptied; consumption estimated from air flow and lambda.
-- **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB.
+- **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB. From V13.9 on they begin with the car and its VIN: see [Your VIN is in your logs](#your-vin-is-in-your-logs).
 - **Without the car** it shows the last real values, in grey, with their date. Old speed, engine speed or pressure are never shown.
 - **Wi-Fi**, off until you turn it on: the clock sets itself, the PC sees the live values without a cable, copies the logs and offers new versions, which are installed only after you touch "Install" on the board. Over the USB cable the logs are copied too, without Wi-Fi.
 - **Demo:** only from Settings; it walks once through the pages with invented values and says so.
@@ -55,19 +56,20 @@ The two photos show the real board. The other pictures of the screen come from a
 | Engine speed, road speed, water, intake, rail, exhaust before the turbo and before the DPF | yes | yes |
 | Exhaust after the DPF | yes | no, the engine has no value for it |
 | Soot, ash, distance since the regeneration, regeneration running | yes | yes, at other identifiers; the board finds them by itself |
-| Gear | calculated, 1 to 6 | calculated, 1 to 7; the lever (P, R, N, D) is not available |
+| Gear | calculated, 1 to 6 | calculated, 1 to 7; V13.9 asks the gearbox and shows its gear once it has agreed with the calculated one (unconfirmed). R, N and P are not shown |
 | Consumption and trips | yes, an estimate | from V13.7 on; not confirmed on the car yet |
-| Oil temperature | yes | no, the ECU refuses it; the board shows `--` |
+| Oil temperature | yes | the engine ECU refuses it; V13.9 asks the instrument cluster (unconfirmed) |
 | Pressure over the filter | yes | no, refused |
 | Torque, EGR (only in the log) | yes | no |
-| The colours and the verdict for DPF and exhaust | made for this engine | **take them with care**: the limits are those of the CRMB |
+| The colours and the verdict for DPF and exhaust | made for this engine | none from V13.9 on: white values, "No limits for this engine". Up to V13.8 the limits of the CRMB were applied, wrongly |
 
-The board is told nothing: it asks the engine what it offers, tries the known identifiers in order and recognises the automatic gearbox by its own computer. On another engine it can show less, or nothing. All the identifiers are in [PARAMETERS](docs/en/PARAMETERS.md).
+The board is told nothing: it asks the engine what it offers, tries the known identifiers in order and recognises the automatic gearbox by its own computer. From V13.9 on it also reads the engine code and the VIN, and each known engine has a sheet in `Dashboard_5B/src/vehicle.cpp`: [V13.9](docs/en/V13.9.md). On another engine it can show less, or nothing, and it shows no colours. All the identifiers are in [PARAMETERS](docs/en/PARAMETERS.md).
 
 ## State of the project
 
 | Part | State |
 | --- | --- |
+| V13.9 | **only on a PC so far**: the tests, a simulated ECU and a simulator of the screen. It has not run on the board or on a car. Its requests to the instrument cluster and to the automatic gearbox use identifiers from public lists that we have not seen answered |
 | V13.8 on the board, on a desk | copies the logs over the cable at about 425 KB a second, the same bytes, with the capture running but no car connected; goes back into the Wi-Fi network by itself |
 | V13.7, V13.8 on the car | not yet; the drive of the 1.6 TDI was played back on a PC: gearbox and gears recognised |
 | V13.6 on the board, on a desk | 40 minutes without restarts, in a Wi-Fi network. With a simulated ECU the main page has about 18 pictures a second, 14 with every value changing; no CAN frame lost |
@@ -90,7 +92,7 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 41 C++ programs and 245 Python tests, all on a PC |
+| Tests | 43 C++ programs and 248 Python tests, all on a PC |
 
 ## Hardware
 
@@ -117,8 +119,21 @@ Keep the **120 ohm terminator of the board OFF**: the car has its own. Do not fe
 | `22` | `7E0` | reads values from a fixed list |
 | `10 03`, `3E 80`, `10 01` | `7E0` | opens, keeps and closes the extended session; can be turned off in Settings |
 | flow control | `7E0` | receives long answers |
+| `22 F1AD`, once | `7E0` | the engine code (V13.9) |
+| `09 02`, once | `7DF` | the VIN, read on the board (V13.9) |
+| `22 202F` | `714`, the instrument cluster | the oil temperature, only on an engine that does not give it (V13.9, unconfirmed) |
+| `22 3816`, `22 102B`, `22 102C` | `7E1`, the automatic gearbox | the gear and the clutch temperatures, only when that gearbox answers (V13.9, unconfirmed) |
+
+The cluster and the gearbox get only these read requests: no session, no other service, no flow control. To go back to a board that talks only to the engine, use V13.8.
 
 There is no code for writing, coding, clearing errors, routines, resets or security access, and contributions that add them are not accepted. When the board sees another tester on the bus it stops asking.
+
+## Your VIN is in your logs
+
+From V13.9 on, the log on the card and the CAN capture begin with the car: VIN, make, model, year, engine, gearbox (the `MASINA` row and the `CAR` marker). They stay on your card and on your PC; nothing is sent anywhere, and the PC application shows the car without the VIN.
+
+- **Before you give a log or a capture to anybody, delete the `MASINA` rows and the `CAR` markers.**
+- To keep the VIN out of the logs, set `DASH_LOG_VIN` to `0` in `Dashboard_5B/Dashboard_5B.ino` and build.
 
 ## Building
 

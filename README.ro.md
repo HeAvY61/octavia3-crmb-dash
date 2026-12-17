@@ -2,7 +2,7 @@
 
 Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului prin mufa OBD si arata turatia, viteza, treapta, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile. A fost facut pentru o Skoda Octavia 3 (2016) cu 2.0 TDI CRMB si cutie manuala, apoi a mers la drum cu un 1.6 TDI CXXB si cutia automata DQ200; vezi [Motoare si cutii](#motoare-si-cutii).
 
-[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.8](docs/ro/V13.8.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
+[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.9](docs/ro/V13.9.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
 
 ![Pagina principala](docs/images/ro/main.png)
 
@@ -16,11 +16,12 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 ## Ce face
 
 - **Pagina principala:** turometru, viteza, treapta calculata (6 la cutia manuala, 7 la cea automata), 8 valori alese din Setari, 7 martori.
-- **DPF:** funingine, cenusa, presiune si distanta de la ultima regenerare, cu un verdict colorat. Cat tine o regenerare, o flacara albastra sta in antetul fiecarei pagini, iar pagina principala iti cere sa nu opresti motorul. Nicio pagina nu se deschide singura.
+- **Recunoaste masina** (V13.9): dupa codul motorului, listele ECU-ului, VIN si cutie. Pe pagina Status scrie, de exemplu, "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manuala". VIN-ul nu apare niciodata pe ecran.
+- **DPF:** funingine, cenusa, presiune si distanta de la ultima regenerare, cu un verdict colorat la motorul pentru care sunt scrise limitele. Cat tine o regenerare, o flacara albastra sta in antetul fiecarei pagini, iar pagina principala iti cere sa nu opresti motorul. Nicio pagina nu se deschide singura.
 - **Regenerari:** lista ultimelor, cu durata, distanta, funinginea si temperatura maxima.
 - **Temperaturile de evacuare**, cu limitele fiecarui senzor.
 - **Trip-uri:** acum, A si B, cu un istoric care se poate goli; consumul este estimat din debitul de aer si lambda.
-- **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB.
+- **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB. De la V13.9 incep cu masina si cu VIN-ul ei: vezi [VIN-ul tau este in jurnalele tale](#vin-ul-tau-este-in-jurnalele-tale).
 - **Fara masina** arata ultimele valori reale, gri, cu data lor. Viteza, turatia si presiunea vechi nu se arata niciodata.
 - **Wi-Fi**, oprit pana il pornesti tu: ceasul se potriveste singur, PC-ul vede valorile live fara cablu, copiaza jurnalele si propune versiuni noi, care se instaleaza numai dupa ce apesi "Instaleaza" pe placa. Jurnalele se copiaza si prin cablul USB, fara Wi-Fi.
 - **Demo:** numai din Setari; trece o data prin pagini cu valori inventate si spune asta.
@@ -55,19 +56,20 @@ Cele doua poze arata placa adevarata. Celelalte imagini ale ecranului vin dintr-
 | Turatie, viteza, apa, admisie, rampa, evacuarea inainte de turbo si inainte de DPF | da | da |
 | Evacuarea dupa DPF | da | nu, motorul nu da o valoare |
 | Funingine, cenusa, distanta de la regenerare, regenerare in curs | da | da, la alti identificatori; placa ii gaseste singura |
-| Treapta | calculata, 1-6 | calculata, 1-7; maneta (P, R, N, D) nu se poate afla |
+| Treapta | calculata, 1-6 | calculata, 1-7; V13.9 intreaba cutia si arata treapta ei dupa ce s-a potrivit cu cea calculata (neconfirmat). R, N si P nu se arata |
 | Consumul si trip-urile | da, o estimare | de la V13.7 incolo; inca neconfirmate pe masina |
-| Temperatura uleiului | da | nu, ECU-ul o refuza; placa arata `--` |
+| Temperatura uleiului | da | ECU-ul motorului o refuza; V13.9 o cere bordului (neconfirmat) |
 | Presiunea pe filtru | da | nu, refuzata |
 | Cuplu, EGR (numai in jurnal) | da | nu |
-| Culorile si verdictul la DPF si evacuare | facute pentru acest motor | **cu rezerva**: limitele sunt cele de la CRMB |
+| Culorile si verdictul la DPF si evacuare | facute pentru acest motor | niciunul de la V13.9: valori albe, "Fara limite pentru acest motor". Pana la V13.8 se aplicau, gresit, limitele de la CRMB |
 
-Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identificatorii cunoscuti si recunoaste cutia automata dupa calculatorul ei. La alt motor poate arata mai putin, sau nimic. Toti identificatorii sunt in [PARAMETRI](docs/ro/PARAMETRI.md).
+Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identificatorii cunoscuti si recunoaste cutia automata dupa calculatorul ei. De la V13.9 citeste si codul motorului si VIN-ul, iar fiecare motor cunoscut are o fisa in `Dashboard_5B/src/vehicle.cpp`: [V13.9](docs/ro/V13.9.md). La alt motor poate arata mai putin, sau nimic, si nu arata culori. Toti identificatorii sunt in [PARAMETRI](docs/ro/PARAMETRI.md).
 
 ## Stadiul proiectului
 
 | Parte | Stadiu |
 | --- | --- |
+| V13.9 | **deocamdata numai pe PC**: testele, un ECU simulat si un simulator al ecranului. Nu a rulat pe placa sau pe o masina. Cererile ei catre bord si catre cutia automata folosesc identificatori din liste publice, la care nu am vazut inca un raspuns |
 | V13.8 pe placa, pe birou | copiaza jurnalele prin cablu cu cam 425 KB pe secunda, aceiasi octeti, cu captura pornita, dar fara masina; intra singura inapoi in reteaua Wi-Fi |
 | V13.7, V13.8 pe masina | inca nu; drumul lui 1.6 TDI a fost redat pe PC: cutia si treptele sunt recunoscute |
 | V13.6 pe placa, pe birou | 40 de minute fara reporniri, intr-o retea Wi-Fi. Cu un ECU simulat, pagina principala are cam 18 imagini pe secunda, 14 cand se schimba toate valorile; niciun cadru CAN pierdut |
@@ -90,7 +92,7 @@ Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identifi
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 41 de programe C++ si 245 teste Python, toate pe PC |
+| Testele | 43 de programe C++ si 248 de teste Python, toate pe PC |
 
 ## Componente
 
@@ -117,8 +119,21 @@ Tine **terminatorul de 120 ohm al placii pe OFF**: masina il are pe al ei. Nu al
 | `22` | `7E0` | citeste valori dintr-o lista fixa |
 | `10 03`, `3E 80`, `10 01` | `7E0` | deschide, pastreaza si inchide sesiunea extinsa; se poate opri din Setari |
 | confirmari de receptie | `7E0` | primeste raspunsurile lungi |
+| `22 F1AD`, o data | `7E0` | codul motorului (V13.9) |
+| `09 02`, o data | `7DF` | VIN-ul, descifrat pe placa (V13.9) |
+| `22 202F` | `714`, bordul | temperatura uleiului, numai la motorul care nu o da (V13.9, neconfirmat) |
+| `22 3816`, `22 102B`, `22 102C` | `7E1`, cutia automata | treapta si temperaturile ambreiajelor, numai cand raspunde aceasta cutie (V13.9, neconfirmat) |
+
+Bordul si cutia primesc numai aceste cereri de citire: nicio sesiune, niciun alt serviciu, nicio confirmare de receptie. Pentru o placa ce vorbeste numai cu motorul, foloseste V13.8.
 
 Nu exista cod pentru scriere, codare, stergerea erorilor, rutine, reporniri sau acces de securitate, iar contributiile care le adauga nu se accepta. Cand vede alt tester pe magistrala, placa nu mai intreaba.
+
+## VIN-ul tau este in jurnalele tale
+
+De la V13.9, jurnalul de pe card si captura CAN incep cu masina: VIN, marca, model, an, motor, cutie (randul `MASINA` si marcajul `CAR`). Raman pe cardul tau si pe PC-ul tau; nu se trimite nimic nicaieri, iar aplicatia de PC arata masina fara VIN.
+
+- **Inainte sa dai cuiva un jurnal sau o captura, sterge randurile `MASINA` si marcajele `CAR`.**
+- Ca sa nu ajunga VIN-ul in jurnale, pune `DASH_LOG_VIN` pe `0` in `Dashboard_5B/Dashboard_5B.ino` si compileaza.
 
 ## Compilare
 

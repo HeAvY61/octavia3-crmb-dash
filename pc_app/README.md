@@ -61,6 +61,7 @@ After that they find each other.
 
 - **The logs** and the new pictures are copied by themselves to `pc_app\logs`, only with the engine stopped. Over the cable it works too, without Wi-Fi and without pairing, with firmware V13.7 or newer. The PC deletes nothing from the card; the board itself later deletes the logs older than 7 days that were copied. The raw CAN captures, which are large, are taken only with the command from [docs/AUTOMATION_EN.md](docs/AUTOMATION_EN.md).
 - **A new version:** the `.bin` file is in `pc_app\firmware`. Press **Send to the board**, then **Install** on its screen. If the version does not work, the board goes back to the old one by itself.
+- **The recognised car** (firmware V13.9 or newer): make, model, year, engine and gearbox, in the **Board** tab and in the table of the capture. The chassis number is shown nowhere, not in the reports either; it exists only in the capture files and in the logs. **Do not send them to anybody without deleting the `MASINA` rows and the `CAR` markers.**
 - `board.json` holds the key of the pairing. Give it to nobody; if it was lost, pair the board again.
 - **Forget** breaks the pairing on the PC. It asks for a second press within 4 seconds, so a touch by mistake changes nothing.
 

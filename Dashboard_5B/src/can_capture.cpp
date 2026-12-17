@@ -156,8 +156,12 @@ void SecurityMask::apply(CaptureFrame &frame) {
             break;
         case 1: {
             const bool secret = frame.length > 2 && securityService(frame.data[2]);
-            mark(frame.id, frame.extended, secret);
+            // V13.9: the answers that hold the VIN, 49 02 and 62 F190, whoever asked.
+            const bool vin = frame.length > 4 && ((frame.data[2] == 0x49 && frame.data[3] == 0x02) ||
+                                                  (frame.data[2] == 0x62 && frame.data[3] == 0xF1 && frame.data[4] == 0x90));
+            mark(frame.id, frame.extended, secret || vin);
             if (secret) first = 4;
+            else if (vin) first = 5;
             break;
         }
         case 2:

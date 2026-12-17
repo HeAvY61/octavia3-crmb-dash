@@ -217,6 +217,7 @@ struct LogEvent {
     LogTime time;
     char type[LOG_EVENT_TYPE];
     char text[LOG_EVENT_TEXT];
+    bool first; // also at the start of every later file
 };
 struct LogClock {
     LogTime now;
@@ -251,7 +252,8 @@ void takeEntry(uint32_t nowMs) {
     if (const LogRow *row = std::get_if<LogRow>(received)) {
         writer.addRow(*row, nowMs);
     } else if (const LogEvent *event = std::get_if<LogEvent>(received)) {
-        writer.addEvent(event->time, event->type, event->text, nowMs);
+        if (event->first) writer.setFirstEvent(event->time, event->type, event->text, nowMs);
+        else writer.addEvent(event->time, event->type, event->text, nowMs);
     } else if (const LogClock *clock = std::get_if<LogClock>(received)) {
         writer.setClock(clock->now, clock->trusted, nowMs);
     }
@@ -317,13 +319,19 @@ bool SdLogger::begin(uint32_t boot) {
 
 bool SdLogger::row(const LogRow &row) { return send(LogEntry(row)); }
 
-bool SdLogger::event(const LogTime &time, const char *type, const char *text) {
+namespace {
+bool sendEvent(const LogTime &time, const char *type, const char *text, bool first) {
     LogEvent event{};
     event.time = time;
+    event.first = first;
     strlcpy(event.type, type == nullptr ? "" : type, sizeof(event.type));
     strlcpy(event.text, text == nullptr ? "" : text, sizeof(event.text));
     return send(LogEntry(event));
 }
+} // namespace
+
+bool SdLogger::event(const LogTime &time, const char *type, const char *text) { return sendEvent(time, type, text, false); }
+bool SdLogger::firstEvent(const LogTime &time, const char *type, const char *text) { return sendEvent(time, type, text, true); }
 
 bool SdLogger::setClock(const LogTime &now, bool trusted) {
     // A lost time update does not matter: another one comes a second later.
@@ -369,6 +377,7 @@ void SdLogger::wake() {
 bool SdLogger::begin(uint32_t) { return false; }
 bool SdLogger::row(const LogRow &) { return false; }
 bool SdLogger::event(const LogTime &, const char *, const char *) { return false; }
+bool SdLogger::firstEvent(const LogTime &, const char *, const char *) { return false; }
 bool SdLogger::setClock(const LogTime &, bool) { return false; }
 SdLogStatus SdLogger::status() const { return SdLogStatus::Disabled; }
 const char *SdLogger::fileName() const { return "-"; }

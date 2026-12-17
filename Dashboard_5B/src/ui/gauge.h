@@ -164,6 +164,7 @@ private:
     void showGear(uint8_t gear) {
         if (gear == shownGear_) return;
         if (gear == 0) lv_label_set_text_static(gear_, "-");
+        else if (gear == GearboxGear::REVERSE) lv_label_set_text_static(gear_, "R"); // V13.9, said by the gearbox
         else lv_label_set_text_fmt(gear_, "%u", gear);
         shownGear_ = gear;
     }

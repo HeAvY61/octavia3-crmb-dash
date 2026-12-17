@@ -304,6 +304,7 @@ static int countLogged(const char *part) {
     int n = 0; for (auto &l : logLines) n += l.find(part) != std::string::npos; return n;
 }
 static bool sessionAllowed = false;
+static bool modulesAllowed = false; // V13.9: only in the tests that turn the module reads on
 // List written independently of the client. Any other frame transmitted is an error.
 static bool allowedFrame(const Sent &s) {
     static const uint8_t pids[] = {0x00,0x20,0x40,0x60,0x0C,0x0D,0x04,0x0B,0x05,0x0F,0x5C,0x33,0x42,0x62,0x63,0x01,0x78,0x7A,0x7C,
@@ -313,6 +314,12 @@ static bool allowedFrame(const Sent &s) {
                                    0x24}; // V13.7, lambda where there is no 01 34
     static const uint16_t dids[] = {0x2609,0x208B,0x114F,0x1ABE,0x208C,0x114E,0x406C,0x178C,0x1ABA,0x208D,0x1156,0x1AC8,0x11B2,0x10F9,0x11BE,0x14F5};
     if (s.length != 8) return false;
+    // V13.9: exactly these six frames, each to its own address.
+    struct Module { uint32_t id; uint8_t frame[8]; };
+    static const Module modules[] = {{0x7DF, {0x02,0x09,0x02,0,0,0,0,0}}, {0x7E0, {0x03,0x22,0xF1,0xAD,0x55,0x55,0x55,0x55}},
+        {0x714, {0x03,0x22,0x20,0x2F,0x55,0x55,0x55,0x55}}, {0x7E1, {0x03,0x22,0x38,0x16,0x55,0x55,0x55,0x55}},
+        {0x7E1, {0x03,0x22,0x10,0x2B,0x55,0x55,0x55,0x55}}, {0x7E1, {0x03,0x22,0x10,0x2C,0x55,0x55,0x55,0x55}}};
+    for (const Module &m : modules) if (s.id == m.id && !memcmp(m.frame, s.data, 8)) return modulesAllowed;
     if (s.id == 0x7DF) {
         for (uint8_t p : pids) { const uint8_t w[8] = {2,1,p,0,0,0,0,0}; if (!memcmp(w, s.data, 8)) return true; }
         return false;
@@ -331,9 +338,13 @@ static bool allowedFrame(const Sent &s) {
     return false;
 }
 // Key of a request: 0x01PP for Mode 01, 0x10000 + DID for 22, 0x30 for flow control.
-static constexpr uint32_t FC = 0x30, OPEN = 0x1003, KEEP = 0x3E80, CLOSE = 0x1001;
+static constexpr uint32_t FC = 0x30, OPEN = 0x1003, KEEP = 0x3E80, CLOSE = 0x1001, VIN = 0x0902;
 static uint32_t did(uint16_t d) { return 0x10000u | d; }
+// V13.9: a read from another computer: 0x7140000 + DID for the cluster, 0x7E10000 + DID for the gearbox.
+static uint32_t at(uint32_t id, uint16_t d) { return (id << 16) | d; }
 static uint32_t keyOf(const Sent &s) {
+    if (s.id != 0x7DF && s.id != 0x7E0) return at(s.id, static_cast<uint16_t>((s.data[2] << 8) | s.data[3]));
+    if (s.id == 0x7DF && s.data[1] == 0x09) return VIN;
     if (s.id == 0x7DF) return 0x0100u | s.data[2];
     if (s.data[0] == 0x02) return static_cast<uint32_t>((s.data[1] << 8) | s.data[2]);
     return s.data[0] == 0x30 ? FC : did(static_cast<uint16_t>((s.data[2] << 8) | s.data[3]));
@@ -342,13 +353,18 @@ static int countKey(uint32_t key, size_t from = 0) {
     int n = 0; for (size_t i = from; i < sent.size(); ++i) n += keyOf(sent[i]) == key; return n;
 }
 static int countService22(size_t from = 0) {
-    int n = 0; for (size_t i = from; i < sent.size(); ++i) n += keyOf(sent[i]) >= 0x10000u; return n;
+    int n = 0; for (size_t i = from; i < sent.size(); ++i) n += keyOf(sent[i]) >= 0x10000u && sent[i].id == 0x7E0; return n;
+}
+static int countTo(uint32_t id, size_t from = 0) {
+    int n = 0; for (size_t i = from; i < sent.size(); ++i) n += sent[i].id == id; return n;
 }
 
 // Simulated ECU for V12. The reply to each key can be changed during the test.
 struct Ecu {
     struct Reply { int kind = 1; std::vector<uint8_t> data; uint8_t nrc = 0; }; // 0 silent, 1 data, 2 NRC
-    struct Due { uint32_t at; std::vector<uint8_t> frame; };
+    struct Due { uint32_t at; std::vector<uint8_t> frame; uint32_t from = 0x7E8; };
+    bool gearbox = false;           // V13.9: a second computer answers the functional requests from 7E9
+    uint32_t otherLatency = 10;     // of the cluster and of the gearbox
     std::map<uint32_t, Reply> replies;
     std::vector<Due> due;
     std::vector<uint8_t> tail;      // the rest of a long reply, sent after flow control
@@ -375,6 +391,17 @@ struct Ecu {
     void silent(uint32_t key) { Reply r; r.kind = 0; replies[key] = r; }
     void request(const Sent &s, uint32_t t) {
         const uint32_t key = keyOf(s);
+        if (s.id != 0x7DF && s.id != 0x7E0) { // the cluster or the gearbox: silent unless the test gives it an answer
+            const uint32_t from = s.id + 0x6A == 0x77E ? 0x77E : s.id + 8;
+            auto found = replies.find(key);
+            if (found == replies.end() || found->second.kind == 0) return;
+            if (found->second.kind == 2) { due.push_back({t + otherLatency, {0x03,0x7F,0x22,found->second.nrc}, from}); return; }
+            std::vector<uint8_t> f{static_cast<uint8_t>(3 + found->second.data.size()), 0x62, s.data[2], s.data[3]};
+            f.insert(f.end(), found->second.data.begin(), found->second.data.end());
+            if (found->second.data.size() > 4) f = {0x10, static_cast<uint8_t>(3 + found->second.data.size()), 0x62, s.data[2], s.data[3], 1, 2, 3};
+            due.push_back({t + otherLatency, f, from}); return;
+        }
+        if (gearbox && s.id == 0x7DF && key == 0x0100) due.push_back({t + latency + 2, {0x06,0x41,0x00,0x98,0x18,0x00,0x01}, 0x7E9});
         if (extended && t - requestMs >= 5000) extended = false;
         requestMs = t;
         if (key == KEEP) return;
@@ -395,7 +422,7 @@ struct Ecu {
             }
             tail.clear(); return;
         }
-        const uint8_t service = key >= 0x10000u ? 0x22 : 0x01;
+        const uint8_t service = key >= 0x10000u ? 0x22 : key == VIN ? 0x09 : 0x01;
         std::vector<uint8_t> body;
         if (service == 0x01 && extended) {
             if (mode01EndsSession) extended = false;
@@ -409,11 +436,13 @@ struct Ecu {
             if (it->second.kind == 2) { due.push_back({t + latency, {0x03,0x7F,service,it->second.nrc}}); return; }
             body = it->second.data;
         } else if (service == 0x22) { due.push_back({t + latency, {0x03,0x7F,0x22,0x31}}); return; }
+        else if (service == 0x09) return; // an ECU that does not know the request
         else if (s.data[2] % 0x20 == 0) body = {0xFF,0xFF,0xFF,0xFF};
         else body = {0x64,0x64,0x64,0x64};
         std::vector<uint8_t> p{static_cast<uint8_t>(service | 0x40)};
         if (service == 0x22) p.push_back(s.data[2]);
         p.push_back(static_cast<uint8_t>(key & 0xFF));
+        if (service == 0x09) p.push_back(0x01); // one item follows
         p.insert(p.end(), body.begin(), body.end());
         if (p.size() <= 7) { p.insert(p.begin(), static_cast<uint8_t>(p.size())); due.push_back({t + latency, p}); return; }
         std::vector<uint8_t> f{0x10, static_cast<uint8_t>(p.size())};
@@ -435,8 +464,10 @@ struct Ecu {
         for (uint32_t t = from; t < to; t += step) {
             for (size_t i = 0; i < due.size();) {
                 if (t < due[i].at) { ++i; continue; }
-                const std::vector<uint8_t> f = due[i].frame; due.erase(due.begin() + static_cast<std::ptrdiff_t>(i));
-                if (alive) rx(c, 0x7E8, f, t);
+                const std::vector<uint8_t> f = due[i].frame;
+                const uint32_t from = due[i].from;
+                due.erase(due.begin() + static_cast<std::ptrdiff_t>(i));
+                if (alive) rx(c, from, f, t);
                 collect(t);
             }
             c.poll(t); collect(t);
@@ -1197,6 +1228,7 @@ static void newly_focused_page_never_shows_an_old_value() {
     c.setFocus(ObdFocus::None); CHECK(c.value(ObdSignal::SootCalculated, 20000, v)); CHECK(c.value(ObdSignal::Egt3, 20000, v));
     c.setFocus(ObdFocus::Egt); CHECK(c.value(ObdSignal::SootCalculated, 20000, v)); CHECK(!c.value(ObdSignal::Egt3, 20000, v));
 }
+
 // ---------------------------------------------------------------- V12.8
 // The car from the captures: no 7A and no 7C, masks as received on 2026-12-15.
 static void useCarMasks(Ecu &e) {
@@ -1725,6 +1757,134 @@ static void wishes_do_not_starve_a_slow_ecu() {
     CHECK(lost == 0);
 }
 
+// ---------------------------------------------------------------- V13.9: who the car is, and the other computers
+static const char INVENTED_VIN[] = "TMBZZZNEZG0000000"; // no car has it
+static std::vector<uint8_t> bytesOf(const char *text) { return std::vector<uint8_t>(text, text + strlen(text)); }
+static std::string moduleText(const ObdClient &c, ObdModule m, uint32_t t) {
+    ObdModuleData d; if (!c.module(m, t, 0, d)) return ""; return std::string(reinterpret_cast<const char *>(d.data), d.length);
+}
+struct Modules { Modules() { modulesAllowed = true; } ~Modules() { modulesAllowed = false; } };
+static void the_car_says_who_it_is_once_and_nothing_else_changes() {
+    Modules on; reset(); ObdClient plain; plain.begin(fakeSend, 0); Ecu p; useCarMasks(p); p.data(did(0x11BE), {0x0E,0x0F});
+    plain.setBackground(true); plain.setExtras(true); p.run(plain, 0, 60000); const int rpmBefore = countKey(0x010C), all = static_cast<int>(sent.size()) - countKey(FC);
+    reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useCarMasks(e); e.data(did(0x11BE), {0x0E,0x0F});
+    e.data(did(0xF1AD), bytesOf("CRMB")); e.data(VIN, bytesOf(INVENTED_VIN));
+    c.setBackground(true); c.setExtras(true); c.setModuleReads(true); uint8_t m20[4], m60[4]; CHECK(!c.masks(m20, m60));
+    CHECK(c.moduleState(ObdModule::EngineCode) == ObdState::Waiting); int silent = 0;
+    e.run(c, 0, 60000, [&](uint32_t t) { silent += c.otherTesterActive(t); });
+    CHECK(countKey(did(0xF1AD)) == 1 && countKey(VIN) == 1 && silent == 0);
+    CHECK(countTo(0x714) == 0 && countTo(0x7E1) == 0);          // this car gives the oil through the engine and has no gearbox computer
+    CHECK(moduleText(c, ObdModule::EngineCode, 60000) == "CRMB" && moduleText(c, ObdModule::Vin, 60000) == INVENTED_VIN);
+    CHECK(c.moduleState(ObdModule::Vin) == ObdState::Value);
+    const uint8_t want20[4] = {0xA0,0x01,0xB8,0x01}, want60[4] = {0x02,0x80,0x03,0x01};
+    CHECK(c.masks(m20, m60) && !memcmp(m20, want20, 4) && !memcmp(m60, want60, 4));
+    // Two requests more in a minute, and the rest as before.
+    CHECK(static_cast<int>(sent.size()) - countKey(FC) >= all - 2 && static_cast<int>(sent.size()) - countKey(FC) <= all + 2 && rpmBefore - countKey(0x010C) <= 2);
+    for (size_t i = 0; i < sent.size(); ++i) if (keyOf(sent[i]) == VIN) CHECK(sent[i].id == 0x7DF);
+    // Off, as it is by default: not one of them.
+    reset(); ObdClient off; off.begin(fakeSend, 0); Ecu o; useAutomaticCar(o); o.gearbox = true; off.setBackground(true); o.run(off, 0, 120000);
+    CHECK(countKey(did(0xF1AD)) == 0 && countKey(VIN) == 0 && countTo(0x714) == 0 && countTo(0x7E1) == 0 && off.gearboxAnswers());
+}
+static void a_refusal_is_not_asked_again_and_silence_only_a_few_times() {
+    Modules on; reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useCarMasks(e); c.setBackground(true); c.setModuleReads(true);
+    logLines.clear(); c.setLog(fakeLog); int lostRpm = 0;
+    e.run(c, 0, 180000, [&](uint32_t t) { float v; lostRpm += t > 5000 && !c.value(ObdSignal::Rpm, t, v); });   // F1AD: NRC 31; the VIN: no answer
+    CHECK(countKey(did(0xF1AD)) == 1 && c.moduleState(ObdModule::EngineCode) == ObdState::Unsupported);
+    // Who the car is gets asked three times and then left alone until the next start: no trickle of requests.
+    CHECK(countKey(VIN) == 3 && c.moduleState(ObdModule::Vin) == ObdState::NoReply && lostRpm == 0);
+    CHECK(countLogged("MODUL: 7E0 22 F1AD -> NRC 31") == 1 && countLogged("MODUL: 7DF 09 02 -> fara raspuns") == 1);
+    uint32_t first = 0, second = 0;
+    for (size_t i = 0; i < sent.size(); ++i) if (keyOf(sent[i]) == VIN) { if (!first) first = e.sentAt[i]; else if (!second) second = e.sentAt[i]; }
+    CHECK(second - first >= 5000 && second - first < 6000);
+    // The ignition was off: asked once more.
+    e.alive = false; e.run(c, 180000, 200000); e.alive = true; e.due.clear(); e.run(c, 200000, 260000);
+    CHECK(countKey(did(0xF1AD)) == 2);
+    // A code or a VIN of another length is not taken, and the request is not repeated.
+    reset(); ObdClient d; d.begin(fakeSend, 0); Ecu g; useCarMasks(g); g.data(did(0xF1AD), bytesOf("CRM")); g.data(VIN, bytesOf("TMBZZZNEZG00000")); d.setModuleReads(true);
+    g.run(d, 0, 60000); CHECK(countKey(did(0xF1AD)) == 1 && countKey(VIN) == 1 && moduleText(d, ObdModule::EngineCode, 60000).empty() && moduleText(d, ObdModule::Vin, 60000).empty());
+    CHECK(d.moduleState(ObdModule::Vin) == ObdState::Unsupported);
+    // A long answer for the engine code gets no flow control; a VIN longer than 17 neither.
+    reset(); ObdClient l; l.begin(fakeSend, 0); Ecu h; useCarMasks(h); h.data(did(0xF1AD), bytesOf("CRMBX")); h.data(VIN, bytesOf("TMBZZZNEZG00000000")); l.setModuleReads(true);
+    h.data(0x0178, {0x01,0x0D,0x48,0,0}); h.run(l, 0, 60000); CHECK(countKey(FC) == 0 && countKey(did(0xF1AD)) == 1 && countKey(VIN) == 1);
+}
+static void the_cluster_gives_the_oil_only_where_the_engine_has_none() {
+    Modules on; reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useAutomaticCar(e); e.data(at(0x714, 0x202F), {0x90});
+    c.setBackground(true); c.setExtras(true); c.setModuleReads(true); logLines.clear(); c.setLog(fakeLog); int silent = 0, lostRpm = 0;
+    e.run(c, 0, 180000, [&](uint32_t t) { float v; silent += c.otherTesterActive(t); lostRpm += t > 5000 && !c.value(ObdSignal::Rpm, t, v); });
+    ObdModuleData d; CHECK(c.module(ObdModule::ClusterOil, 180000, 15000, d) && d.length == 1 && d.data[0] == 0x90);
+    CHECK(silent == 0 && lostRpm == 0 && countTo(0x714) >= 12 && countTo(0x714) <= 18 && countTo(0x7E1) == 0); // every 10 s, once 22 11BE was refused
+    CHECK(countLogged("MODUL: 714 22 202F -> 62 202F 90") == 1);
+    uint32_t last = 0; for (size_t i = 0; i < sent.size(); ++i) if (sent[i].id == 0x714) { if (last) CHECK(e.sentAt[i] - last >= 10000); last = e.sentAt[i]; }
+    CHECK(!c.module(ObdModule::ClusterOil, 180000 + 20000, 15000, d)); // old
+    // The engine gives it (22 11BE or 01 5C): the cluster is never asked.
+    reset(); ObdClient own; own.begin(fakeSend, 0); Ecu g; useCarMasks(g); g.data(did(0x11BE), {0x0E,0x0F}); g.data(at(0x714, 0x202F), {0x90});
+    own.setBackground(true); own.setModuleReads(true); g.run(own, 0, 120000); CHECK(countTo(0x714) == 0);
+    reset(); ObdClient std5c; std5c.begin(fakeSend, 0); Ecu s; s.data(at(0x714, 0x202F), {0x90}); std5c.setBackground(true); std5c.setModuleReads(true);
+    s.run(std5c, 0, 120000); CHECK(countTo(0x714) == 0);
+}
+static void the_gearbox_gives_the_gear_and_the_clutch_temperatures() {
+    Modules on; reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useAutomaticCar(e); e.gearbox = true;
+    e.data(at(0x7E1, 0x3816), {0x04}); e.data(at(0x7E1, 0x102B), {0x55}); e.data(at(0x7E1, 0x102C), {0x58});
+    c.setBackground(true); c.setExtras(true); c.setModuleReads(true); e.run(c, 0, 10000); const size_t n = sent.size(); int old = 0, lostRpm = 0;
+    e.run(c, 10000, 70000, [&](uint32_t t) { ObdModuleData d; float v; old += !c.module(ObdModule::Gear, t, 1500, d); lostRpm += !c.value(ObdSignal::Rpm, t, v); });
+    ObdModuleData d; CHECK(c.gearboxAnswers() && old == 0 && lostRpm == 0);
+    CHECK(c.module(ObdModule::Gear, 70000, 1500, d) && d.data[0] == 0x04 && c.module(ObdModule::Clutch1, 70000, 15000, d) && d.data[0] == 0x55);
+    CHECK(c.module(ObdModule::Clutch2, 70000, 15000, d) && d.data[0] == 0x58);
+    CHECK(countKey(at(0x7E1, 0x3816), n) >= 100 && countKey(at(0x7E1, 0x3816), n) <= 120);              // twice a second
+    for (uint16_t id : {0x102B, 0x102C}) CHECK(countKey(at(0x7E1, id), n) >= 5 && countKey(at(0x7E1, id), n) <= 6);
+    CHECK(countKey(0x010C, n) >= 250); // the rpm still comes at least four times a second
+    // The same car without a gearbox computer on the bus: nothing is sent to 7E1.
+    reset(); ObdClient manual; manual.begin(fakeSend, 0); Ecu g; useAutomaticCar(g); g.data(at(0x7E1, 0x3816), {0x04}); manual.setModuleReads(true); g.run(manual, 0, 60000);
+    CHECK(countTo(0x7E1) == 0);
+    // On the DPF page, which fills every free turn, the gear still comes.
+    reset(); ObdClient page; page.begin(fakeSend, 0); Ecu h; useAutomaticCar(h); h.gearbox = true; h.data(at(0x7E1, 0x3816), {0x04});
+    page.setFocus(ObdFocus::Dpf); page.setBackground(true); page.setModuleReads(true); h.run(page, 0, 60000); CHECK(countKey(at(0x7E1, 0x3816)) >= 90);
+}
+static void a_slow_or_strange_computer_never_silences_the_board() {
+    Modules on;
+    // Late by more than our wait: the answer is still taken and is not somebody else's tester.
+    reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useAutomaticCar(e); e.gearbox = true; e.otherLatency = 400; e.data(at(0x7E1, 0x3816), {0x05}); e.data(at(0x714, 0x202F), {0x80});
+    c.setBackground(true); c.setModuleReads(true); int silent = 0, lostRpm = 0;
+    e.run(c, 0, 120000, [&](uint32_t t) { float v; silent += c.otherTesterActive(t); lostRpm += t > 5000 && !c.value(ObdSignal::Rpm, t, v); });
+    ObdModuleData d; CHECK(silent == 0 && lostRpm == 0 && c.module(ObdModule::Gear, 120000, 0, d) && d.data[0] == 0x05 && c.module(ObdModule::ClusterOil, 120000, 0, d) && d.data[0] == 0x80);
+    CHECK(countKey(at(0x7E1, 0x3816)) <= 30); // it never answered in time: three tries, then once a minute
+    // A refusal ends it; "wait" followed by the value is a value.
+    reset(); ObdClient r; r.begin(fakeSend, 0); Ecu g; useAutomaticCar(g); g.gearbox = true; g.nrc(at(0x7E1, 0x3816), 0x31); g.nrc(at(0x7E1, 0x102B), 0x78); g.nrc(at(0x714, 0x202F), 0x11);
+    r.setBackground(true); r.setModuleReads(true); logLines.clear(); r.setLog(fakeLog); silent = 0;
+    g.run(r, 0, 120000, [&](uint32_t t) { silent += r.otherTesterActive(t);
+        if (t == 60000) g.data(at(0x7E1, 0x102B), {0x40}); });
+    CHECK(silent == 0 && countKey(at(0x7E1, 0x3816)) == 1 && countTo(0x714) == 1 && r.moduleState(ObdModule::Gear) == ObdState::Unsupported);
+    CHECK(countLogged("MODUL: 7E1 22 3816 -> NRC 31") == 1 && countLogged("MODUL: 714 22 202F -> NRC 11") == 1);
+    CHECK(r.module(ObdModule::Clutch1, 120000, 0, d) && d.data[0] == 0x40);
+    // An answer of another size, or a long one: unknown format, never asked again, and no flow control for it.
+    reset(); ObdClient s; s.begin(fakeSend, 0); Ecu h; useAutomaticCar(h); h.gearbox = true; h.data(at(0x7E1, 0x3816), {0x05,0x06}); h.data(at(0x714, 0x202F), {1,2,3,4,5,6});
+    s.setBackground(true); s.setModuleReads(true); silent = 0; h.run(s, 0, 120000, [&](uint32_t t) { silent += s.otherTesterActive(t); });
+    CHECK(silent == 0 && countKey(at(0x7E1, 0x3816)) == 1 && countTo(0x714) == 1 && !s.module(ObdModule::Gear, 120000, 0, d) && !s.module(ObdModule::ClusterOil, 120000, 0, d));
+    for (size_t i = 0; i < sent.size(); ++i) CHECK(sent[i].data[0] != 0x30 || sent[i].id == 0x7E0);
+    // A refusal from the engine while the cluster is asked is not the cluster's answer.
+    reset(); ObdClient n; n.begin(fakeSend, 0); Ecu k; useAutomaticCar(k); k.silent(at(0x714, 0x202F)); n.setBackground(true); n.setModuleReads(true);
+    bool tried = false; k.run(n, 0, 120000, [&](uint32_t t) { if (!sent.empty() && sent.back().id == 0x714 && k.sentAt.back() == t && !tried) { tried = true; rx(n, 0x7E8, {0x03,0x7F,0x22,0x31}, t); } });
+    CHECK(tried && countTo(0x714) >= 3 && n.moduleState(ObdModule::ClusterOil) != ObdState::Unsupported);
+}
+static void a_real_tester_on_those_computers_still_silences_the_board() {
+    Modules on; reset(); ObdClient c; c.begin(fakeSend, 0); Ecu e; useAutomaticCar(e); e.gearbox = true; e.data(at(0x7E1, 0x3816), {0x05}); e.data(at(0x714, 0x202F), {0x80});
+    c.setBackground(true); c.setModuleReads(true); e.run(c, 0, 60000); CHECK(!c.otherTesterActive(60000));
+    // Its request to the cluster, then the cluster's answer about something we never asked.
+    for (uint32_t id : {0x714u, 0x7E1u}) {
+        const size_t n = sent.size(); const uint32_t t = e.sentAt.back() + 2000;
+        rx(c, id, {0x03,0x22,0xF1,0x9E}, t); CHECK(c.otherTesterActive(t + 1)); e.due.clear();
+        for (uint32_t i = t; i < t + 4000; ++i) c.poll(i);
+        CHECK(sent.size() == n); e.seen = sent.size(); e.run(c, t + 4000, t + 12000); CHECK(sent.size() > n);
+    }
+    const uint32_t t = e.sentAt.back() + 9000; rx(c, 0x77E, {0x05,0x62,0xF1,0x9E,0x41,0x42}, t); CHECK(c.otherTesterActive(t + 1));
+    // The cluster's answer with our identifier, but long after we asked: also a tester's.
+    reset(); ObdClient d; d.begin(fakeSend, 0); Ecu g; useAutomaticCar(g); g.data(at(0x714, 0x202F), {0x80}); d.setBackground(true); d.setModuleReads(true); g.run(d, 0, 60000);
+    uint32_t asked = 0; for (size_t i = 0; i < sent.size(); ++i) if (sent[i].id == 0x714) asked = g.sentAt[i];
+    CHECK(asked != 0); rx(d, 0x77E, {0x04,0x62,0x20,0x2F,0x81}, asked + 5000); CHECK(d.otherTesterActive(asked + 5001));
+    // While a tester works, nothing of ours goes to any computer.
+    const size_t n = sent.size(); for (uint32_t i = asked + 5001; i < asked + 9000; ++i) { if (i % 500 == 0) rx(d, 0x700, {0x02,0x3E,0x80}, i); d.poll(i); }
+    CHECK(sent.size() == n);
+}
 int main() {
     oil_is_read_rarely_only_without_01_5c(); refused_oil_rests_and_slow_oil_keeps_the_rpm(); values_on_the_screen_come_often_without_slowing_the_rpm(); warnings_are_not_delayed_by_the_screen(); wishes_do_not_starve_a_slow_ecu();
     first_request_matches_vcds_frame(); decodes_vcds_uds_rpm_passively(); discovery_then_polls_only_supported();
@@ -1779,6 +1939,9 @@ int main() {
     study_values_are_read_and_the_main_ones_keep_their_rhythm(); study_stops_by_itself_when_the_ecu_is_slow_or_refuses();
     extras_do_not_disturb_the_session(); raw_pressure_is_read_like_the_other_dpf_values(); raw_pressure_expires_by_mode();
     short_frames_are_not_read_past_the_end();
+    the_car_says_who_it_is_once_and_nothing_else_changes(); a_refusal_is_not_asked_again_and_silence_only_a_few_times();
+    the_cluster_gives_the_oil_only_where_the_engine_has_none(); the_gearbox_gives_the_gear_and_the_clutch_temperatures();
+    a_slow_or_strange_computer_never_silences_the_board(); a_real_tester_on_those_computers_still_silences_the_board();
     one_byte_pids_do_not_read_past_the_frame(); // last: with the faulty code it stops the program
     printf(failures ? "%d FAILED\n" : "ALL PASSED\n", failures); return failures != 0;
 }

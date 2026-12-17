@@ -110,7 +110,9 @@ constexpr RawColumn STUDY_RAW_COLUMNS[] = {
 
 constexpr const char *OWN_COLUMNS = ";vechime_aer_s;vechime_lambda_s;vechime_sarcina_s;pagina_nr"
                                     ";trip_distanta_m;trip_motorina_g;trip_metri_cu_motorina;consum_acum_g_s;imagini_pe_s" // V13.5
-                                    ";raspuns_01_24_hex;cutie"; // V13.7
+                                    ";raspuns_01_24_hex;cutie" // V13.7
+                                    ";ulei_bord_714_202F_C_neconfirmat;cutie_7E1_3816_brut_neconfirmat;treapta_afisata" // V13.9
+                                    ";ambreiaj1_7E1_102B_brut_neconfirmat;ambreiaj2_7E1_102C_brut_neconfirmat";
 
 // FAT is not case sensitive.
 char upper(char c) { return c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c; }
@@ -365,6 +367,17 @@ size_t formatLogRow(const LogRow &row, char *out, size_t size) {
     csv.bytes(lambda.data, lambda.length);
     csv.next();
     csv.raw(row.automatic ? "automata" : "manuala");
+    number(row.hasClusterOil ? row.clusterOilC : NAN, 0);
+    const auto byte = [&csv](int16_t value) {
+        csv.next();
+        if (value != LogRow::NO_BYTE) csv.integer(static_cast<uint32_t>(value));
+    };
+    byte(row.gearRaw);
+    csv.next();
+    if (row.gearShown == LogRow::GEAR_REVERSE) csv.raw("R");
+    else if (row.gearShown != 0) csv.integer(row.gearShown);
+    byte(row.clutch1Raw);
+    byte(row.clutch2Raw);
     csv.put('\n');
     return csv.finish();
 }

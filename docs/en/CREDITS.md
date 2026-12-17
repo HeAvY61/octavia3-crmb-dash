@@ -10,6 +10,7 @@
 | Font | [Montserrat](https://github.com/JulietaUla/Montserrat) |
 | Icons of the board | drawn for this project |
 | Identifiers of the DPF and exhaust values | public lists, named in [PARAMETERS](PARAMETERS.md), then checked on the car |
+| Identifiers for the instrument cluster and the automatic gearbox (V13.9) | public lists, named in [PARAMETERS](PARAMETERS.md); not checked on a car yet |
 | Standard values | the formulas of SAE J1979 |
 | First idea of a gauge on this board | the demo named in [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md#origin) |
 

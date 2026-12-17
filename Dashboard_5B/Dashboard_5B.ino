@@ -1,7 +1,7 @@
 /*
  * Dashboard_5B
  *
- * Project version: V13.8
+ * Project version: V13.9
  * Car dashboard for the Waveshare ESP32-S3-Touch-LCD-5B, a 1024 x 600 pixel RGB screen. The
  * interface is built with LVGL 8.4. It reads the engine ECU of a Skoda Octavia 3 (2.0 TDI
  * CRMB, EDC17C64) and shows engine speed, road speed, gear, temperatures, DPF and trips.
@@ -18,8 +18,11 @@
  * and they share its variables.
  *
  * Safety: the board only reads. Mode 01 goes on 7DF; on 7E0 only 22, 10 03, 3E 80 and 10 01,
- * plus the flow control frames. With another tester on the bus, or on the Listening page,
- * nothing is sent. The rules and the list of requests are in src/obd/.
+ * plus the flow control frames. V13.9 adds six fixed read requests and nothing else: 09 02 on
+ * 7DF and 22 F1AD on 7E0, once, to know the car; 22 202F on 714 (instrument cluster) and
+ * 22 3816, 22 102B, 22 102C on 7E1 (automatic gearbox), only on the car that needs them. No
+ * session and no other service ever goes to 714 or 7E1. With another tester on the bus, or
+ * on the Listening page, nothing is sent. The rules and the list of requests are in src/obd/.
  * With no reply of the ECU the screen shows its last real values, grey, with their date.
  * Invented values appear only in the DEMO tour, which the user starts from Settings.
  *
@@ -66,6 +69,8 @@
 #include "src/obd_extra.h"
 #include "src/dpf_analysis.h"
 #include "src/gear_estimate.h"
+#include "src/module_values.h"
+#include "src/vehicle.h"
 #include "src/sd_logger.h"
 #include "src/usb_files.h"
 #include "src/lvgl_v8_port.h"
@@ -98,9 +103,14 @@
 using namespace esp_panel::drivers;
 using namespace esp_panel::board;
 
-constexpr char FIRMWARE_VERSION[] = "V13.8";
+constexpr char FIRMWARE_VERSION[] = "V13.9";
+// V13.9: 1 = the VIN is written once in the log of events and in the capture, with the car.
+// 0 = it is never written anywhere; make, model and year are still read from it.
+#ifndef DASH_LOG_VIN
+#define DASH_LOG_VIN 1
+#endif
 // The PC and the board recognise a program file by this text: src/net/firmware_update.h.
-constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.8" ";";
+constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.9" ";";
 constexpr bool endsWithVersion() {
     constexpr size_t SIZE = sizeof(FIRMWARE_VERSION) - 1, END = sizeof(FIRMWARE_IDENTITY) - 2;
     for (size_t i = 0; i < SIZE; ++i)
@@ -126,6 +136,7 @@ struct JourneyView {
 // The interface, split by page. The order matters: each file uses what is above it.
 #include "src/ui/globals.h"
 #include "src/ui/events.h"
+#include "src/ui/vehicle.h"
 #include "src/ui/widgets.h"
 #include "src/ui/mode.h"
 #include "src/ui/values.h"
@@ -269,7 +280,8 @@ void setup(void){
     obdClient.setLog([](const char *line) {
         usbLog.println(line);
         log_event(strncmp(line, "VCDS", 4) == 0 ? "VCDS" :
-                  strncmp(line, "Sesiune", 7) == 0 ? "SESIUNE" : "UDS", line);
+                  strncmp(line, "Sesiune", 7) == 0 ? "SESIUNE" :
+                  strncmp(line, "MODUL", 5) == 0 ? "MODUL" : "UDS", line);
     });
     obdClient.begin([](uint32_t id, const uint8_t *data, uint8_t length) {
         return canManager.transmit(id, data, length);
@@ -284,6 +296,8 @@ void setup(void){
     obdClient.setExtras(true);
     // V13.3: one more each second, only for the log on the card and for the PC.
     obdClient.setStudy(true);
+    // V13.9: who the car is, and the oil, gear and clutch temperatures where the engine ECU has none.
+    obdClient.setModuleReads(true);
     // It can be turned off in Settings.
     obdClient.setExtendedSession(extended_session_enabled);
 
@@ -345,6 +359,7 @@ void loop(void){
     update_dpf_raw_offset();
     update_ecu_regen();
     update_journey();
+    update_vehicle();
     update_gear_estimate();
     update_rtc();
     update_network();

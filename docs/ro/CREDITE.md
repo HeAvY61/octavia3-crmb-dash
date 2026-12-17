@@ -10,6 +10,7 @@
 | Fontul | [Montserrat](https://github.com/JulietaUla/Montserrat) |
 | Pictogramele placii | desenate pentru acest proiect |
 | Identificatorii pentru DPF si evacuare | liste publice, numite in [PARAMETRI](PARAMETRI.md), apoi verificate pe masina |
+| Identificatorii pentru bord si cutia automata (V13.9) | liste publice, numite in [PARAMETRI](PARAMETRI.md); inca neverificati pe masina |
 | Valorile standard | formulele din SAE J1979 |
 | Prima idee de turometru pe aceasta placa | demo-ul numit in [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md#origin) |
 

@@ -39,6 +39,9 @@ struct ValueSource {
     DpfLimit limits[DPF_ROW_COUNT] = {}; // from analyzeDpf()
     bool hasAmbient = false;
     float ambientC = 0;
+    // V13.9: the oil temperature of the instrument cluster, where the engine has none.
+    bool hasClusterOil = false, clusterOilAsked = false; // asked: it may still come
+    float clusterOilC = 0;
     bool hasFuelNow = false, fuelPerHour = false, fuelNowLimit = false;
     float fuelNow = 0;
     TripData trip; // the one that runs now

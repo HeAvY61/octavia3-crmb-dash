@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 540" width="1120" height="540" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.9: how the board finds out which car this is">
+<title>V13.9: how the board finds out which car this is</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="540" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.9: how the board finds out which car this is</text>
+<rect x="24" y="80" width="300" height="84" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="174" y="109" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The engine code</text>
+<text x="174" y="128" font-size="14" text-anchor="middle" fill="#1c2733">22 F1AD at 7E0, once</text>
+<text x="174" y="147" font-size="14" text-anchor="middle" fill="#1c2733">it comes first</text>
+<rect x="24" y="180" width="300" height="84" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="174" y="209" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The lists of the ECU</text>
+<text x="174" y="228" font-size="14" text-anchor="middle" fill="#1c2733">01 20 and 01 60</text>
+<text x="174" y="247" font-size="14" text-anchor="middle" fill="#1c2733">when the code is missing</text>
+<rect x="24" y="280" width="300" height="84" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="174" y="309" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">VIN</text>
+<text x="174" y="328" font-size="14" text-anchor="middle" fill="#1c2733">09 02 at 7DF, once</text>
+<text x="174" y="347" font-size="14" text-anchor="middle" fill="#1c2733">make, model, year</text>
+<rect x="24" y="380" width="300" height="84" rx="9" fill="#e0f5f2" stroke="#00796b" stroke-width="2"/>
+<text x="174" y="409" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Does the gearbox answer?</text>
+<text x="174" y="428" font-size="14" text-anchor="middle" fill="#1c2733">7E9, to the usual requests</text>
+<text x="174" y="447" font-size="14" text-anchor="middle" fill="#1c2733">yes: an automatic gearbox</text>
+<rect x="410" y="170" width="300" height="204" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="560" y="231" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The sheet of the engine</text>
+<text x="560" y="250" font-size="14" text-anchor="middle" fill="#1c2733">2.0 TDI CRMB:</text>
+<text x="560" y="269" font-size="14" text-anchor="middle" fill="#1c2733">limits from the guide</text>
+<text x="560" y="287" font-size="14" text-anchor="middle" fill="#1c2733">1.6 TDI CXXB: no limits,</text>
+<text x="560" y="306" font-size="14" text-anchor="middle" fill="#1c2733">oil from the cluster, DSG 7</text>
+<text x="560" y="324" font-size="14" text-anchor="middle" fill="#1c2733">another engine: unknown</text>
+<rect x="796" y="80" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="109" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Colours and verdict</text>
+<text x="946" y="128" font-size="14" text-anchor="middle" fill="#1c2733">only with written limits</text>
+<text x="946" y="147" font-size="14" text-anchor="middle" fill="#1c2733">otherwise white values</text>
+<rect x="796" y="180" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="209" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Extra requests</text>
+<text x="946" y="228" font-size="14" text-anchor="middle" fill="#1c2733">oil at the cluster (714)</text>
+<text x="946" y="247" font-size="14" text-anchor="middle" fill="#1c2733">gear, clutches (7E1)</text>
+<rect x="796" y="280" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="309" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The Status page</text>
+<text x="946" y="328" font-size="14" text-anchor="middle" fill="#1c2733">the &quot;Car&quot; row</text>
+<text x="946" y="347" font-size="14" text-anchor="middle" fill="#1c2733">without the VIN</text>
+<rect x="796" y="380" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="409" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Logs</text>
+<text x="946" y="428" font-size="14" text-anchor="middle" fill="#1c2733">start with the car and the VIN</text>
+<text x="946" y="447" font-size="14" text-anchor="middle" fill="#1c2733">stay on the card and on the PC</text>
+<path d="M324,122 L367,122 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M324,222 L367,222 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M324,322 L367,322 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M324,422 L367,422 L367,272 L410,272" fill="none" stroke="#37474f" stroke-width="2.2"/>
+<path d="M710,272 L753,272 L753,122 L796,122" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,222 L796,222" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,322 L796,322" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M710,272 L753,272 L753,422 L796,422" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="505" font-size="15" text-anchor="middle" fill="#1c2733">The new requests only read. Their list is fixed: six frames.</text>
+</svg>

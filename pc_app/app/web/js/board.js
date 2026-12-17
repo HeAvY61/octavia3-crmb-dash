@@ -57,7 +57,9 @@ function showLink(busy) {
     [tr("The board's program"), state.fw], [tr("Signal"), `${signal} (${info.rssi} dBm)`],
     [tr("Live over Wi-Fi"), !state.live ? tr("off") : live.on ? tr("on, {n} lost", {n: live.dropped ?? 0}) :
       live.allowed === false ? tr("turned off on the board, in Connection") : tr("on when the cable is missing")],
-    [tr("Engine"), info.engine === "off" ? tr("stopped") : tr("running")]] : []);
+    [tr("Engine"), info.engine === "off" ? tr("stopped") : tr("running")],
+    // Told by the board from V13.9 on; an older program does not have the row.
+    ...("car" in info ? [[tr("Recognised car"), info.car || tr("not recognised yet")]] : [])] : []);
   show("b-first", first);
   steps(byId("b-first"), [
     [found ? "done" : "now", tr("On the board: from the first page, drag to the right, to Connection")],

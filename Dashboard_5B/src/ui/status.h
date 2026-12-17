@@ -12,7 +12,8 @@ const char *card_problem(SdLogStatus card) {
     }
 }
 
-constexpr uint8_t STATUS_ROWS = 8;
+constexpr uint8_t STATUS_ROWS = 9;
+constexpr lv_coord_t STATUS_ROW_STEP = 46; // nine rows fit above the firmware line
 constexpr uint32_t CAN_ERROR_SHOWN_MS = 60000; // yellow after an error on the bus; the count stays
 lv_obj_t *status_values[STATUS_ROWS] = {};
 
@@ -72,6 +73,12 @@ RowState format_status_row(uint8_t row, char *text, size_t size, uint32_t now) {
             if (card == SdLogStatus::Disabled) return RowState::Plain;
             return good_if(card == SdLogStatus::Writing || card == SdLogStatus::Ready);
         }
+        case 7: { // V13.9: which car the board has recognised; its limits are used only when it is green
+            const Vehicle vehicle = current_vehicle();
+            if (vehicle == Vehicle()) snprintf(text, size, "%s", tr("not recognised yet"));
+            else describeVehicle(vehicle, currentLanguage() == Language::Ro, text, size);
+            return engineSheet(vehicle.engine).limitsKnown ? RowState::Good : RowState::Plain;
+        }
         case 6:
             snprintf(text, size, "%s", !rtcManager.isAvailable() ? tr("missing") : rtc_stopped ? tr("stopped: set the time") : tr("runs"));
             return good_if(rtcManager.isAvailable() && !rtc_stopped);
@@ -95,16 +102,16 @@ void refresh_status_page(bool force) {
 
 void make_status_page(lv_obj_t *page) {
     const char *const names[STATUS_ROWS] = {
-        "ECU", tr("Extended session"), "CAN", tr("Requests / replies / frames"), tr("ECU voltage"), "Card", tr("Board clock"), tr("Screen")
+        "ECU", tr("Extended session"), "CAN", tr("Requests / replies / frames"), tr("ECU voltage"), "Card", tr("Board clock"), tr("Car"), tr("Screen")
     };
     for (uint8_t i = 0; i < STATUS_ROWS; ++i) {
-        lv_obj_t *row = make_box(page, &style_ui_band, 12, 76 + i * 50, 1000, 46);
-        make_label(row, names[i], &style_ui_caption, 20, 10);
-        status_values[i] = make_right_label(row, "", &style_ui_caption, 980, 10);
+        lv_obj_t *row = make_box(page, &style_ui_band, 12, 76 + i * STATUS_ROW_STEP, 1000, STATUS_ROW_STEP - 4);
+        make_label(row, names[i], &style_ui_caption, 20, 8);
+        status_values[i] = make_right_label(row, "", &style_ui_caption, 980, 8);
     }
     // __DATE__ and __TIME__ are those of the compilation of the .ino sketch.
     lv_obj_t *label = lv_label_create(page);
     lv_label_set_text_fmt(label, "Firmware %s, %s %s, reset %s", FIRMWARE_VERSION, __DATE__, __TIME__, reset_reason_name(current_reset_reason));
     lv_obj_add_style(label, &style_ui_small, 0);
-    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 488);
+    lv_obj_align(label, LV_ALIGN_TOP_MID, 0, 496);
 }

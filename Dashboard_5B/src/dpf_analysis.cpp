@@ -146,7 +146,38 @@ float dpfDisplayValue(DpfRow row, float value) {
     return rounded == 0.0f ? 0.0f : rounded; // no "-0.0"
 }
 
+namespace {
+
+DpfAnalysis withoutLimits(const DpfInput &input) {
+    DpfAnalysis result;
+    for (uint8_t i = 0; i < DPF_ROW_COUNT; ++i) {
+        const ObdReading &reading = input.rows[i];
+        if (reading.state != ObdState::NoIdentifier) ++result.total;
+        result.rows[i] = hasValue(reading) ? DpfLimit::Neutral : DpfLimit::Missing;
+        if (!hasValue(reading)) continue;
+        ++result.available;
+        if (!reading.standard) result.unconfirmed = true;
+    }
+    if (toldByEcu(input)) {
+        result.level = DpfLevel::RegenActive;
+        result.headline = "Regeneration running";
+        result.lines[0] = "Do not stop the engine if possible";
+        result.lines[1] = "Announced by the ECU (01 8B)";
+    } else {
+        result.headline = "No limits for this engine";
+        result.lines[0] = "The values are shown without colours and without a verdict";
+        result.lines[1] = "Normal and Maximum are those of the 2.0 TDI CRMB";
+    }
+    return result;
+}
+
+} // namespace
+
 DpfAnalysis analyzeDpf(const DpfInput &input) {
+    // Before the first value there are no limits to speak of: the waiting text is the same on every engine.
+    bool anyValue = false;
+    for (const ObdReading &reading : input.rows) anyValue = anyValue || hasValue(reading);
+    if (!input.limitsKnown && anyValue) return withoutLimits(input);
     DpfAnalysis result;
     for (uint8_t i = 0; i < DPF_ROW_COUNT; ++i) {
         const ObdReading &reading = input.rows[i];
