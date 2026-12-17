@@ -6,7 +6,7 @@ The short start is in [README.md](../README.md). Here: the wiring, the keys, the
 
 - **The driver drives, the passenger works on the PC.** Without a passenger, work only with the car parked.
 - The PC runs **on battery**, not on the charger.
-- The board is powered **only by the PC's USB**. In this test **do not connect 12 V** or the board's battery.
+- The board is powered **only by the PC's USB**. While the USB cable is in, **do not connect 12 V** or the board's battery: fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it would push current into the port of the PC.
 - Fasten the cables so that they cannot reach the pedals.
 - Keep the engine running only outdoors or with the garage door open.
 - Do nothing in VCDS that writes to the car: no coding, adaptation, login, output tests or forced regeneration.
@@ -21,7 +21,7 @@ The short start is in [README.md](../README.md). Here: the wiring, the keys, the
 | USB | PC |
 
 1. The **120 ohm switch on the board stays OFF**. The car already has its own resistors.
-2. Pin 16 of the socket (12 V) stays **unconnected**.
+2. Pin 16 of the socket (12 V) stays **unconnected** while the board is on the USB of the PC. If your plug has this wire, take it out of `VIN` and insulate it.
 3. For captures with VCDS, the board and VCDS must be connected at the same time: you need an OBD Y cable, or another way to reach pins 6, 14 and 4/5. Check the pins with a meter first.
 
 ## 2. When no data comes

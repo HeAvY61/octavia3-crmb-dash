@@ -6,7 +6,7 @@ Pornirea pe scurt este in [README.ro.md](../README.ro.md). Aici: legaturile, tas
 
 - **Soferul conduce, pasagerul lucreaza la PC.** Fara pasager, se lucreaza numai cu masina oprita.
 - PC-ul sta **pe baterie**, nu pe incarcator.
-- Placa primeste curent **numai din USB-ul PC-ului**. In acest test **nu se leaga 12 V** si nici acumulatorul placii.
+- Placa primeste curent **numai din USB-ul PC-ului**. Cat timp cablul USB este pus, **nu se leaga 12 V** si nici acumulatorul placii: alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci ar impinge curent in portul PC-ului.
 - Cablurile se prind, ca sa nu ajunga la pedale.
 - Motorul pornit se tine numai afara sau cu usa garajului deschisa.
 - Nu se face nimic din VCDS care scrie in masina: fara codari, adaptari, login, teste de actuatori sau regenerare fortata.
@@ -21,7 +21,7 @@ Pornirea pe scurt este in [README.ro.md](../README.ro.md). Aici: legaturile, tas
 | USB | PC |
 
 1. Comutatorul de **120 ohm de pe placa sta pe OFF**. Masina are deja rezistentele ei.
-2. Pinul 16 al mufei (12 V) ramane **nelegat**.
+2. Pinul 16 al mufei (12 V) ramane **nelegat** cat timp placa este pe USB-ul PC-ului. Daca mufa ta are acest fir, scoate-l din `VIN` si izoleaza-l.
 3. Pentru capturile cu VCDS, placa si VCDS trebuie legate in acelasi timp: e nevoie de un cablu OBD in Y, sau de alta cale de a ajunge la pinii 6, 14 si 4/5. Verifica intai pinii cu aparatul de masura.
 
 ## 2. Cand nu vin date

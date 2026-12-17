@@ -22,6 +22,7 @@ Cand vede alt tester pe magistrala, placa tace. Cu VCDS foloseste pagina **Ascul
 - `CAN_H` la pinul 6, `CAN_L` la pinul 14, `GND` la pinul 4 sau 5. Verifica cu un aparat de masura inainte de legare.
 - Terminatorul de 120 ohm al placii ramane **OFF**.
 - Alimenteaza placa dintr-o sursa care se opreste odata cu contactul. Cererile ei pot tine treaza reteaua masinii si descarca bateria.
+- **Niciodata + de la mufa OBD si cablul USB la un PC in acelasi timp.** Scoate firul + din `VIN` si izoleaza-l inainte sa bagi cablul USB, si scoate cablul USB inainte sa pui + la loc. Alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci ar impinge curent in portul PC-ului.
 
 ## La drum
 

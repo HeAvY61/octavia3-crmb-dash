@@ -9,6 +9,10 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 > [!WARNING]
 > Este un proiect de hobby, nu un instrument omologat. Nu il folosi ca singura indicatie a vitezei si nu umbla la el in mers. Citeste [SIGURANTA](docs/ro/SIGURANTA.md) inainte sa o legi. Il folosesti pe raspunderea ta.
 
+| Placa, cu valori inventate (demo) | Spatele, cu alimentarea (+, -) si firele CAN (L, H); vezi [Componente](#componente) inainte sa o legi |
+| --- | --- |
+| ![Placa, din fata](docs/photos/board_front.jpg) | ![Placa, din spate](docs/photos/board_back.jpg) |
+
 ## Ce face
 
 - **Pagina principala:** turometru, viteza, treapta calculata, 8 valori alese din Setari, 7 martori.
@@ -39,7 +43,7 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 | **Conexiune: Wi-Fi, PC-ul, jurnalele** | **Aplicatia de PC** |
 | ![Pagina Conexiune](docs/images/ro/connection.png) | ![Aplicatia de PC](docs/images/ro/pc_app.png) |
 
-Imaginile placii vin dintr-un simulator pe PC, care nu este publicat. Valorile si numele de retele din toate imaginile sunt inventate.
+Cele doua poze arata placa adevarata. Celelalte imagini ale ecranului vin dintr-un simulator pe PC, care nu este publicat. Valorile si numele de retele din toate imaginile sunt inventate.
 
 ## Stadiul proiectului
 
@@ -80,6 +84,9 @@ Imaginile placii vin dintr-un simulator pe PC, care nu este publicat. Valorile s
 | `GND` | pinul 4 sau 5 |
 
 Tine **terminatorul de 120 ohm al placii pe OFF**: masina il are pe al ei. Nu alimenta placa din 12 V permanent: cererile ei pot tine treaza reteaua masinii si descarca bateria.
+
+> [!WARNING]
+> **Nu lega niciodata in acelasi timp + de la mufa OBD si cablul USB la un PC.** Inainte sa bagi cablul USB, scoate firul + din borna `VIN` si izoleaza-i capatul; placa merge atunci din USB, iar `GND`, `CAN_H` si `CAN_L` raman legate. Alimentata din 12 V, convertorul ei pune cei 5 V ai lui pe aceeasi linie cu mufa USB, deci ar impinge curent in portul PC-ului. Daca vrei sa lasi +, foloseste Wi-Fi in loc de cablu.
 
 ## Ce trimite catre masina
 

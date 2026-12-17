@@ -8,6 +8,8 @@ Aplicatia de pe PC: inregistreaza ce trimite placa, prin cablu sau prin Wi-Fi, s
 
 **Cu cablu:** placa pe USB, Serial Monitor si Arduino IDE inchise, captura CAN pornita pe placa (firmware V12.4 sau mai nou). Portul este COM3; pentru altul: `START.bat --port COM5`.
 
+> **Atentie:** inainte sa bagi cablul USB, desfa de la placa + (12 V) al mufei OBD si izoleaza firul. Cu amandoua legate, placa poate impinge curent in portul USB al PC-ului. Prin Wi-Fi, fara cablu, + poate ramane.
+
 **Fara cablu:** placa si PC-ul in aceeasi retea Wi-Fi, placa legata o data din fila **Placa** (firmware V13.6 sau mai nou). Cand cablul lipseste, captura vine singura prin Wi-Fi.
 
 **Oprirea:** inchide pagina din X. Se opresc si captura, si toate programele ei; ce s-a inregistrat este salvat. Daca vrei numai sa o dai la o parte, minimizeaz-o: captura merge mai departe.

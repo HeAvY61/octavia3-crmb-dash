@@ -8,6 +8,8 @@ The PC application: it records what the board sends, over the cable or over Wi-F
 
 **With the cable:** the board on USB, Serial Monitor and Arduino IDE closed, the CAN capture started on the board (firmware V12.4 or newer). The port is COM3; for another one: `START.bat --port COM5`.
 
+> **Warning:** before you plug in the USB cable, disconnect the + (12 V) of the OBD plug from the board and insulate the wire. With both connected, the board can push current into the USB port of the PC. Over Wi-Fi, without the cable, the + may stay.
+
 **Without the cable:** the board and the PC in the same Wi-Fi network, the board paired once in the **Board** tab (firmware V13.6 or newer). When the cable is missing, the capture comes over Wi-Fi by itself.
 
 **To stop:** close the page with its X. The capture and all its programs stop too; what was recorded is saved. To put it aside only, minimise it: the capture goes on.

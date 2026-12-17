@@ -9,6 +9,10 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 > [!WARNING]
 > This is a hobby project, not a certified instrument. Do not use it as your only speed indication, and do not operate it while driving. Read [SAFETY](docs/en/SAFETY.md) before you connect it. You use it at your own risk.
 
+| The board, with invented values (demo) | The back, with the supply (+, -) and the CAN wires (L, H); see [Hardware](#hardware) before you connect it |
+| --- | --- |
+| ![The board, from the front](docs/photos/board_front.jpg) | ![The board, from the back](docs/photos/board_back.jpg) |
+
 ## What it does
 
 - **Main page:** rev counter, speed, calculated gear, 8 values that you choose in Settings, 7 warning lights.
@@ -39,7 +43,7 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 | **Connection: Wi-Fi, the PC, the logs** | **The PC application** |
 | ![The Connection page](docs/images/en/connection.png) | ![The PC application](docs/images/en/pc_app.png) |
 
-The pictures of the board come from a PC simulator of the screen, which is not published. The values and the names of networks in all the pictures are invented.
+The two photos show the real board. The other pictures of the screen come from a PC simulator of the screen, which is not published. The values and the names of networks in all the pictures are invented.
 
 ## State of the project
 
@@ -80,6 +84,9 @@ The pictures of the board come from a PC simulator of the screen, which is not p
 | `GND` | pin 4 or 5 |
 
 Keep the **120 ohm terminator of the board OFF**: the car has its own. Do not feed the board from permanent 12 V: its requests can keep the network of the car awake and drain the battery.
+
+> [!WARNING]
+> **Never have the + of the OBD plug and the USB cable to a PC connected at the same time.** Before you plug in the USB cable, take the + wire out of the `VIN` terminal and insulate its end; the board then runs from USB, and `GND`, `CAN_H` and `CAN_L` stay connected. Fed from 12 V, its converter puts its own 5 V on the same line as the USB socket, so it would push current into the port of the PC. To keep the +, use Wi-Fi instead of the cable.
 
 ## What it sends to the car
 
