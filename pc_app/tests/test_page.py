@@ -151,6 +151,10 @@ def old_state():
 PROBE = r"""<!doctype html><meta charset="utf-8"><pre id="out">running</pre><script>
 const SIZES = %(sizes)s, TABS = %(tabs)s, MAY_SHORTEN = new Set(["source", "notice"]);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The notice is written only with the data. The status is also written when a request was lost, and the page asks again.
+async function shown(f) {
+  for (let i = 0; i < 300 && !f.contentDocument?.getElementById("notice")?.textContent; i++) await sleep(50);
+}
 function problems(w) {
   const d = w.document, found = [], name = e => `${e.tagName.toLowerCase()}#${e.id}.${e.className} "${e.textContent.trim().slice(0, 30)}"`;
   const root = d.scrollingElement;
@@ -174,7 +178,7 @@ async function switchLanguage() {
   f.style.cssText = "border:0;width:1366px;height:768px";
   f.src = "/";
   document.body.append(f);
-  while (!f.contentDocument?.getElementById("status")?.textContent) await sleep(50);
+  await shown(f);
   const d = f.contentDocument, first = d.documentElement.lang;
   for (const code of [first === "ro" ? "en" : "ro", first]) {
     d.querySelector(`#languages [data-code=${code}]`).click();
@@ -194,7 +198,7 @@ async function switchLanguage() {
     f.style.cssText = `border:0;width:${width}px;height:${height}px`;
     f.src = "/#" + tab;
     document.body.append(f);
-    for (let i = 0; i < 100 && !f.contentDocument?.getElementById("status")?.textContent; i++) await sleep(50);
+    await shown(f);
     await sleep(100);
     const d = f.contentDocument;
     results.push({width, height, tab, problems: problems(f.contentWindow), missing: d.querySelectorAll("#groups .old").length,
