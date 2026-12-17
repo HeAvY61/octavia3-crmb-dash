@@ -65,7 +65,7 @@ The pictures of the board come from a PC simulator of the screen, which is not p
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 39 C++ programs and 216 Python tests, all on a PC |
+| Tests | 39 C++ programs and 220 Python tests, all on a PC |
 
 ## Hardware
 
@@ -148,6 +148,13 @@ Dashboard_5B/               the Arduino sketch
 docs/                       English and Romanian
 pc_app/                     the PC application
 ```
+
+## Contact
+
+- Website: [www.heavy61.com](https://www.heavy61.com)
+- E-mail: [mihai.popescu@heavy61.com](mailto:mihai.popescu@heavy61.com)
+
+For a defect or an idea, open an issue. Do not send a VIN or a raw capture.
 
 ## Licence
 

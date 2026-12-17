@@ -11,8 +11,11 @@ from live import Model, notes_path, read_notes
 from page_state import page_state
 
 
+OLD_NAME = "captura_*.log"          # up to version 3.2
+
+
 def newest_capture(folder):
-    found = glob.glob(os.path.join(folder, "captura_*.log"))
+    found = [x for name in ("capture_*.log", OLD_NAME) for x in glob.glob(os.path.join(folder, name))]
     return max(found, key=os.path.getmtime) if found else None
 
 

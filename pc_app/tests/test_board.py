@@ -200,7 +200,7 @@ class Files(Net):
 class Live(Net):
     def record(self, records, seconds=0.6):
         self.net.records, self.net.live_s = records, 2
-        recorder = Recorder(network_port.NetworkPort, os.path.join(self.d, "captura_1.log"), "WIFI", 0.05)
+        recorder = Recorder(network_port.NetworkPort, os.path.join(self.d, "capture_1.log"), "WIFI", 0.05)
         recorder.start()
         time.sleep(seconds)
         recorder.stop.set()
@@ -215,7 +215,7 @@ class Live(Net):
             b.answer("62F40C0C0A")
         c = self.record(b)
         self.assertEqual((c.bad, c.lost, c.frames), (0, 0, 600))
-        with open(os.path.join(self.d, "captura_1.log"), "rb") as f:
+        with open(os.path.join(self.d, "capture_1.log"), "rb") as f:
             ours = [line for line in f if not line.startswith(b"#PC,")]
         self.assertEqual(b"".join(ours), b"".join(b.b))
 

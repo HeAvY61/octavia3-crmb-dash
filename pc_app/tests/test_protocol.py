@@ -15,6 +15,7 @@ import can_format as cf
 import report_data as rd
 from capture_file import read_capture
 from correlate import group_notes
+from follower import newest_capture
 
 
 class Format(Base):
@@ -78,6 +79,40 @@ class Format(Base):
         exe = os.path.join(self.d, "t.exe")
         subprocess.run(["gcc", "-Wall", "-Wextra", "-Werror", "-O1", src, "-o", exe], check=True)
         self.assertEqual(subprocess.run([exe], capture_output=True, check=True).stdout.replace(b"\r\n", b"\n"), expected)
+
+
+class OldCaptures(Base):
+    """Up to version 3.2 the lines of the PC had Romanian words, and the files another name."""
+    OLD = (("CAPTURA", "versiune=3.2;port=COM3"), ("PORT", "deschis"), ("NOTA", "angle 7"), ("PORT", "pierdut: x"), ("STOP", "octeti=10;cadre=2"))
+    NEW = (("CAPTURE", "version=3.2;port=COM3"), ("PORT", "open"), ("NOTE", "angle 7"), ("PORT", "lost: x"), ("STOP", "bytes=10;frames=2"))
+
+    def test_the_same_lines(self):
+        for old, new in zip(self.OLD, self.NEW):
+            kind, line = cf.parse_line(cf.pc_line(T0, *old))
+            self.assertEqual((kind, line.kind, line.text), ("PC", *new))
+            self.assertEqual(cf.parse_line(cf.pc_line(T0, *new))[1].text, new[1])
+
+    def test_a_note_is_not_translated(self):
+        for text in ("deschis", "versiune=1;octeti=2", "pierdut: cheia"):
+            self.assertEqual(cf.parse_line(cf.pc_line(T0, "NOTA", text))[1].text, text)
+
+    def test_the_same_drive(self):
+        seen = []
+        for words in (self.OLD, self.NEW):
+            b = Board()
+            for kind, text in words[:3]:
+                b.b.append(cf.pc_line(T0, kind, text))
+            b.ask("22F40C"); b.answer("62F40C0C0A")
+            b.sync()
+            r = read_capture(self.write(b.b, "x.log"))
+            seen.append((r.pc, [x[1] for x in r.notes], r.messages, dict(r.kinds)))
+        self.assertEqual(seen[0], seen[1])
+
+    def test_the_newest_by_either_name(self):
+        for i, name in enumerate(("captura_20261216_100000.log", "capture_20261217_100000.log", "captura_20261217_110000.log")):
+            path = self.write(b"", name)
+            os.utime(path, (T0 + i, T0 + i))
+            self.assertEqual(newest_capture(self.d), path)
 
 
 class Protocol(Base):

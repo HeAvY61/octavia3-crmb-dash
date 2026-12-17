@@ -87,7 +87,7 @@ class Capture:
 
     def _pc_line(self, line):
         s = self.segments[-1] if self.segments else None
-        if line.kind == "NOTA":
+        if line.kind == "NOTE":
             self.notes.append((line.time, line.text, len(self.segments) - 1 if s else None, s.t1 if s else None))
         elif line.kind == "SYNC":
             try:

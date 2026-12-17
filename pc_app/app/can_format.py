@@ -1,13 +1,16 @@
 """The format of the CAN capture (see docs/FORMAT_EN.md): reading, writing, checksum.
 
-Standard library only. The words written in the file (NOTA, CAPTURA, deschis...) are part of
-the format and stay the same in every language.
+Standard library only. The words written in the file (NOTE, CAPTURE, open...) are part of
+the format and stay the same in every language. Up to version 3.2 some were Romanian: they are
+read as the English ones.
 """
 import re
 from datetime import datetime, timezone
 
 LINE_MAX = 4096           # a longer "line" is garbage and is cut
 PC_PREFIX = b"#PC,"
+OLD_KINDS = {"CAPTURA": "CAPTURE", "NOTA": "NOTE"}
+OLD_TEXTS = {"CAPTURE": {"versiune=": "version="}, "PORT": {"deschis": "open", "pierdut:": "lost:"}, "STOP": {"octeti=": "bytes=", "cadre=": "frames="}}
 
 
 def _table():
@@ -110,6 +113,15 @@ def to_time(seconds, milliseconds=True):
     return d.strftime("%Y-%m-%dT%H:%M:%S") + (".%03d" % (d.microsecond // 1000) if milliseconds else "")
 
 
+def _pc_words(kind, text):
+    """The English words of a line written by the PC; a note is left as it was typed."""
+    kind = OLD_KINDS.get(kind, kind)
+    for old, new in OLD_TEXTS.get(kind, {}).items():
+        if text.startswith(old) or ";" + old in text:
+            text = text.replace(old, new, 1)
+    return kind, text
+
+
 def pc_line(time_s, kind, text=""):
     clean = "".join(c if c.isprintable() else " " for c in text)[:300]
     return ("#PC,%s,%s,%s\n" % (to_time(time_s), kind, clean)).encode("utf-8", "replace")
@@ -151,7 +163,7 @@ def parse_line(raw):
     if raw.startswith(PC_PREFIX):
         m = _RE_PC.match(raw.decode("utf-8", "replace"))
         s = to_seconds(m.group(1)) if m else None
-        return ("PC", PcLine(s, m.group(2), m.group(3))) if s is not None else ("BAD", None)
+        return ("PC", PcLine(s, *_pc_words(m.group(2), m.group(3)))) if s is not None else ("BAD", None)
     suspect = False
     at = raw.find(b"$")
     while at >= 0:

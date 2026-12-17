@@ -4,9 +4,9 @@ The PC application: it records what the board sends, over the cable or over Wi-F
 
 ## Where to start
 
-**Double-click `PORNESTE.bat`** ("start"). That is all. The black window appears for a moment and goes away; only the page of the application stays, and the capture runs behind it.
+**Double-click `START.bat`**. That is all. The black window appears for a moment and goes away; only the page of the application stays, and the capture runs behind it.
 
-**With the cable:** the board on USB, Serial Monitor and Arduino IDE closed, the CAN capture started on the board (firmware V12.4 or newer). The port is COM3; for another one: `PORNESTE.bat --port COM5`.
+**With the cable:** the board on USB, Serial Monitor and Arduino IDE closed, the CAN capture started on the board (firmware V12.4 or newer). The port is COM3; for another one: `START.bat --port COM5`.
 
 **Without the cable:** the board and the PC in the same Wi-Fi network, the board paired once in the **Board** tab (firmware V13.6 or newer). When the cable is missing, the capture comes over Wi-Fi by itself.
 
@@ -16,15 +16,15 @@ The PC application: it records what the board sends, over the cable or over Wi-F
 
 | I want to... | Open |
 | --- | --- |
-| record and see the values | `PORNESTE.bat` |
-| get the report of the newest capture | `extra\ANALIZEAZA.bat` ("analyze") |
-| get the report of a file, or compare two | drop the file or the files on `extra\ANALIZEAZA.bat` |
-| see an old drive again, as if I were driving now | `extra\REDA.bat` ("play"; the newest capture with data), or drop a file on it |
-| open only the live page again | `extra\PANOU.bat` ("panel") |
+| record and see the values | `START.bat` |
+| get the report of the newest capture | `extra\ANALYZE.bat` |
+| get the report of a file, or compare two | drop the file or the files on `extra\ANALYZE.bat` |
+| see an old drive again, as if I were driving now | `extra\REPLAY.bat` (the newest capture with data), or drop a file on it |
+| open only the live page again | `extra\PANEL.bat` |
 
 ## Where the captures are
 
-In `pc_app\captures`, one file `captura_YYYYMMDD_HHMMSS.log` for every start. They are written at once, so they survive even if the window is closed. The notes typed in the page (`_note.csv`) and the reports (`_report`) are next to them.
+In `pc_app\captures`, one file `capture_YYYYMMDD_HHMMSS.log` for every start. They are written at once, so they survive even if the window is closed. The notes typed in the page (`_note.csv`) and the reports (`_report`) are next to them.
 
 **They are personal data.** The `.log` file and the report may contain the chassis number (VIN). Do not publish them.
 

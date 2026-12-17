@@ -1,7 +1,7 @@
 """Version and folders of the PC application, in one place."""
 import os
 
-VERSION = "3.2"                 # independent of the board's versions
+VERSION = "3.3"                 # independent of the board's versions
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(APP_DIR)

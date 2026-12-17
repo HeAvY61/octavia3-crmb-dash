@@ -173,10 +173,12 @@ static int can_line(char *out, uint32_t seq, uint64_t t_us, char dir, int rtr,
 
 | Tip | Rol |
 | --- | --- |
-| `CAPTURA`, `STOP` | inceputul si sfarsitul |
-| `PORT` | deschis / pierdut |
-| `NOTA` | nota operatorului, cu ora apasarii tastei |
+| `CAPTURE`, `STOP` | inceputul si sfarsitul |
+| `PORT` | `open` (deschis) / `lost: <motivul>` (pierdut) |
+| `NOTE` | nota operatorului, cu ora apasarii tastei |
 | `SYNC` | `t=<hexa>`: ultimul `t` citit, pentru legatura dintre ceasul placii si al PC-ului |
+
+Pana la PC 3.2 cuvintele erau `CAPTURA`, `NOTA`, `deschis` si `pierdut`; programele le citesc in continuare.
 
 Firmware-ul TREBUIE sa nu scrie linii care incep cu `#PC,`.
 

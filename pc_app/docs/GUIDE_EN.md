@@ -28,11 +28,11 @@ The short start is in [README.md](../README.md). Here: the wiring, the keys, the
 
 The page writes the reason on the line under the title. The lost frames are in the **Capture** tab; good means that they do not grow. If the board was already running when the PC came, one number is there from the beginning: what nobody read until then.
 
-With `PORNESTE.bat --console` the black window stays too, with a status line and the same keys. A good example: `0:01:20 frames 4210 (52/s) | bad 0 lost 0 | board USB 0 SD 0 CAN 0 | sent 0`
+With `START.bat --console` the black window stays too, with a status line and the same keys. A good example: `0:01:20 frames 4210 (52/s) | bad 0 lost 0 | board USB 0 SD 0 CAN 0 | sent 0`
 
 | You see | What to do |
 | --- | --- |
-| `waiting for the board (no cable; ...)` | Check the cable. If the board has another port: `PORNESTE.bat --port COM5` (the port shown in Device Manager). Without a cable, the text says what is missing for Wi-Fi. |
+| `waiting for the board (no cable; ...)` | Check the cable. If the board has another port: `START.bat --port COM5` (the port shown in Device Manager). Without a cable, the text says what is missing for Wi-Fi. |
 | `PORT IN USE` | Close Serial Monitor or any other program using the board. |
 | Text is coming, but not a capture | The board does not have V12.4 or newer, or its capture is off. |
 | It sees no CAN frames | The ignition, the CAN_H / CAN_L wires, the 120 ohm switch on OFF. |
@@ -68,7 +68,7 @@ The note gets the time of the key press. For a value, type a word and the number
 
 Choose the board's mode on its screen (Menu > Listening). **When VCDS is connected, the board must only listen (LISTEN).** Otherwise two devices query the ECU at the same address. While listening, the board does not acknowledge frames, so with the ignition off you may see nothing.
 
-**A. Trial, 2 minutes, without VCDS.** Ignition on. Check that `bad` and `lost` do not grow. Stop, then double-click `extra\ANALIZEAZA.bat`.
+**A. Trial, 2 minutes, without VCDS.** Ignition on. Check that `bad` and `lost` do not grow. Stop, then double-click `extra\ANALYZE.bat`.
 
 **B. VCDS, standard session (LISTEN).**
 1. Start the capture, **then** VCDS. Press `v`.
@@ -89,9 +89,9 @@ Choose the board's mode on its screen (Menu > Listening). **When VCDS is connect
 
 ## 6. The report
 
-- **Double-click `extra\ANALIZEAZA.bat`:** the report of the newest capture.
+- **Double-click `extra\ANALYZE.bat`:** the report of the newest capture.
 - **Drop one file on it:** the report of that file. It also works with the file from the SD card.
-- **Comparison:** select the VCDS capture and the board capture and drop both on it. Windows may change the order; the report says at the top which is A (VCDS) and which is B (board). If they are swapped: `ANALIZEAZA.bat compare vcds.log board.log`.
+- **Comparison:** select the VCDS capture and the board capture and drop both on it. Windows may change the order; the report says at the top which is A (VCDS) and which is B (board). If they are swapped: `ANALYZE.bat compare vcds.log board.log`.
 
 The report opens in the browser. The CSV files next to it open in Excel: in Romanian with `;` and decimal comma, in English with `,` and decimal point.
 
@@ -103,10 +103,10 @@ In `messages.csv` and `values_in_time.csv`, the last column, `binary`, shows val
 
 For the rare cases, from a command window opened in `pc_app\extra`:
 
-    ANALIZEAZA.bat report card.log --notes-from ..\captures\captura_usb.log    the notes of the USB capture made at the same time
-    ANALIZEAZA.bat report file.log --notes points.csv                          handwritten notes, lines such as 10:15:30;angle 12.1
-    ANALIZEAZA.bat correlate file.log --label angle                            looks only for the word "angle"
-    ANALIZEAZA.bat report file.log --lang ro                                   a report in Romanian, without changing the choice
+    ANALYZE.bat report card.log --notes-from ..\captures\capture_usb.log    the notes of the USB capture made at the same time
+    ANALYZE.bat report file.log --notes points.csv                          handwritten notes, lines such as 10:15:30;angle 12.1
+    ANALYZE.bat correlate file.log --label angle                            looks only for the word "angle"
+    ANALYZE.bat report file.log --lang ro                                   a report in Romanian, without changing the choice
 
 ## 7. Personal data
 

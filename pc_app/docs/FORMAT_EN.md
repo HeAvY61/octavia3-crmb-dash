@@ -173,10 +173,12 @@ static int can_line(char *out, uint32_t seq, uint64_t t_us, char dir, int rtr,
 
 | Type | Role |
 | --- | --- |
-| `CAPTURA`, `STOP` | start and end |
-| `PORT` | opened / lost |
-| `NOTA` | the operator's note, with the time of the key press |
+| `CAPTURE`, `STOP` | start and end |
+| `PORT` | `open` / `lost: <reason>` |
+| `NOTE` | the operator's note, with the time of the key press |
 | `SYNC` | `t=<hex>`: last `t` read, linking the board clock to the PC clock |
+
+Up to PC 3.2 these words were `CAPTURA`, `NOTA`, `deschis` and `pierdut`; the programs still read them.
 
 The firmware MUST NOT write lines that start with `#PC,`.
 

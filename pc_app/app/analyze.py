@@ -51,7 +51,7 @@ def newest_log():
 
 
 def with_command(argv):
-    """Files dropped on ANALIZEAZA.bat come without a command: one = report, two = comparison."""
+    """Files dropped on ANALYZE.bat come without a command: one = report, two = comparison."""
     known = {*COMMANDS, *(old for names in COMMANDS.values() for old in names), "-h", "--help", "--lang"}
     if argv and argv[0] in known:
         return argv

@@ -3,15 +3,15 @@
 Captura, panoul si raportul sunt trei programe mici care se leaga printr-un singur lucru: **fisierul capturii**. Captura il scrie, panoul si raportul il citesc.
 
 ```
- masina --CAN--> placa --USB sau--> capture.py -> captures\captura_....log
+ masina --CAN--> placa --USB sau--> capture.py -> captures\capture_....log
                          Wi-Fi  (numai asculta)          |
                                                          +--> panel.py ----> pagina live, pe acest PC
                                                          |        |
-                                                         |        +--> captura_..._note.csv (notele din pagina)
+                                                         |        +--> capture_..._note.csv (notele din pagina)
                                                          |                     |
                                                          +--> analyze.py <-----+
                                                                   |
-                                                                  +--> captura_..._raport\ (HTML si CSV)
+                                                                  +--> capture_..._raport\ (HTML si CSV)
 ```
 
 De aici vin trei lucruri bune:
@@ -66,7 +66,7 @@ Ca sa adaugi o valoare: pune-o in `VALUES` si formula ei in `decode.py`, apoi lo
 
 Textele din cod sunt in engleza. `web\lang\ro.json` are perechea in romana pentru fiecare si este folosit si de Python, si de pagina. Alegerea sta in `settings.json`.
 
-Cuvintele din fisierul capturii (`NOTA`, `CAPTURA`, `PORT deschis`) **nu se traduc**: tin de format, iar capturile vechi trebuie sa se citeasca la fel. Comparatia cu bordul intelege si `bord mediu 5,8`, si `dash average 5.8`.
+Cuvintele din fisierul capturii (`NOTE`, `CAPTURE`, `PORT open`) **nu se traduc**: tin de format. Pana la PC 3.2 erau in romana (`NOTA`, `CAPTURA`, `PORT deschis`), iar fisierele se numeau `captura_...`; capturile acelea se citesc la fel. Comparatia cu bordul intelege si `bord mediu 5,8`, si `dash average 5.8`.
 
 ## Siguranta datelor
 
@@ -97,14 +97,14 @@ Ruleaza din `pc_app`, oricand: nu deschid portul placii.
 
 Proba fara placa, cu o captura veche redata:
 
-    PORNESTE.bat --simulate captures\captura_....log --folder %TEMP%\proba
+    START.bat --simulate captures\capture_....log --folder %TEMP%\proba
 
 ## Optiuni
 
 | Program | Optiuni |
 | --- | --- |
-| `PORNESTE.bat` | `--port COM5` sau `WIFI` (altfel cablul, apoi Wi-Fi), `--folder`, `--simulate`, `--seconds`, `--console` (ramane fereastra neagra), `--no-panel`, `--lang ro` sau `en` |
-| `extra\PANOU.bat` | `--file`, `--play` (reda), `--folder`, `--port 8714` (adresa paginii), `--text` (numai evenimentele), `--no-browser`, `--console`, `--lang` |
-| `extra\ANALIZEAZA.bat` | `report`, `compare`, `correlate`; vezi [GHID.md](GHID.md) |
+| `START.bat` | `--port COM5` sau `WIFI` (altfel cablul, apoi Wi-Fi), `--folder`, `--simulate`, `--seconds`, `--console` (ramane fereastra neagra), `--no-panel`, `--lang ro` sau `en` |
+| `extra\PANEL.bat` | `--file`, `--play` (reda), `--folder`, `--port 8714` (adresa paginii), `--text` (numai evenimentele), `--no-browser`, `--console`, `--lang` |
+| `extra\ANALYZE.bat` | `report`, `compare`, `correlate`; vezi [GHID.md](GHID.md) |
 
 Numele vechi, in romana (`--dosar`, `--simulare`, `--durata`, `--fara-panou`, `--consola`), merg in continuare.

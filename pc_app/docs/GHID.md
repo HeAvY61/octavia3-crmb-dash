@@ -28,11 +28,11 @@ Pornirea pe scurt este in [README.ro.md](../README.ro.md). Aici: legaturile, tas
 
 Pagina scrie motivul pe randul de sub titlu. Cadrele pierdute sunt in fila **Captura**; bine inseamna ca nu cresc. Daca placa mergea deja cand a venit PC-ul, un numar este acolo de la inceput: ce nu a citit nimeni pana atunci.
 
-Cu `PORNESTE.bat --console` ramane si fereastra neagra, cu un rand de stare si cu aceleasi taste. Exemplu bun: `0:01:20 cadre 4210 (52/s) | stricate 0 lipsa 0 | placa USB 0 SD 0 CAN 0 | trimise 0`
+Cu `START.bat --console` ramane si fereastra neagra, cu un rand de stare si cu aceleasi taste. Exemplu bun: `0:01:20 cadre 4210 (52/s) | stricate 0 lipsa 0 | placa USB 0 SD 0 CAN 0 | trimise 0`
 
 | Se vede | Ce faci |
 | --- | --- |
-| `astept placa (fara cablu; ...)` | Verifica cablul. Daca placa are alt port: `PORNESTE.bat --port COM5` (portul din Manager dispozitive). Fara cablu, textul spune ce lipseste la Wi-Fi. |
+| `astept placa (fara cablu; ...)` | Verifica cablul. Daca placa are alt port: `START.bat --port COM5` (portul din Manager dispozitive). Fara cablu, textul spune ce lipseste la Wi-Fi. |
 | `PORT OCUPAT` | Inchide Serial Monitor sau alt program care foloseste placa. |
 | Vine text, dar nu captura | Placa nu are V12.4 sau mai nou, ori captura este oprita in ea. |
 | Nu vede cadre CAN | Contactul, firele CAN_H / CAN_L, comutatorul 120 ohm pe OFF. |
@@ -68,7 +68,7 @@ Ora notei este a apasarii tastei. Pentru o valoare scrie un cuvant si numarul: `
 
 Modul placii se alege pe ecranul ei (Meniu > Ascultare). **Cand VCDS este legat, placa sta numai in ascultare (LISTEN).** Altfel doua aparate intreaba ECU-ul pe aceeasi adresa. In ascultare placa nu confirma cadrele, deci in masina oprita din contact poate sa nu se vada nimic.
 
-**A. Proba, 2 minute, fara VCDS.** Contact pus. Verifica sa nu creasca `stricate` sau `lipsa`. Opreste, apoi dublu-click pe `extra\ANALIZEAZA.bat`.
+**A. Proba, 2 minute, fara VCDS.** Contact pus. Verifica sa nu creasca `stricate` sau `lipsa`. Opreste, apoi dublu-click pe `extra\ANALYZE.bat`.
 
 **B. VCDS, sesiune standard (LISTEN).**
 1. Porneste captura, **apoi** VCDS. Apasa `v`.
@@ -89,9 +89,9 @@ Modul placii se alege pe ecranul ei (Meniu > Ascultare). **Cand VCDS este legat,
 
 ## 6. Raportul
 
-- **Dublu-click pe `extra\ANALIZEAZA.bat`:** raportul ultimei capturi.
+- **Dublu-click pe `extra\ANALYZE.bat`:** raportul ultimei capturi.
 - **Un fisier tras peste el:** raportul lui. Merge si cu fisierul de pe cardul SD.
-- **Comparatia:** selecteaza captura VCDS si captura placii si trage-le impreuna peste el. Windows poate schimba ordinea; raportul scrie sus care este A (VCDS) si care este B (placa). Daca sunt invers: `ANALIZEAZA.bat compare vcds.log placa.log`.
+- **Comparatia:** selecteaza captura VCDS si captura placii si trage-le impreuna peste el. Windows poate schimba ordinea; raportul scrie sus care este A (VCDS) si care este B (placa). Daca sunt invers: `ANALYZE.bat compare vcds.log placa.log`.
 
 Raportul se deschide in browser. Fisierele CSV de langa el se deschid in Excel: in romana cu `;` si virgula, in engleza cu `,` si punct.
 
@@ -103,10 +103,10 @@ In `mesaje.csv` si `valori_in_timp.csv`, ultima coloana, `binar`, arata in biti 
 
 Pentru cazurile rare, din fereastra de comenzi deschisa in `pc_app\extra`:
 
-    ANALIZEAZA.bat report card.log --notes-from ..\captures\captura_usb.log    notele luate din captura USB facuta in acelasi timp
-    ANALIZEAZA.bat report fisier.log --notes puncte.csv                        note scrise de mana, randuri ca 10:15:30;unghi 12,1
-    ANALIZEAZA.bat correlate fisier.log --label unghi                          cauta numai cuvantul "unghi"
-    ANALIZEAZA.bat report fisier.log --lang en                                 raport in engleza, fara sa schimbe alegerea
+    ANALYZE.bat report card.log --notes-from ..\captures\capture_usb.log    notele luate din captura USB facuta in acelasi timp
+    ANALYZE.bat report fisier.log --notes puncte.csv                        note scrise de mana, randuri ca 10:15:30;unghi 12,1
+    ANALYZE.bat correlate fisier.log --label unghi                          cauta numai cuvantul "unghi"
+    ANALYZE.bat report fisier.log --lang en                                 raport in engleza, fara sa schimbe alegerea
 
 Comenzile vechi (`raport`, `compara`, `coreleaza`, `--note`, `--note-din`, `--eticheta`) merg in continuare.
 

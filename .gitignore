@@ -8,6 +8,8 @@
 *_comparatie/
 *.trc
 *.xmt
+capture_*.log
+capture_*.csv
 captura_*.log
 captura_*.csv
 *_note.csv

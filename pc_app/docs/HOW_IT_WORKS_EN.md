@@ -3,15 +3,15 @@
 The capture, the live page and the report are three small programs, joined by a single thing: **the capture file**. The capture writes it; the live page and the report read it.
 
 ```
- car --CAN--> board --USB or--> capture.py -> captures\captura_....log
+ car --CAN--> board --USB or--> capture.py -> captures\capture_....log
                       Wi-Fi  (only listens)           |
                                                       +--> panel.py ----> the live page, on this PC
                                                       |        |
-                                                      |        +--> captura_..._note.csv (notes typed in the page)
+                                                      |        +--> capture_..._note.csv (notes typed in the page)
                                                       |                     |
                                                       +--> analyze.py <-----+
                                                                |
-                                                               +--> captura_..._report\ (HTML and CSV)
+                                                               +--> capture_..._report\ (HTML and CSV)
 ```
 
 Three good things come from this:
@@ -66,7 +66,7 @@ To add a value: put it in `VALUES` and its formula in `decode.py`, then its plac
 
 The texts in the code are in English. `web\lang\ro.json` has the Romanian pair of each one and is used by both Python and the page. The choice is kept in `settings.json`.
 
-The words of the capture file (`NOTA` = note, `CAPTURA` = capture, `PORT deschis` = port open) **are not translated**: they are part of the format, and old captures must be read the same way. The comparison with the car's display understands both `bord mediu 5,8` and `dash average 5.8`.
+The words of the capture file (`NOTE`, `CAPTURE`, `PORT open`) **are not translated**: they are part of the format. Up to PC 3.2 they were Romanian (`NOTA`, `CAPTURA`, `PORT deschis`) and the files were named `captura_...`; such captures are read the same way. The comparison with the car's display understands both `bord mediu 5,8` and `dash average 5.8`.
 
 ## Data safety
 
@@ -97,12 +97,12 @@ Run them from `pc_app`, at any time: they do not open the board's port.
 
 A trial without the board, replaying an old capture:
 
-    PORNESTE.bat --simulate captures\captura_....log --folder %TEMP%\trial
+    START.bat --simulate captures\capture_....log --folder %TEMP%\trial
 
 ## Options
 
 | Program | Options |
 | --- | --- |
-| `PORNESTE.bat` | `--port COM5` or `WIFI` (otherwise the cable, then Wi-Fi), `--folder`, `--simulate`, `--seconds`, `--console` (the black window stays), `--no-panel`, `--lang ro` or `en` |
-| `extra\PANOU.bat` | `--file`, `--play`, `--folder`, `--port 8714` (the address of the page), `--text` (only the events), `--no-browser`, `--console`, `--lang` |
-| `extra\ANALIZEAZA.bat` | `report`, `compare`, `correlate`; see [GUIDE_EN.md](GUIDE_EN.md) |
+| `START.bat` | `--port COM5` or `WIFI` (otherwise the cable, then Wi-Fi), `--folder`, `--simulate`, `--seconds`, `--console` (the black window stays), `--no-panel`, `--lang ro` or `en` |
+| `extra\PANEL.bat` | `--file`, `--play`, `--folder`, `--port 8714` (the address of the page), `--text` (only the events), `--no-browser`, `--console`, `--lang` |
+| `extra\ANALYZE.bat` | `report`, `compare`, `correlate`; see [GUIDE_EN.md](GUIDE_EN.md) |

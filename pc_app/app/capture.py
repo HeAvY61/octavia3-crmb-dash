@@ -34,7 +34,7 @@ TOO_SOON_S = 10         # a page that breaks faster than this is not started aga
 
 def new_path(folder):
     os.makedirs(folder, exist_ok=True)
-    base = os.path.join(folder, "captura_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
+    base = os.path.join(folder, "capture_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
     path, n = base + ".log", 1
     while os.path.exists(path):
         n += 1
@@ -66,7 +66,7 @@ def follow_page(recorder, path, lang):
         now = time.monotonic()
         if page.broken:
             if now - started < TOO_SOON_S:
-                raise RuntimeError(tr("the live page does not start; try PORNESTE.bat --console"))
+                raise RuntimeError(tr("the live page does not start; try START.bat --console"))
             page, started = LivePage(path, True), now
         i18n.choose(lang)               # the page may have changed it
         if recorder.error:
@@ -102,7 +102,7 @@ def main(argv=None):
         window.start_hidden(__file__, sys.argv[1:] if argv is None else argv)
         return 0
     if a.simulate:
-        name, open_port = "SIMULARE", lambda: SimulatedPort(a.simulate)
+        name, open_port = "SIMULATION", lambda: SimulatedPort(a.simulate)
     else:
         ways = {"AUTO": lambda: network_port.open_any(CABLE), network_port.NAME: network_port.NetworkPort}
         name, open_port = a.port, ways.get(a.port, lambda: WindowsPort(a.port))

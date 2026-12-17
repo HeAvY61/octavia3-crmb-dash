@@ -1,7 +1,7 @@
 """The language of the application: Romanian or English.
 
 The code has the English text; web/lang/ro.json has the Romanian one, for the page as well.
-The choice is kept in settings.json, next to PORNESTE.bat.
+The choice is kept in settings.json, next to START.bat.
 """
 import json
 import os

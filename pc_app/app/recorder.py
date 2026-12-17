@@ -3,7 +3,7 @@
 The reading thread writes straight to the file; the screen is another thread. When the window is
 blocked (for example by text selected with the mouse), the capture goes on.
 
-The words written in the file (CAPTURA, PORT deschis, NOTA...) are part of its format and are
+The words written in the file (CAPTURE, PORT open, NOTE...) are part of its format and are
 the same in every language: see docs/FORMAT_EN.md.
 """
 import os
@@ -47,7 +47,7 @@ class Recorder(threading.Thread):
         # A clock that does not jump if Windows corrects its time during the capture.
         now = datetime.now().replace(tzinfo=timezone.utc).timestamp()
         self._base = now - time.perf_counter()
-        self._pc("CAPTURA", "versiune=%s;port=%s" % (VERSION, port_name))
+        self._pc("CAPTURE", "version=%s;port=%s" % (VERSION, port_name))
 
     def time(self):
         return self._base + time.perf_counter()
@@ -83,7 +83,7 @@ class Recorder(threading.Thread):
                 at, text = self.notes.get_nowait()
             except queue.Empty:
                 break
-            self._pc("NOTA", text, at)
+            self._pc("NOTE", text, at)
         self._note_waits_since = None
 
     # ------------------------------------------------------------- counting
@@ -145,7 +145,7 @@ class Recorder(threading.Thread):
             port = self.open_port()
             self.c.connected, self.c.status = True, tr("connected")
             self._sync_at = 0.0
-            self._pc("PORT", "deschis")
+            self._pc("PORT", "open")
             return port
         except PortBusy:
             self.c.status = tr("PORT IN USE by another program (close the Serial Monitor / Arduino)")
@@ -159,7 +159,7 @@ class Recorder(threading.Thread):
         self.c.connected = False
         self._rest = b""
         self.c.disconnections += 1
-        self._pc("PORT", "pierdut: %s" % why)
+        self._pc("PORT", "lost: %s" % why)
 
     def run(self):
         port = None
@@ -179,7 +179,7 @@ class Recorder(threading.Thread):
                     self._receive(b)
                 self._write_notes()
             self._write_notes(True)
-            self._pc("STOP", "octeti=%d;cadre=%d" % (self.c.bytes, self.c.frames))
+            self._pc("STOP", "bytes=%d;frames=%d" % (self.c.bytes, self.c.frames))
         except Exception as e:          # first of all a full disk
             self.error = "%s: %s" % (type(e).__name__, e)
             self.c.connected, self.c.status = False, tr("STOPPED: ") + self.error

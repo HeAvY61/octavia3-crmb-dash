@@ -59,7 +59,7 @@ class Fixed:
         return self.make_state()
 
     def captures(self):
-        return [("captura_20261216_1234%02d.log" % i, 123456789, i > 0) for i in range(60)]
+        return [("capture_20261216_1234%02d.log" % i, 123456789, i > 0) for i in range(60)]
 
     def command(self, wish):
         return True
@@ -92,7 +92,7 @@ def full_state():
              tr("The regeneration ended after {m} min {s} s, soot {before} -> {after} g", m=117, s=16, before="22.0", after="9.3"),
              tr("Note: {text}", text="x" * 200), tr("Note: {text}", text="going uphill with a trailer " * 7), tr("Engine stopped")]
     s.update(
-        file="captura_20260101_100000_10.log", now=now, age=0.2, connected=True, running=True, regen=1, regen_s=35999,
+        file="capture_20260101_100000_10.log", now=now, age=0.2, connected=True, running=True, regen=1, regen_s=35999,
         values={k: [v, 1.0] for k, v in WIDEST.items()}, charts={k: waves for k in page_state.CHARTS},
         events=[["12:%02d:%02d" % (59 - i // 60, 59 - i % 60), ("info", "good", "warn", "bad")[i % 4], texts[i % 5]]
                 for i in range(300)],
@@ -236,11 +236,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelec
   };
   const played = () => d().body.classList.contains("playing"), at = () => Number(e("play-at").value);
   await wait("list", () => e("captures")?.options.length === 3);
-  await wait("the empty one is marked and not offered", () => e("captures").options[0].textContent.includes("no data from the car") && e("captures").value === "captura_2.log");
+  await wait("the empty one is marked and not offered", () => e("captures").options[0].textContent.includes("no data from the car") && e("captures").value === "capture_2.log");
   d().querySelector("#tabs [data-tab=capture]").click();
-  e("captures").value = "captura_1.log";
+  e("captures").value = "capture_1.log";
   e("play-open").click();
-  await wait("opened on the first tab", () => played() && e("play-name").textContent === "captura_1.log" && e("live").classList.contains("on"));
+  await wait("opened on the first tab", () => played() && e("play-name").textContent === "capture_1.log" && e("live").classList.contains("on"));
   await wait("it runs", () => at() > 0);
   e("play-speed").value = "30";
   e("play-speed").dispatchEvent(new Event("change"));
@@ -255,7 +255,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), f = document.querySelec
   await sleep(1500);
   await wait("still paused", () => at() === 10);
   e("play-close").click();
-  await wait("back to live", () => !played() && e("source").textContent.startsWith("captura_2.log"));
+  await wait("back to live", () => !played() && e("source").textContent.startsWith("capture_2.log"));
   await wait("notes work again", () => !d().querySelector("form.note input").disabled);
   document.getElementById("out").textContent = "RESULT" + JSON.stringify(seen) + "END";
 })();
@@ -407,7 +407,7 @@ class Fit(unittest.TestCase):
     @in_both_languages
     def test_playing_an_old_capture(self):
         for r in self.measure(played_state)[0]:
-            self.assertEqual(r["play"], ["captura_20260101_100000_10.log", "9:43:20 / 9:59:59", "30", 60])
+            self.assertEqual(r["play"], ["capture_20260101_100000_10.log", "9:43:20 / 9:59:59", "30", 60])
             self.assertEqual(r["moment"], ["13:46", "23:30:00, 250 km/h", "23:46"])
             self.assertEqual(r["notice"], tr("LIVE, NOW: regeneration in progress. Do not stop the engine."))
             self.assertEqual(r["disabled"], 0, "notes must wait while an old capture is played")
@@ -416,7 +416,7 @@ class Fit(unittest.TestCase):
     def test_playing_a_capture_without_the_car(self):
         def state():
             s = empty_state()
-            s.update(file="captura_1.log", playback={"at": 5.0, "length": 559.0, "playing": True, "speed": 1, "live_regen": False, "car": False})
+            s.update(file="capture_1.log", playback={"at": 5.0, "length": 559.0, "playing": True, "speed": 1, "live_regen": False, "car": False})
             return s
         for r in self.measure(state)[0]:
             self.assertIn(tr("Choose another one in the tab Capture.") if i18n.language() == "en" else "Alege alta in fila Captura.", r["notice"])
@@ -447,14 +447,14 @@ class Fit(unittest.TestCase):
         for i, rpm in ((1, 800), (2, 1500)):
             c = Car()
             c.drive(rpm, 0, 65)
-            with open(os.path.join(folder, "captura_%d.log" % i), "wb") as f:
+            with open(os.path.join(folder, "capture_%d.log" % i), "wb") as f:
                 f.write(b"".join(c.b))
             os.utime(f.name, (i, i))
         source = follower.Follower(folder)
         while source.step():
             pass
         self.addCleanup(source.f.close)
-        with open(os.path.join(folder, "captura_3.log"), "wb") as f:        # the board on the desk
+        with open(os.path.join(folder, "capture_3.log"), "wb") as f:        # the board on the desk
             f.write(b"".join(x for x in c.b if b",R," not in x))
         player = Player(source)
         self.addCleanup(player.close)
@@ -533,7 +533,7 @@ class Files(unittest.TestCase):
 class Folders(unittest.TestCase):
     def test_captures_are_next_to_the_app(self):
         self.assertEqual(app_info.CAPTURES_DIR, os.path.join(ROOT, "captures"))
-        for name in ("PORNESTE.bat", "extra/PANOU.bat", "extra/ANALIZEAZA.bat", "extra/REDA.bat"):
+        for name in ("START.bat", "extra/PANEL.bat", "extra/ANALYZE.bat", "extra/REPLAY.bat"):
             with open(os.path.join(ROOT, name), encoding="ascii") as f:
                 script = re.search(r'"%~dp0(.+?\.py)"', f.read())[1]
             self.assertTrue(os.path.exists(os.path.join(ROOT, os.path.dirname(name), script)), script)

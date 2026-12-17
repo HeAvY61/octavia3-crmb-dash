@@ -156,7 +156,7 @@ class Recording(Base):
         self.assertLessEqual(c.kinds["BAD"], 1)         # only the tail left when stopping
         with open(r.path, "rb") as f:
             lines = f.read().splitlines()
-        i = [k for k, line in enumerate(lines) if b",NOTA," in line][0]
+        i = [k for k, line in enumerate(lines) if b",NOTE," in line][0]
         self.assertEqual([cf.parse_line(lines[k])[0] for k in (i - 1, i + 1)], ["F", "F"])
 
     def test_port_in_use_and_full_disk(self):
@@ -189,7 +189,7 @@ class Recording(Base):
         r = self.recorder(lambda: FakePort(list(Board().b)), name)
         self.finish(r, lambda: r.c.bytes > 100)
         text = self.read(name)
-        for words in (",CAPTURA,versiune=", ",PORT,deschis", ",STOP,octeti="):
+        for words in (",CAPTURE,version=", ",PORT,open", ",STOP,bytes="):
             self.assertIn(words, text)
 
     def test_speed(self):
@@ -281,7 +281,7 @@ class Program(Base):
                             "--simulate", source, "--folder", folder, "--seconds", "2"], capture_output=True, timeout=60)
         self.assertEqual(x.returncode, 0, x.stderr)
         out = x.stdout.decode("utf-8")
-        self.assertIn("Port: SIMULARE", out)
+        self.assertIn("Port: SIMULATION", out)
         for text in (("Cadre: 200, stricate: 0, lipsa: 0", "stricate 0 lipsa 0 | placa USB 3 SD 0 CAN 0") if i18n.language() == "ro" else
                      ("Frames: 200, bad: 0, lost: 0", "bad 0 lost 0 | board USB 3 SD 0 CAN 0")):
             self.assertIn(text, out)

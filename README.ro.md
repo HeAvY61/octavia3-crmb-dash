@@ -65,7 +65,7 @@ Imaginile placii vin dintr-un simulator pe PC, care nu este publicat. Valorile s
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 39 de programe C++ si 216 teste Python, toate pe PC |
+| Testele | 39 de programe C++ si 220 teste Python, toate pe PC |
 
 ## Componente
 
@@ -148,6 +148,13 @@ Dashboard_5B/               sketch-ul Arduino, cu codul in engleza
 docs/                       engleza si romana
 pc_app/                     aplicatia de PC
 ```
+
+## Contact
+
+- Site: [www.heavy61.com](https://www.heavy61.com)
+- E-mail: [mihai.popescu@heavy61.com](mailto:mihai.popescu@heavy61.com)
+
+Pentru un defect sau o idee, deschide un issue. Nu trimite un VIN sau o captura bruta.
 
 ## Licenta
 

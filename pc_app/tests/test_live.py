@@ -147,7 +147,7 @@ class Events(Base):
     def test_old_lines_at_the_beginning(self):
         # The board keeps lines from before the port was opened: their time is not the present one.
         c = Car()
-        c.b.insert(0, cf.pc_line(T0 + 1, "PORT", "deschis"))
+        c.b.insert(0, cf.pc_line(T0 + 1, "PORT", "open"))
         c.drive(800, 0, 1)
         c.seq, c.t = c.seq + 5000, c.t + 200
         c.say(0x41, 0x05, 0x4E)
@@ -160,11 +160,11 @@ class Events(Base):
 
     def test_a_gap_in_the_middle_of_the_capture_is_counted(self):
         c = Car()
-        c.b.insert(0, cf.pc_line(T0 + 1, "PORT", "deschis"))
+        c.b.insert(0, cf.pc_line(T0 + 1, "PORT", "open"))
         for new_port in (False, True):
             if new_port:
-                c.pc("PORT", "inchis")
-                c.pc("PORT", "deschis")
+                c.pc("PORT", "lost: x")
+                c.pc("PORT", "open")
                 c.exact_sync()
                 c.seq += 500                # left in the board while the port was closed: not counted
             for _ in range(4):
@@ -298,7 +298,7 @@ class InTheReport(Base):
     def test_state_of_the_engine(self):
         c = Car()
         c.drive(1040, 0, 30)
-        path = self.write(c.b, "captura_1.log")
+        path = self.write(c.b, "capture_1.log")
         self.assertEqual(self.follow()["engine"][0][0], i18n.tr("Idle"))
         page = self.report(path)
         self.assertIn(i18n.tr("State of the engine"), page)
@@ -307,8 +307,8 @@ class InTheReport(Base):
     @in_both_languages
     def test_note_written_in_the_page(self):
         c = Display.trip()
-        path = self.write(c.b, "captura_1.log")
-        self.write((cf.to_time(T0 + c.t - 1) + ";bord mediu 3,0\n").encode(), "captura_1_note.csv")
+        path = self.write(c.b, "capture_1.log")
+        self.write((cf.to_time(T0 + c.t - 1) + ";bord mediu 3,0\n").encode(), "capture_1_note.csv")
         self.assertEqual([x[1] for x in self.follow()["comparisons"]], [i18n.tr("average, l/100 km")])    # also after a restart of the panel
         self.assertIn(i18n.tr("average, l/100 km"), self.report(path))
 
@@ -327,13 +327,13 @@ class Display(Base):
     def compare(self, *notes):
         zero, *others = notes
         c = self.trip()
-        c.pc("NOTA", zero)
+        c.pc("NOTE", zero)
         for _ in range(60):
             c.drive(2000, 90, 0.8)
             c.say(0x41, 0x34, 0xFF, 0xFF, 0, 0)
             c.say(0x41, 0x10, 0x07, 0xD0)
         for note in others:
-            c.pc("NOTA", note)
+            c.pc("NOTE", note)
         return {x[1]: x for x in c.model().comparisons}
 
     def test_average_from_zero_and_instant(self):
@@ -349,7 +349,7 @@ class Display(Base):
         c = Car()
         c.drive(800, 0, 3)
         for note in ("bord mediu 5,8", "bord instant 7", "bord mediu", "bord mediu abc", "bord"):
-            c.pc("NOTA", note)
+            c.pc("NOTE", note)
         self.assertEqual(c.model().comparisons, [])
 
 

@@ -29,10 +29,10 @@ class PlaybackBase(Base):
         for km in range(100):
             c.drive(1000 + km, km, 1)
             if km == 50:
-                c.pc("NOTA", "halfway")
+                c.pc("NOTE", "halfway")
         return c
 
-    def play(self, content, name="captura_1.log"):
+    def play(self, content, name="capture_1.log"):
         p = playback.Playback(self.write(content, name))
         self.addCleanup(p.close)
         return p
@@ -91,7 +91,7 @@ class Time(PlaybackBase):
 
     def test_moving_gives_the_same_as_playing(self):
         path = self.drive().b
-        played, moved = self.play(path), self.play(path, "captura_2.log")
+        played, moved = self.play(path), self.play(path, "capture_2.log")
         expected = self.after(played, 40)
         for at in (90, 5, 40):                                  # forward, back, forward
             moved.move_to(at)
@@ -112,7 +112,7 @@ class Time(PlaybackBase):
 
     def test_notes_written_in_the_page_come_too(self):
         c = self.drive()
-        self.write(b"2026-12-15T10:00:21.000;going uphill\n", "captura_1_note.csv")
+        self.write(b"2026-12-15T10:00:21.000;going uphill\n", "capture_1_note.csv")
         p = self.play(c.b)
         self.assertNotIn("uphill", str(self.after(p, 15)["events"]))
         self.assertIn("uphill", str(self.after(p, 10)["events"]))
@@ -131,7 +131,7 @@ class Time(PlaybackBase):
             self.assertAlmostEqual(s["values"]["speed"][0], 10, delta=1)
 
     def test_nothing_to_play(self):
-        for content in (b"", b"text\n", b"#PC,2026-12-15T10:00:00.000,CAPTURA,versiune=2.0;port=COM99\n"):
+        for content in (b"", b"text\n", b"#PC,2026-12-15T10:00:00.000,CAPTURE,version=2.0;port=COM99\n"):
             with self.assertRaises(ValueError):
                 playback.Playback(self.write(content, "empty.log"))
 
@@ -148,20 +148,20 @@ class Choice(PlaybackBase):
 
     def test_open_and_back_to_live(self):
         old = self.drive()
-        os.utime(self.write(old.b, "captura_1.log"), (1, 1))
+        os.utime(self.write(old.b, "capture_1.log"), (1, 1))
         q = Car()
         q.drive(800, 0, 2)
-        live_path = self.write(q.b, "captura_2.log")
+        live_path = self.write(q.b, "capture_2.log")
         p = self.player()
-        self.assertEqual([name for name, *_ in p.captures()], ["captura_2.log", "captura_1.log"])
+        self.assertEqual([name for name, *_ in p.captures()], ["capture_2.log", "capture_1.log"])
         self.assertIsNone(p.state()["playback"])
-        self.assertTrue(p.command({"open": "captura_1.log"}))
-        self.assertEqual(p.state()["file"], "captura_1.log")
+        self.assertTrue(p.command({"open": "capture_1.log"}))
+        self.assertEqual(p.state()["file"], "capture_1.log")
         self.assertFalse(p.write_note("x"))                     # not in the old drive, not in the new one
         # The live capture goes on meanwhile.
         q.b = []
         q.drive(1500, 30, 2)
-        self.write(q.b, "captura_2.log", "ab")
+        self.write(q.b, "capture_2.log", "ab")
         while p.live.step():
             pass
         self.assertTrue(p.command({"close": True}))
@@ -174,47 +174,47 @@ class Choice(PlaybackBase):
         return [x for x in self.drive().b if b",R," not in x]
 
     def test_captures_without_the_car_are_marked(self):
-        os.utime(self.write(self.drive().b, "captura_1.log"), (1, 1))
-        self.write(self.on_the_desk(), "captura_2.log")
+        os.utime(self.write(self.drive().b, "capture_1.log"), (1, 1))
+        self.write(self.on_the_desk(), "capture_2.log")
         p = self.player()
-        self.assertEqual([(name, car) for name, _, car in p.captures()], [("captura_2.log", False), ("captura_1.log", True)])
-        self.assertEqual(p.newest_with_car(), os.path.join(p.folder, "captura_1.log"))
-        for name, car in (("captura_2.log", False), ("captura_1.log", True)):
+        self.assertEqual([(name, car) for name, _, car in p.captures()], [("capture_2.log", False), ("capture_1.log", True)])
+        self.assertEqual(p.newest_with_car(), os.path.join(p.folder, "capture_1.log"))
+        for name, car in (("capture_2.log", False), ("capture_1.log", True)):
             self.assertTrue(p.command({"open": name}))
             self.assertEqual(p.state()["playback"]["car"], car)
         # The car is connected later, in the same capture.
-        self.write(self.drive().b, "captura_2.log", "ab")
+        self.write(self.drive().b, "capture_2.log", "ab")
         self.assertTrue(p.captures()[0][2])
 
     def test_only_captures_without_the_car(self):
-        self.write(self.on_the_desk(), "captura_1.log")
+        self.write(self.on_the_desk(), "capture_1.log")
         self.assertIsNone(self.player().newest_with_car())
 
     def test_only_offered_files_and_good_wishes(self):
-        self.write(self.drive().b, "captura_1.log")
-        self.write(b"", "captura_0.log")
+        self.write(self.drive().b, "capture_1.log")
+        self.write(b"", "capture_0.log")
         self.write(b"x", "secret.txt")
         p = self.player()
-        for wrong in ({"open": "secret.txt"}, {"open": "../captura_1.log"}, {"open": os.path.join(self.d, "captura_1.log")},
-                      {"open": ["captura_1.log"]}, {"open": "captura_0.log"}, {"playing": True}, {"at": 3}, {}, [], "open", None, 3):
+        for wrong in ({"open": "secret.txt"}, {"open": "../capture_1.log"}, {"open": os.path.join(self.d, "capture_1.log")},
+                      {"open": ["capture_1.log"]}, {"open": "capture_0.log"}, {"playing": True}, {"at": 3}, {}, [], "open", None, 3):
             self.assertFalse(p.command(wrong), wrong)
         self.assertIsNone(p.playback)
-        self.assertTrue(p.command({"open": "captura_1.log"}))
-        for wrong in ({"open": "captura_0.log"}, {"speed": 3}, {"speed": True}, {"speed": "10"}, {"at": -1}, {"at": float("nan")},
+        self.assertTrue(p.command({"open": "capture_1.log"}))
+        for wrong in ({"open": "capture_0.log"}, {"speed": 3}, {"speed": True}, {"speed": "10"}, {"at": -1}, {"at": float("nan")},
                       {"at": float("inf")}, {"at": "5"}, {"playing": 1}, {"playing": True, "speed": 2}):
             self.assertFalse(p.command(wrong), wrong)
-        self.assertEqual(p.state()["file"], "captura_1.log")     # a bad choice keeps what is on the screen
+        self.assertEqual(p.state()["file"], "capture_1.log")     # a bad choice keeps what is on the screen
         for good in ({"speed": 30}, {"at": 12.5}, {"playing": False}):
             self.assertTrue(p.command(good), good)
 
     def test_a_regeneration_now_is_said_during_playback(self):
         c = self.drive()
-        os.utime(self.write(c.b, "captura_1.log"), (1, 1))
+        os.utime(self.write(c.b, "capture_1.log"), (1, 1))
         c.say(0x41, 0x8B, 0x73, 1, 0x40, 1, 0x68, 1, 0x2C)
         c.drive(1800, 60, 1)
-        self.write(c.b, "captura_2.log")
+        self.write(c.b, "capture_2.log")
         p = self.player()
-        p.command({"open": "captura_1.log"})
+        p.command({"open": "capture_1.log"})
         self.assertTrue(p.state()["playback"]["live_regen"])
         p.live.grown_at -= 60                                    # that capture stopped long ago
         self.assertFalse(p.state()["playback"]["live_regen"])

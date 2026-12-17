@@ -4,9 +4,9 @@ Aplicatia de pe PC: inregistreaza ce trimite placa, prin cablu sau prin Wi-Fi, s
 
 ## De unde pornesc
 
-**Dublu-click pe `PORNESTE.bat`.** Atat. Fereastra neagra apare o clipa si dispare; ramane numai pagina aplicatiei, iar captura merge in spatele ei.
+**Dublu-click pe `START.bat`.** Atat. Fereastra neagra apare o clipa si dispare; ramane numai pagina aplicatiei, iar captura merge in spatele ei.
 
-**Cu cablu:** placa pe USB, Serial Monitor si Arduino IDE inchise, captura CAN pornita pe placa (firmware V12.4 sau mai nou). Portul este COM3; pentru altul: `PORNESTE.bat --port COM5`.
+**Cu cablu:** placa pe USB, Serial Monitor si Arduino IDE inchise, captura CAN pornita pe placa (firmware V12.4 sau mai nou). Portul este COM3; pentru altul: `START.bat --port COM5`.
 
 **Fara cablu:** placa si PC-ul in aceeasi retea Wi-Fi, placa legata o data din fila **Placa** (firmware V13.6 sau mai nou). Cand cablul lipseste, captura vine singura prin Wi-Fi.
 
@@ -16,15 +16,15 @@ Aplicatia de pe PC: inregistreaza ce trimite placa, prin cablu sau prin Wi-Fi, s
 
 | Vreau sa... | Deschid |
 | --- | --- |
-| inregistrez si vad valorile | `PORNESTE.bat` |
-| fac raportul ultimei capturi | `extra\ANALIZEAZA.bat` |
-| fac raportul unui fisier, sau compar doua | trag fisierul sau fisierele peste `extra\ANALIZEAZA.bat` |
-| revad un drum vechi, ca si cum as merge acum | `extra\REDA.bat` (ultima captura cu date) sau trag un fisier peste el |
-| redeschid numai panoul | `extra\PANOU.bat` |
+| inregistrez si vad valorile | `START.bat` |
+| fac raportul ultimei capturi | `extra\ANALYZE.bat` |
+| fac raportul unui fisier, sau compar doua | trag fisierul sau fisierele peste `extra\ANALYZE.bat` |
+| revad un drum vechi, ca si cum as merge acum | `extra\REPLAY.bat` (ultima captura cu date) sau trag un fisier peste el |
+| redeschid numai panoul | `extra\PANEL.bat` |
 
 ## Unde sunt capturile
 
-In `pc_app\captures`, cate un fisier `captura_AAAALLZZ_HHMMSS.log` pentru fiecare pornire. Se scriu pe loc, deci raman si daca se inchide fereastra. Langa ele stau notele scrise in panou (`_note.csv`) si rapoartele (`_raport`).
+In `pc_app\captures`, cate un fisier `capture_AAAALLZZ_HHMMSS.log` pentru fiecare pornire. Se scriu pe loc, deci raman si daca se inchide fereastra. Langa ele stau notele scrise in panou (`_note.csv`) si rapoartele (`_raport`).
 
 **Sunt date personale.** Fisierul `.log` si raportul pot contine seria de sasiu. Nu le publica.
 

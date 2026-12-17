@@ -150,7 +150,7 @@ class Firmware(Base):
 
     def test_live(self):
         self.tell("can on")
-        recorder = Recorder(network_port.NetworkPort, os.path.join(self.d, "captura_1.log"), "WIFI", 0.05)
+        recorder = Recorder(network_port.NetworkPort, os.path.join(self.d, "capture_1.log"), "WIFI", 0.05)
         recorder.start()
         time.sleep(3)
         self.assertTrue(self.board.status()["live"]["on"])

@@ -74,10 +74,10 @@ class Outputs(Base):
         c.drive(1040, 0, 30)
         c.drive(2000, 90, 80)
         for i in range(20):
-            c.pc("NOTA", "angle %d" % (i % 4 * 7))
+            c.pc("NOTE", "angle %d" % (i % 4 * 7))
             c.say(0x62, 0x14, 0xF5, 0, i)
         c.marker("STAT", rx=200, tx=0, twai_lost=1, usb_drop=3, sd_drop=2, bus_err=1)
-        a = self.write(c.b, "captura_1.log")
+        a = self.write(c.b, "capture_1.log")
         b = self.write(Board().b + [b"$F,bad\n"], "b.log")
         out = "".join(self.read(page) for page in (write_report(a)[1], compare(a, b)[1]))
         f = Follower(self.d, a)
@@ -132,9 +132,8 @@ class Settings(Base):
 
 class Code(unittest.TestCase):
     ROMANIAN_WORDS = r"\b(captur[aăi]|placa|placii|motorul|fisier|nume|cadre|citeste|scrie|deschide|tensiune|apa|viteza|lipsa|stricat|pentru|este|sunt)\b"
-    # The words of the capture format and of old notes, and the folders kept from version 1.0.
-    ALLOWED = r'"captura_|"CAPTURA"|versiune=|deschis|pierdut|octeti=|cadre=|NOTA|bord|mediu|ulei|ora;nota|"ora"|"raport"|"compara"|"coreleaza"|' \
-              r'"--|captura_\*|_note\.csv|PORNESTE|ANALIZEAZA|SIMULARE|CAPTURA'
+    # Words of captures made before version 3.3 and of notes, commands of version 1.0: they are only read.
+    ALLOWED = r'^OLD_|bord|mediu|ulei|"ora"|"raport"|"compara"|"coreleaza"|"--'
 
     def test_the_code_is_in_english(self):
         files = [*glob.glob(os.path.join(app_info.APP_DIR, "*.py")), *glob.glob(os.path.join(app_info.WEB_DIR, "js", "*.js")),

@@ -52,19 +52,19 @@ class Server(Base):
         c = Car()
         c.drive(800, 0, 1)
         whole = b"".join(c.b)
-        self.write(whole[:-20], "captura_1.log")
+        self.write(whole[:-20], "capture_1.log")
         f, address = self.server()
         before = f.model.frames
-        self.write(whole[-20:], "captura_1.log", "ab")
+        self.write(whole[-20:], "capture_1.log", "ab")
         f.step()
         self.assertEqual((f.model.frames, f.model.bad), (before + 1, 0))
         q = Car()
         q.say(0x41, 0x05, 0x4E)
-        os.utime(self.write(q.b, "captura_2.log"), (time.time() + 5,) * 2)
+        os.utime(self.write(q.b, "capture_2.log"), (time.time() + 5,) * 2)
         f.searched_at = -9
         f.step()
         s = self.state(address)
-        self.assertEqual((s["file"], s["values"]["coolant"][0]), ("captura_2.log", 38))
+        self.assertEqual((s["file"], s["values"]["coolant"][0]), ("capture_2.log", 38))
 
     def test_without_a_capture(self):
         _, address = self.server()
@@ -72,7 +72,7 @@ class Server(Base):
         self.assertEqual(self.ask(address + "/note", b"x", X_Panel="1")[0], 409)
 
     def test_only_from_this_computer(self):
-        self.write(Car().b, "captura_1.log")
+        self.write(Car().b, "capture_1.log")
         _, address = self.server()
         self.assertEqual(self.ask(address + "/")[0], 200)
         self.assertEqual(self.ask(address + "/state", Host="evil.example")[0], 403)
@@ -83,12 +83,12 @@ class Server(Base):
         self.assertEqual(self.ask(address + "/../capture.py")[0], 404)
         for minutes in ("abc", "nan", "inf"):
             self.assertIn(self.ask(address + "/state?minutes=" + minutes)[0], (200, 400))
-        self.assertEqual(os.listdir(self.d), ["captura_1.log"])
+        self.assertEqual(os.listdir(self.d), ["capture_1.log"])
 
     def test_language_is_changed_and_kept(self):
         c = Car()
         c.drive(800, 0, 1)
-        self.write(c.b, "captura_1.log")
+        self.write(c.b, "capture_1.log")
         _, address = self.server()
         with mock.patch.object(i18n, "SETTINGS", os.path.join(self.d, "settings.json")):
             for code, name, event in (("ro", "Turatie", "Motorul merge"), ("en", "Engine speed", "The engine is running")):
@@ -105,13 +105,13 @@ class Server(Base):
     def test_playback(self):
         c = Car()
         c.drive(800, 0, 20)
-        self.write(c.b, "captura_1.log")
+        self.write(c.b, "capture_1.log")
         _, address = self.server()
-        self.assertEqual([x[0] for x in json.loads(self.ask(address + "/captures")[1])], ["captura_1.log"])
+        self.assertEqual([x[0] for x in json.loads(self.ask(address + "/captures")[1])], ["capture_1.log"])
 
         def wish(body):
             return self.ask(address + "/playback", body, X_Panel="1")[0]
-        self.assertEqual(wish(b'{"open": "captura_1.log"}'), 200)
+        self.assertEqual(wish(b'{"open": "capture_1.log"}'), 200)
         self.assertEqual([wish(b'{"playing": false}'), wish(b'{"at": 10}')], [200, 200])
         p = self.state(address)["playback"]
         self.assertEqual((p["at"], p["playing"], p["speed"]), (10, False, 1))
@@ -122,18 +122,18 @@ class Server(Base):
         self.assertIsNone(self.state(address)["playback"])
 
     def test_an_old_file_is_not_a_running_capture(self):
-        path = self.write(Car().b, "captura_1.log")
+        path = self.write(Car().b, "capture_1.log")
         os.utime(path, (time.time() - 3600,) * 2)
         f, _ = self.server()
         self.assertGreater(f.age(), 3000)
-        self.write(b"\n", "captura_1.log", "ab")
+        self.write(b"\n", "capture_1.log", "ab")
         f.step()
         self.assertLess(f.age(), 5)
 
     def test_the_note_reaches_the_report(self):
         c = Car()
         c.drive(800, 0, 1)
-        path = self.write(c.b, "captura_1.log")
+        path = self.write(c.b, "capture_1.log")
         f, address = self.server()
         self.assertEqual(self.ask(address + "/note", "unghi 12,1; <b>\nx".encode(), X_Panel="1")[0], 200)
         self.assertIn("Note: unghi 12,1, <b> x", [str(e[2]) for e in f.model.events])
@@ -145,17 +145,17 @@ class Server(Base):
         c = Car()
         c.drive(800, 0, 1)
         garbage = [b"\x00\xff\n", b"$F,1,2*0000\n", b"#PC,x\n", cf.pc_line(T0, "SYNC", "t=ZZ"), b"$", b"A" * 9000 + b"\n"]
-        self.write(c.b[:10] + garbage + c.b[10:], "captura_1.log")
+        self.write(c.b[:10] + garbage + c.b[10:], "capture_1.log")
         f, _ = self.server()
         self.assertEqual(f.model.v("rpm"), 800)
 
     def test_a_note_with_quotes_does_not_spoil_the_file(self):
-        self.write(Car().b, "captura_1.log")
+        self.write(Car().b, "capture_1.log")
         f, _ = self.server()
         notes = ['"unghi 5', "treapta 3"]
         for note in notes:
             self.assertTrue(f.write_note(note))
-        self.assertEqual([r[1] for r in csv.reader(io.StringIO(self.read("captura_1_note.csv")), delimiter=";")], notes)
+        self.assertEqual([r[1] for r in csv.reader(io.StringIO(self.read("capture_1_note.csv")), delimiter=";")], notes)
 
 
 if __name__ == "__main__":

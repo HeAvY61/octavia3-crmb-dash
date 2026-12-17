@@ -13,7 +13,7 @@ function time(seconds) {
   return s < 3600 ? `${Math.floor(s / 60)}:${two(s % 60)}` : `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
 }
 
-/** captura_20260101_100000.log, 4200000 -> "2026-12-16 12:34, 4 MB" */
+/** capture_20260101_100000.log, 4200000 -> "2026-12-16 12:34, 4 MB" */
 function title(name, bytes, car) {
   const d = /(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)\d\d/.exec(name), size = Math.max(1, Math.round(bytes / 1e6));
   return `${d ? `${d[1]}-${d[2]}-${d[3]} ${d[4]}:${d[5]}` : name}, ${size} MB${car === false ? `, ${tr("no data from the car")}` : ""}`;

@@ -121,7 +121,7 @@ class Reports(Base):
         b.sync()
         evil = "<script>alert(1)</script><img src=x onerror='x'>"
         for note in (evil, "=HYPERLINK(\"http://x\")", "@SUM(1) ;\x1b[2J", evil + " 1", "{0} {text}", "<b>x 1", "<b>x 2", "<b>x 3"):
-            b.pc("NOTA", note)
+            b.pc("NOTE", note)
         b.text(b"<script>text from the board</script>\n")
         write_report(self.write(b.b, "a&b 'x'.log"))
         files = self.outputs("a&b 'x'" + i18n.tr("_report"))
@@ -150,7 +150,7 @@ class Reports(Base):
         for _ in range(200):
             b[rnd.randrange(len(b))] = rnd.randrange(256)
         b += bytes(rnd.randrange(256) for _ in range(20000)) + b"A" * 50000
-        b += b"#PC,9999-99-99T00:00:00.000,NOTA,x\n#PC,2026-12-15T10:00:00.000,SYNC,t=ZZ\n#PC,,,\n"
+        b += b"#PC,9999-99-99T00:00:00.000,NOTE,x\n#PC,2026-12-15T10:00:00.000,SYNC,t=ZZ\n#PC,,,\n"
         _, path = write_report(self.write(bytes(b)))
         self.assertGreater(os.path.getsize(path), 1000)
         for empty in (b"", b"\n\n", b"text\n"):
@@ -161,7 +161,7 @@ class Reports(Base):
         for i in range(60):
             b.ask("225000", dt=0.09); b.answer("625000%02X" % (i // 10 * 5))
             if i % 10 == 5:
-                b.pc("NOTA", "treapta %d" % (i // 10))
+                b.pc("NOTE", "treapta %d" % (i // 10))
         b.sync()
         usb = self.write(b.b, "usb.log")
         card = self.write([line for line in b.b if not line.startswith(b"#PC")], "sd.log")

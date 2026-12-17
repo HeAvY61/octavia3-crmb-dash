@@ -119,10 +119,10 @@ class Model:
                 self._offset, self._sync = x.time - int(x.text[2:], 16) / 1e6, x.time
             except ValueError:
                 self.bad += 1
-        elif x.kind == "NOTA":
+        elif x.kind == "NOTE":
             self.note(x.time, x.text)
         elif x.kind == "PORT":
-            self.connected = x.text == "deschis"
+            self.connected = x.text == "open"
             self._port = x.time
             if not self.connected:
                 self.say(x.time, "warn", Text("The USB link to the board was lost"))

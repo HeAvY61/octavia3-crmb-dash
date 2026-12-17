@@ -81,7 +81,7 @@ class Tab:
         while not self.closed:
             time.sleep(0.3)
         if not self.came:
-            raise RuntimeError(tr("no browser opened the page; try PORNESTE.bat --console"))
+            raise RuntimeError(tr("no browser opened the page; try START.bat --console"))
 
 
 def open_window(url, name, tab):
