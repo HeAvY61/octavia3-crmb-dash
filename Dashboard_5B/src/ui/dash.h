@@ -26,9 +26,9 @@ void update_gear_estimate() {
     gear_shown = gearbox_gear.shown(gear_estimator.gear(), fresh);
     if (gearbox_gear.confirmed() && !wasConfirmed) {
         char text[LOG_EVENT_TEXT];
-        snprintf(text, sizeof(text), "treapta din 7E1 22 3816 se potriveste cu cea calculata: treapta = octet - %u; de acum se arata ea",
+        snprintf(text, sizeof(text), "the gear from 7E1 22 3816 matches the calculated one: gear = byte - %u; from now on it is shown",
                  gearbox_gear.offset());
-        log_event("CUTIE", text);
+        log_event("GEARBOX", text);
     }
 }
 

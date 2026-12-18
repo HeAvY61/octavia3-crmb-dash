@@ -927,9 +927,9 @@ static void log_describes_candidates_and_masks() {
     e.nrc(did(0x1ABE), 0x31); e.silent(did(0x406C)); e.data(did(0x1ABA), {1,2,3});
     e.run(c, 0, 20000);
     CHECK(countLogged("UDS: 22 2609 -> 62 2609 04 D2 = 12.34 g") == 1); CHECK(countLogged("UDS: 22 1ABE -> NRC 31") == 1);
-    CHECK(countLogged("UDS: 22 406C -> fara raspuns") == 1); CHECK(countLogged("UDS: 22 14F5 -> 62 14F5 00 1A") == 1);
+    CHECK(countLogged("UDS: 22 406C -> no answer") == 1); CHECK(countLogged("UDS: 22 14F5 -> 62 14F5 00 1A") == 1);
     CHECK(countLogged("UDS: 22 1ABA -> 62 1ABA 01 02 03") == 1);
-    CHECK(countLogged("01 78 -> 41 78 0F 0D 48 0B B8 0C 1C 0B B8") == 1); CHECK(countLogged("78=da 7A=da 7C=da") == 1);
+    CHECK(countLogged("01 78 -> 41 78 0F 0D 48 0B B8 0C 1C 0B B8") == 1); CHECK(countLogged("78=yes 7A=yes 7C=yes") == 1);
     CHECK(countLogged("VCDS") == 0);
     for (auto &l : logLines) CHECK(l.size() < 128 && l.find('\n') == std::string::npos);
 }
@@ -1367,7 +1367,7 @@ static void the_pressure_is_read_often_with_the_engine_stopped() {
     for (int mode = 0; mode < 3; ++mode) { // answered once, then refused, busy or silent: one line in the log, not one each two seconds
         reset(); logLines.clear(); ObdClient s; s.begin(fakeSend, 0); s.setLog(fakeLog); Ecu g; useCarMasks(g); g.data(did(0x14F5), {0,42}); s.setBackground(true); g.data(0x010C, {0,0}); g.run(s, 0, 60000);
         if (mode == 0) g.nrc(did(0x14F5), 0x31); else if (mode == 1) g.nrc(did(0x14F5), 0x21); else g.silent(did(0x14F5));
-        g.run(s, 60000, 660000); int lines = 0; for (const auto &l : logLines) lines += std::string(l).find("22 14F5 -> ") != std::string::npos && std::string(l).find("brut") == std::string::npos;
+        g.run(s, 60000, 660000); int lines = 0; for (const auto &l : logLines) lines += std::string(l).find("22 14F5 -> ") != std::string::npos && std::string(l).find(" raw (") == std::string::npos;
         printf("  pressure %s: %d lines in 10 minutes\n", mode == 0 ? "refused" : mode == 1 ? "busy" : "silent", lines); CHECK(lines == 1);
     }
 }
@@ -1498,7 +1498,7 @@ struct Bench { // a client with the session on and an ECU
 static void session_opens_and_is_kept_alive() {
     Bench b; b.e.run(b.c, 0, 60000);
     CHECK(b.state(60000) == ObdSession::Open); CHECK(countKey(OPEN) == 1); CHECK(countKey(CLOSE) == 0); CHECK(b.e.extended);
-    CHECK(countLogged("Sesiune: deschisa") == 1);
+    CHECK(countLogged("Session: opened") == 1);
     const auto keep = timesOf(b.e, KEEP); CHECK(keep.size() >= 27 && keep.size() <= 30);
     const auto open = timesOf(b.e, OPEN); CHECK(open[0] > 1000 && open[0] < 4000);
     for (size_t i = 0; i < keep.size(); ++i) { const uint32_t gap = keep[i] - (i ? keep[i - 1] : open[0]); CHECK(gap >= 1900 && gap <= 2400); }
@@ -1518,7 +1518,7 @@ static void keep_alive_does_not_slow_the_requests() {
 }
 static void session_off_sends_none_of_its_frames() {
     Bench b(false); b.e.needs[did(0x2609)] = 0x7F; b.e.run(b.c, 0, 120000);
-    CHECK(sessionFrames() == 0); CHECK(b.state(120000) == ObdSession::Off); CHECK(countLogged("Sesiune") == 0);
+    CHECK(sessionFrames() == 0); CHECK(b.state(120000) == ObdSession::Off); CHECK(countLogged("Session") == 0);
     ObdClient fresh; CHECK(fresh.session(0) == ObdSession::Off);       // off by default in the client
 }
 static void session_needs_a_running_engine() {
@@ -1534,7 +1534,7 @@ static void refusal_is_shown_and_retried_rarely() {
         CHECK(open[1] - open[0] >= 1900 && open[1] - open[0] <= 4000);
         for (size_t i = 3; i < open.size(); ++i) CHECK(open[i] - open[i - 1] >= 60000 && open[i] - open[i - 1] < 61000);
         CHECK(b.state(300000) == ObdSession::Refused); CHECK(b.c.sessionNrc() == nrc); CHECK(countKey(KEEP) == 0 && countKey(CLOSE) == 0);
-        CHECK(countLogged("Sesiune: refuzata, NRC") == 1);
+        CHECK(countLogged("Session: refused, NRC") == 1);
         CHECK(shows(b.c, ObdSignal::SootCalculated, 300000, 12.34)); CHECK(countKey(0x010C) > 2500);
         b.e.replies.erase(OPEN); b.e.run(b.c, 300000, 365000); CHECK(b.state(365000) == ObdSession::Open && b.c.sessionNrc() == 0);
     }
@@ -1600,13 +1600,13 @@ static void tester_between_our_10_03_and_the_reply() {
     rx(b.c, 0x7E8, {0x06,0x50,0x03,0x00,0x32,0x01,0xF4}, t + 5);         // the reply to our request
     rx(b.c, 0x7E8, {0x06,0x50,0x03,0x00,0x32,0x01,0xF4}, t + 9);         // the reply to its own
     CHECK(b.state(t + 9) == ObdSession::OtherTester);
-    b.e.run(b.c, t + 10, t + 4990); CHECK(sent.size() == n); CHECK(countLogged("Sesiune: deschisa") == 0);
+    b.e.run(b.c, t + 10, t + 4990); CHECK(sent.size() == n); CHECK(countLogged("Session: opened") == 0);
     b.e.run(b.c, t + 4990, t + 15000); CHECK(countKey(OPEN, n) == 1 && countKey(CLOSE) == 0); CHECK(b.state(t + 15000) == ObdSession::Open);
 }
 static void switching_off_closes_once() {
     Bench b; b.e.run(b.c, 0, 10000); b.c.setExtendedSession(false); const size_t n = sent.size(); b.e.run(b.c, 10000, 60000);
     CHECK(countKey(CLOSE, n) == 1); CHECK(countKey(OPEN, n) == 0 && countKey(KEEP, n) == 0); CHECK(!b.e.extended); CHECK(b.state(60000) == ObdSession::Off);
-    CHECK(countLogged("Sesiune: inchisa") == 1); CHECK(countKey(0x010C, n) > 400);
+    CHECK(countLogged("Session: closed") == 1); CHECK(countKey(0x010C, n) > 400);
     b.c.setExtendedSession(true); b.e.run(b.c, 60000, 62000); CHECK(countKey(OPEN, n) == 1 && b.state(62000) == ObdSession::Open);
     // The reply to 10 01 is lost: otherwise our requests would keep the session open.
     b.e.silent(CLOSE); b.c.setExtendedSession(false); const size_t m = sent.size(); b.e.run(b.c, 62000, 120000); CHECK(countKey(CLOSE, m) == 3);
@@ -1662,7 +1662,7 @@ static void learning_mode_logs_sessions_without_secrets() {
     CHECK(countLogged("VCDS: 27 11 -> 67 11") == 1); CHECK(countLogged("VCDS: 27 12 -> 67 12") == 1);
     for (const char *secret : {"DE AD", "CA FE", "BA BE", "BE EF", "DE", "CA", "FE BA"}) {
         const std::string spaced = std::string(" ") + secret; int n = 0;
-        for (auto &l : logLines) n += l.find(spaced) != std::string::npos && l.find("Sesiune") == std::string::npos;
+        for (auto &l : logLines) n += l.find(spaced) != std::string::npos && l.find("Session") == std::string::npos;
         CHECK(n == 0);
     }
     // The first frame of the 27 request was lost: the continuations are not attached to the earlier read.
@@ -1792,7 +1792,7 @@ static void a_refusal_is_not_asked_again_and_silence_only_a_few_times() {
     CHECK(countKey(did(0xF1AD)) == 1 && c.moduleState(ObdModule::EngineCode) == ObdState::Unsupported);
     // Who the car is gets asked three times and then left alone until the next start: no trickle of requests.
     CHECK(countKey(VIN) == 3 && c.moduleState(ObdModule::Vin) == ObdState::NoReply && lostRpm == 0);
-    CHECK(countLogged("MODUL: 7E0 22 F1AD -> NRC 31") == 1 && countLogged("MODUL: 7DF 09 02 -> fara raspuns") == 1);
+    CHECK(countLogged("MODULE: 7E0 22 F1AD -> NRC 31") == 1 && countLogged("MODULE: 7DF 09 02 -> no answer") == 1);
     uint32_t first = 0, second = 0;
     for (size_t i = 0; i < sent.size(); ++i) if (keyOf(sent[i]) == VIN) { if (!first) first = e.sentAt[i]; else if (!second) second = e.sentAt[i]; }
     CHECK(second - first >= 5000 && second - first < 6000);
@@ -1813,7 +1813,7 @@ static void the_cluster_gives_the_oil_only_where_the_engine_has_none() {
     e.run(c, 0, 180000, [&](uint32_t t) { float v; silent += c.otherTesterActive(t); lostRpm += t > 5000 && !c.value(ObdSignal::Rpm, t, v); });
     ObdModuleData d; CHECK(c.module(ObdModule::ClusterOil, 180000, 15000, d) && d.length == 1 && d.data[0] == 0x90);
     CHECK(silent == 0 && lostRpm == 0 && countTo(0x714) >= 12 && countTo(0x714) <= 18 && countTo(0x7E1) == 0); // every 10 s, once 22 11BE was refused
-    CHECK(countLogged("MODUL: 714 22 202F -> 62 202F 90") == 1);
+    CHECK(countLogged("MODULE: 714 22 202F -> 62 202F 90") == 1);
     uint32_t last = 0; for (size_t i = 0; i < sent.size(); ++i) if (sent[i].id == 0x714) { if (last) CHECK(e.sentAt[i] - last >= 10000); last = e.sentAt[i]; }
     CHECK(!c.module(ObdModule::ClusterOil, 180000 + 20000, 15000, d)); // old
     // The engine gives it (22 11BE or 01 5C): the cluster is never asked.
@@ -1854,7 +1854,7 @@ static void a_slow_or_strange_computer_never_silences_the_board() {
     g.run(r, 0, 120000, [&](uint32_t t) { silent += r.otherTesterActive(t);
         if (t == 60000) g.data(at(0x7E1, 0x102B), {0x40}); });
     CHECK(silent == 0 && countKey(at(0x7E1, 0x3816)) == 1 && countTo(0x714) == 1 && r.moduleState(ObdModule::Gear) == ObdState::Unsupported);
-    CHECK(countLogged("MODUL: 7E1 22 3816 -> NRC 31") == 1 && countLogged("MODUL: 714 22 202F -> NRC 11") == 1);
+    CHECK(countLogged("MODULE: 7E1 22 3816 -> NRC 31") == 1 && countLogged("MODULE: 714 22 202F -> NRC 11") == 1);
     CHECK(r.module(ObdModule::Clutch1, 120000, 0, d) && d.data[0] == 0x40);
     // An answer of another size, or a long one: unknown format, never asked again, and no flow control for it.
     reset(); ObdClient s; s.begin(fakeSend, 0); Ecu h; useAutomaticCar(h); h.gearbox = true; h.data(at(0x7E1, 0x3816), {0x05,0x06}); h.data(at(0x714, 0x202F), {1,2,3,4,5,6});

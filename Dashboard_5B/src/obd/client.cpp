@@ -169,7 +169,7 @@ void ObdClient::onFrame(uint32_t id, bool extended, const uint8_t *data, uint8_t
         longActive_ = false;
         // VCDS uses the same address: the session open now belongs to it. We no longer
         // keep it alive and do not close it; after the 5 s of silence we request it again.
-        sessionLost("alt tester pe magistrala", nowMs);
+        sessionLost("another tester on the bus", nowMs);
         if (id == PHYSICAL_REQUEST_ID) vcds_.request(data, length, nowMs);
         return;
     }
@@ -419,7 +419,7 @@ void ObdClient::extraReply(uint8_t index, const uint8_t *payload, uint8_t length
 }
 
 void ObdClient::resume(uint32_t nowMs) {
-    sessionLost("modul Ascultare", nowMs);
+    sessionLost("Listening mode", nowMs);
     pending_ = false;
     pendingWait_ = false;
     longActive_ = false;
@@ -440,7 +440,7 @@ void ObdClient::poll(uint32_t nowMs) {
         // masks and refusals stay until the failure is blamed on the source;
         // otherwise the same source would block the board again, endlessly. If
         // the search that follows gets no reply either, the ECU is really absent.
-        sessionLost("ECU-ul nu mai raspunde", nowMs);
+        sessionLost("the ECU no longer answers", nowMs);
         rpmKnown_ = false;
         if (maskStep_ != 0 && !(pending_ && pendingWait_)) restartDiscovery();
         if (wasOnline_ && !pending_) {

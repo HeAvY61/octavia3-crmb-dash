@@ -31,9 +31,9 @@ void update_capture() {
             listen_base_usb = canCapture.counters.usbDropped;
             listen_base_card = canCapture.counters.cardDropped;
             listen_started_ms = now;
-            log_event("ASCULTARE", "pornita: placa nu transmite nimic");
+            log_event("LISTEN", "on: the board sends nothing");
         } else if (state == ListenState::Normal) {
-            log_event("ASCULTARE", "oprita: mod normal");
+            log_event("LISTEN", "off: normal mode");
         }
         shownState = state;
     }

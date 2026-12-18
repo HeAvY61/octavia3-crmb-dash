@@ -23,7 +23,7 @@ const char *take_shot() {
     refresh_shot_button();
     LogTime time = current_log_time();
     if (!clock_is_trusted(time)) time.rtcValid = false;
-    if (visible == nullptr || !sdLogger.saveShot(shot_pixels, WIDTH, HEIGHT, romanianText(page_info(current_page_index).title), time))
+    if (visible == nullptr || !sdLogger.saveShot(shot_pixels, WIDTH, HEIGHT, page_info(current_page_index).title, time))
         return tr("error");
     return nullptr;
 }

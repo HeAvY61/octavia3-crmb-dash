@@ -4,7 +4,8 @@
     python tests/check_texts.py --sort   also puts src/ui_text_ro.h in order
 
 Every tr("...") and every TEXT("...") must be in the dictionary, and the dictionary must not
-have pairs that nobody uses.
+have pairs that nobody uses. The files of the board are English: no romanianText() outside the
+screen, and the reason of the DPF verdict fits whole in its place in the log.
 """
 import pathlib
 import re
@@ -52,5 +53,15 @@ for line in pairs:
 shared = {text: keys for text, keys in shared.items() if len(keys) > 1}
 for text, keys in shared.items():
     print(f'the same in Romanian, "{text}": {keys}')
+# V13.10: a file gets the text as it is in the code. romanianText() is for the screen only, inside tr().
+roman = [p.name for p in sources if p.name != 'ui_text.cpp' and 'romanianText(' in p.read_text(encoding='utf-8')]
+for name in roman:
+    print(f'romanianText() outside the screen: {name}')
+# The reason of the DPF verdict is written whole in the log.
+room = int(re.search(r'char dpfReason\[(\d+)\]', (ROOT / 'src' / 'log_format.h').read_text(encoding='utf-8'))[1])
+verdicts = re.sub(r'"\s*\n\s*"', '', (ROOT / 'src' / 'dpf_analysis.cpp').read_text(encoding='utf-8'))
+long = [text for text in re.findall(STRING, verdicts) if len(text) >= room]
+for text in long:
+    print(f'does not fit in dpfReason[{room}]: "{text}"')
 print(f'check_texts: {len(known)} pairs, {len(missing)} missing, {len(idle)} idle')
-sys.exit(bool(missing or idle or shared))
+sys.exit(bool(missing or idle or shared or roman or long))

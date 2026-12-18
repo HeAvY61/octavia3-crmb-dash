@@ -159,10 +159,10 @@ size_t describeVehicleForLog(const Vehicle &vehicle, const char *vin, char *out,
         const int written = snprintf(out, size, "VIN %s; ", vin);
         length = written > 0 && static_cast<size_t>(written) < size ? static_cast<size_t>(written) : size - 1;
     }
-    length += describe(vehicle, true, out + length, size - length);
-    constexpr const char *PROOFS[] = {"", " (dupa liste)", " (cod spus de ECU)", " (cod si liste)"};
-    const char *limits = vehicle.engine == EngineId::Unknown ? "; fara limite: valorile raman albe" :
-                         engineSheet(vehicle.engine).limitsKnown ? "; limite din ghid" : "; limite necunoscute: valorile raman albe";
+    length += describe(vehicle, false, out + length, size - length);
+    constexpr const char *PROOFS[] = {"", " (from the lists)", " (code told by the ECU)", " (code and lists)"};
+    const char *limits = vehicle.engine == EngineId::Unknown ? "; no limits: the values stay white" :
+                         engineSheet(vehicle.engine).limitsKnown ? "; limits from the guide" : "; unknown limits: the values stay white";
     const int written = snprintf(out + length, size - length, "%s%s", PROOFS[static_cast<uint8_t>(vehicle.proof)], limits);
     if (written > 0) length = length + static_cast<size_t>(written) < size ? length + static_cast<size_t>(written) : size - 1;
     return length;

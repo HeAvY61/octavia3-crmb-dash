@@ -64,14 +64,14 @@ bool ObdClient::sessionTurn(uint32_t nowMs) {
         harmMs_ = nowMs;
         if (harmCount_ < sizeof(HARM_RETRY_MS) / sizeof(HARM_RETRY_MS[0])) ++harmCount_;
         sessionClosing_ = true;
-        logSession("inchisa", "ECU-ul nu mai raspunde la cererile obisnuite", 0, nowMs);
+        logSession("closed", "the ECU no longer answers the usual requests", 0, nowMs);
     } else if (sessionOpen_ && modeInSession_) {
         sessionHarmful_ = false;
         harmCount_ = 0;
     }
     if ((sessionOpen_ || sessionUnsure_) && !sessionClosing_ && (!wanted || engineStopped(nowMs))) {
         sessionClosing_ = true;
-        logSession("inchisa", wanted ? "motorul este oprit" : "oprita din setari", 0, nowMs);
+        logSession("closed", wanted ? "the engine is stopped" : "turned off in the settings", 0, nowMs);
     }
     if (sinceRpm_ != 0) return false;
 
@@ -126,11 +126,11 @@ void ObdClient::sessionFailed(uint8_t code, uint32_t nowMs) {
     if (sessionTries_ < sizeof(SESSION_RETRY_MS) / sizeof(SESSION_RETRY_MS[0])) ++sessionTries_;
     if (code == 0) {
         sessionUnsure_ = true;
-        logSession("fara raspuns la 10 03", nullptr, 0, nowMs);
+        logSession("no answer to 10 03", nullptr, 0, nowMs);
         return;
     }
     sessionNrc_ = code;
-    logSession("refuzata", nullptr, code, nowMs);
+    logSession("refused", nullptr, code, nowMs);
 }
 
 void ObdClient::sessionOpened(uint32_t nowMs) {
@@ -144,12 +144,12 @@ void ObdClient::sessionOpened(uint32_t nowMs) {
     modeLost_ = 0;
     answeredOpen_ = 0;
     retryRefused();
-    logSession("deschisa", nullptr, 0, nowMs);
+    logSession("opened", nullptr, 0, nowMs);
 }
 
 // Sends nothing: the session is no longer ours or the ECU is absent.
 void ObdClient::sessionLost(const char *reason, uint32_t nowMs) {
-    if (sessionOpen_) logSession("pierduta", reason, 0, nowMs);
+    if (sessionOpen_) logSession("lost", reason, 0, nowMs);
     sessionOpen_ = sessionUnsure_ = sessionClosing_ = false;
     keepAlivePause_ = false;
     sessionTries_ = closeTries_ = 0;
@@ -185,7 +185,7 @@ bool ObdClient::sessionExpired(uint8_t service, uint16_t id, uint8_t code, uint3
     longActive_ = false;
     sessionOpen_ = false;
     if (service == READ_DID && id == RAW_DID) rawAsked_ = false; // asked again, like the others
-    logSession("pierduta", "ECU-ul cere sesiunea din nou", code, nowMs);
+    logSession("lost", "the ECU asks for the session again", code, nowMs);
     return true;
 }
 
@@ -219,7 +219,7 @@ void ObdClient::logSession(const char *text, const char *detail, uint8_t code, u
     loggedSession_ = text;
     loggedSessionCode_ = code;
     Line line;
-    line.text("Sesiune: ").text(text);
+    line.text("Session: ").text(text);
     if (code != 0) line.text(", NRC ").hex(code);
     if (detail != nullptr) line.text(" (").text(detail).text(")");
     log_(line.c_str());

@@ -72,7 +72,7 @@ void write_network_clock() {
         rtc_check_restart = true;
         capture_rtc_set = true;
     }
-    network_log("CEAS", written ? "ora potrivita de pe internet" : "ora de pe internet nu a putut fi scrisa in ceasul placii");
+    network_log("CLOCK", written ? "time set from the internet" : "the time from the internet could not be written to the clock of the board");
 }
 
 // From loop().

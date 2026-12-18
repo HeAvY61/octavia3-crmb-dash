@@ -41,7 +41,7 @@ bool guard_step(uint32_t now) {
         start_new_version = false;
         if (network != nullptr) network->kept();
         usbLog.println("GUARD: the new version is kept");
-        log_event("VERSIUNE", "versiunea noua merge si este pastrata");
+        log_event("VERSION", "the new version works and is kept");
     }
     return true;
 }
@@ -56,7 +56,7 @@ void guard_task(void *) {
 void log_guard_restarts() {
     if (start_guard.restarts() == 0) return;
     char text[96];
-    snprintf(text, sizeof(text), "repornire %u din %u: %s", start_guard.restarts(), StartGuard::MAX_RESTARTS,
+    snprintf(text, sizeof(text), "restart %u of %u: %s", start_guard.restarts(), StartGuard::MAX_RESTARTS,
              startFailureName(start_guard.lastFailure()));
-    log_event("PAZA", text);
+    log_event("GUARD", text);
 }

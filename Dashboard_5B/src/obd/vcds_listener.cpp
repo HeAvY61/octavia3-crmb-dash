@@ -124,7 +124,7 @@ void VcdsListener::learnService(uint8_t service, const uint8_t *reply, uint8_t l
     } else if (reply != nullptr) {
         line.text("NRC ").hex(reply[0]);
     } else {
-        line.text("fara raspuns");
+        line.text("no answer");
     }
     log_(line.c_str());
 }
@@ -161,7 +161,7 @@ void VcdsListener::learn(uint16_t did, uint8_t length, const uint8_t *data, uint
     Line line;
     line.text("VCDS: 22 ").hex16(did).text(" -> ");
     if (length == LEARN_NRC) line.text("NRC ").hex(data[0]);
-    else if (length == LEARN_NO_REPLY) line.text("fara raspuns");
+    else if (length == LEARN_NO_REPLY) line.text("no answer");
     else line.text("62 ").hex16(did).bytes(data, count);
     log_(line.c_str());
 }

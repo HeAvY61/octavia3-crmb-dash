@@ -22,7 +22,7 @@ void ObdClient::logReply(uint8_t service, uint16_t id, const uint8_t *payload, u
 
     uint8_t result = RESULT_LAYOUT;
     if (raw) {
-        if (length == RAW_DID_LENGTH) line.text(" = ").integer(static_cast<int16_t>(word16(payload))).text(" brut (1 hPa pe unitate, neconfirmat)");
+        if (length == RAW_DID_LENGTH) line.text(" = ").integer(static_cast<int16_t>(word16(payload))).text(" raw (1 hPa per unit, unconfirmed)");
     } else if (length == CANDIDATES[request].length) {
         result = RESULT_NO_VALUE;
         line.text(" =");
@@ -32,11 +32,11 @@ void ObdClient::logReply(uint8_t service, uint16_t id, const uint8_t *payload, u
             if (!decode(candidate, payload, length, decoded)) { line.text(" -"); continue; }
             line.text(" ").number(decoded, candidate.divisor == 1 ? 0 : candidate.divisor == 100 ? 2 : 1);
             if (plausible(candidate.signal, decoded)) result = RESULT_VALUE;
-            else line.text("(imposibil)");
+            else line.text("(impossible)");
         }
         line.text(unit(CANDIDATES[request].signal));
     } else {
-        line.text(" format necunoscut");
+        line.text(" unknown format");
     }
     if (raw) {
         if (rawLogged_) return; // every value is in the USB stream
@@ -61,8 +61,8 @@ void ObdClient::logFailure(uint8_t service, uint16_t id, uint8_t code, uint32_t 
     }
     Line line;
     line.text(service == READ_DID ? "UDS: " : "OBD: ").text(raw ? "22 14F5" : CANDIDATES[request].name).text(" -> ");
-    if (code == RESULT_NO_REPLY) line.text("fara raspuns");
-    else if (code == RESULT_LAYOUT) line.text("raspuns lung, format necunoscut");
+    if (code == RESULT_NO_REPLY) line.text("no answer");
+    else if (code == RESULT_LAYOUT) line.text("long answer, unknown format");
     else line.text("NRC ").hex(code);
     log_(line.c_str());
 }
@@ -71,7 +71,7 @@ void ObdClient::logMasks() {
     if (log_ == nullptr || masksLogged_) return;
     masksLogged_ = true;
     Line line;
-    line.text("OBD: masti");
+    line.text("OBD: masks");
     for (uint8_t mask = 0; mask < MASK_COUNT; ++mask) {
         line.text(" ").hex(static_cast<uint8_t>(mask * 0x20)).text("=");
         if (!supported(static_cast<uint8_t>(mask * 0x20))) line.text("-");
@@ -79,6 +79,6 @@ void ObdClient::logMasks() {
     }
     line.text(";");
     constexpr uint8_t LONG_PIDS[] = {0x78, 0x7A, 0x7C, 0x8B};
-    for (uint8_t pid : LONG_PIDS) line.text(" ").hex(pid).text(supported(pid) ? "=da" : "=nu");
+    for (uint8_t pid : LONG_PIDS) line.text(" ").hex(pid).text(supported(pid) ? "=yes" : "=no");
     log_(line.c_str());
 }

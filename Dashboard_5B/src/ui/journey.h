@@ -16,10 +16,10 @@ void update_dpf_raw_offset() {
     const bool hasRaw = obdClient.rawPressure(now, raw, atMs);
     if (!dpf_raw_offset.update(stopped, hasRaw, raw, atMs)) return;
     if (settings_preferences_ready) settings_preferences.putShort("dpfraw0", dpf_raw_offset.value());
-    char text[96], water[8] = "--";
+    char text[128], water[8] = "--";
     float coolant = 0;
     if (obdClient.value(ObdSignal::CoolantTemp, now, coolant)) snprintf(water, sizeof(water), "%.0f", static_cast<double>(coolant));
-    snprintf(text, sizeof(text), "offset 22 14F5 cu motorul oprit: %d hPa (neconfirmat), apa %s C, oprit de %lu s",
+    snprintf(text, sizeof(text), "offset 22 14F5 with the engine stopped: %d hPa (unconfirmed), coolant %s C, stopped for %lu s",
              dpf_raw_offset.value(), water, static_cast<unsigned long>((now - stoppedMs) / 1000));
     log_event("DPF", text);
 }
@@ -39,8 +39,8 @@ void update_ecu_regen() {
     int used = snprintf(text, sizeof(text), "01 8B -> 41 8B");
     for (uint8_t i = 0; i < answer.length; ++i) used += snprintf(text + used, sizeof(text) - used, " %02X", answer.data[i]);
     snprintf(text + used, sizeof(text) - used, " = %s",
-             signal == DpfRegenSignal::On ? "regenerare in curs" :
-             signal == DpfRegenSignal::Off ? "fara regenerare" : "format necunoscut");
+             signal == DpfRegenSignal::On ? "regeneration running" :
+             signal == DpfRegenSignal::Off ? "no regeneration" : "unknown format");
     log_event("DPF", text);
 }
 
@@ -54,9 +54,9 @@ void log_regeneration(const RegenRecord &record) {
         snprintf(soot, sizeof(soot), "%.1f g", record.sootStart / 10.0);
     else if (record.sootStart != RegenRecord::NO_VALUE)
         snprintf(soot, sizeof(soot), "%.1f -> %.1f g", record.sootStart / 10.0, record.sootEnd / 10.0);
-    formatDuration(duration, sizeof(duration), record.durationS, Language::Ro);
-    if (record.result == RegenResult::Running) snprintf(text, sizeof(text), "a inceput; funingine masurata %s", soot);
-    else snprintf(text, sizeof(text), "%s; durata %s, distanta %.1f km, funingine masurata %s, maxim %s", romanianText(regenResultName(record.result)),
+    formatDuration(duration, sizeof(duration), record.durationS, Language::En);
+    if (record.result == RegenResult::Running) snprintf(text, sizeof(text), "started; measured soot %s", soot);
+    else snprintf(text, sizeof(text), "%s; duration %s, distance %.1f km, measured soot %s, maximum %s", regenResultName(record.result),
                   duration, record.distanceM / 1000.0, soot, hottest);
     usbLog.printf("REGEN: %s\n", text);
     log_event("REGEN", text);
@@ -78,22 +78,22 @@ void log_counters(uint32_t now, bool running, bool regenerating, bool regenEnded
         else if (!hasBefore || fabsf(value - before) < 0.05f) snprintf(out, size, "%.1f", static_cast<double>(value));
         else snprintf(out, size, "%.1f -> %.1f", static_cast<double>(before), static_cast<double>(value));
     };
-    const char *const events[] = {"pornire motor", "sfarsit de regenerare", "contorul a scazut", "funinginea calculata a scazut"};
+    const char *const events[] = {"engine start", "end of regeneration", "the counter dropped", "the calculated soot dropped"};
     char text[160], km[24], soot[24], measured[12] = "--";
     change(km, sizeof(km), note.hasKmBefore, note.kmBefore, note.hasKm, note.km);
     change(soot, sizeof(soot), note.hasSootBefore, note.sootBefore, note.hasSoot, note.sootG);
     float value = 0;
     if (obdClient.value(ObdSignal::SootMeasured, now, value)) snprintf(measured, sizeof(measured), "%.1f", static_cast<double>(value));
-    snprintf(text, sizeof(text), "%s; contor de la regenerare %s km, funingine calculata %s g, masurata %s g",
+    snprintf(text, sizeof(text), "%s; counter since regeneration %s km, calculated soot %s g, measured %s g",
              events[static_cast<uint8_t>(note.event)], km, soot, measured);
-    usbLog.printf("CONTOR: %s\n", text);
-    log_event("CONTOR", text);
+    usbLog.printf("COUNTER: %s\n", text);
+    log_event("COUNTER", text);
 }
 
 // V13.2: the board keeps only the last 8 trips; on the card they all stay.
 void log_trip(uint8_t which, const TripData &trip) {
-    const char *const names[TripHistory::TRIPS] = {"Acum", "Trip A", "Trip B"};
-    char text[160], duration[DURATION_SIZE], start[20] = "--", fuel[16] = "--";
+    const char *const names[TripHistory::TRIPS] = {"Now", "Trip A", "Trip B"};
+    char text[LOG_EVENT_TEXT], duration[DURATION_SIZE], start[20] = "--", fuel[16] = "--";
     if (trip.startSec != 0) {
         const CalendarTime time = calendarTime(trip.startSec);
         snprintf(start, sizeof(start), "%02u.%02u.%04u %02u:%02u", time.day, time.month, time.year, time.hour, time.minute);
@@ -102,8 +102,8 @@ void log_trip(uint8_t which, const TripData &trip) {
     bool upperLimit = false;
     if (TripMeter::consumption(trip, liters, upperLimit))
         snprintf(fuel, sizeof(fuel), "%s%.1f", upperLimit ? "<" : "", static_cast<double>(liters));
-    formatDuration(duration, sizeof(duration), trip.runningS, Language::Ro);
-    snprintf(text, sizeof(text), "%s terminat; inceput %s, distanta %.1f km, durata %s, medie %.0f km/h, consum estimat %s l/100 km", names[which], start,
+    formatDuration(duration, sizeof(duration), trip.runningS, Language::En);
+    snprintf(text, sizeof(text), "%s ended; started %s, distance %.1f km, duration %s, average %.0f km/h, estimated consumption %s l/100 km", names[which], start,
              trip.distanceM / 1000.0, duration, static_cast<double>(TripMeter::averageKmh(trip)), fuel);
     usbLog.printf("TRIP: %s\n", text);
     log_event("TRIP", text);
@@ -154,11 +154,11 @@ bool read_stored(const char *key, void *data, size_t size) {
 void clear_histories(uint8_t which) {
     if ((which & CLEAR_TRIPS) != 0 && trip_history.clear()) {
         save_trip_history();
-        log_event("TRIP", "istoric golit din pagina Card");
+        log_event("TRIP", "history cleared from the Card page");
     }
     if ((which & CLEAR_REGENERATIONS) != 0 && regen_history.clear()) {
         save_regenerations();
-        log_event("REGEN", "istoric golit din pagina Card");
+        log_event("REGEN", "history cleared from the Card page");
     }
 }
 

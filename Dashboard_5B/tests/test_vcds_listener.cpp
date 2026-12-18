@@ -28,7 +28,7 @@ static void a_read_and_its_answer() {
     b.ask({0x03, 0x22, 0x26, 0x09}, 1100); b.answer({0x03, 0x7F, 0x22, 0x78}, 1110); b.answer({0x03, 0x7F, 0x22, 0x31}, 1200);
     CHECK(lines.size() == 2 && wrote("VCDS: 22 2609 -> NRC 31")); // 78 only means "wait"
     b.ask({0x03, 0x22, 0x10, 0xF9}, 1300); b.ask({0x03, 0x22, 0x11, 0x4F}, 2000);
-    CHECK(wrote("VCDS: 22 10F9 -> fara raspuns"));
+    CHECK(wrote("VCDS: 22 10F9 -> no answer"));
 }
 static void the_same_answer_is_written_once() {
     Bus b;

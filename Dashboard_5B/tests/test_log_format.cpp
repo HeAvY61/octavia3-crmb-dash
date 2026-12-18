@@ -74,21 +74,21 @@ static std::string cellOf(ObdSignal s, float v) {
 
 static void testHeader() {
     EQUAL(headerText(),
-        "data;ora;uptime_s;turatie_rpm;viteza_kmh;sarcina_motor_pct;lichid_racire_C;presiune_admisie_kPa;"
-        "aer_admisie_C;presiune_ambientala_kPa;tensiune_ecu_V;ulei_motor_C;erori_motor_nr;cuplu_pct;"
-        "cuplu_referinta_Nm;funingine_calculata_g_neconfirmat;funingine_masurata_g_neconfirmat;cenusa_volum_l;"
-        "cenusa_masa_g_neconfirmat;presiune_dpf_hPa;offset_presiune_dpf_hPa;distanta_regenerare_km_neconfirmat;"
-        "blocare_regenerare_cod_neconfirmat;egt1_C;egt3_C;egt4_C;nivel_dpf;motiv_dpf;parametri_lipsa;"
-        "surse_neconfirmate;cadre_can;erori_can;cereri_obd;raspunsuri_obd;rpm_pe_kmh;treapta;"
-        "presiune_dpf_14F5_brut_neconfirmat;offset_dpf_14F5_brut_neconfirmat;"
-        "debit_aer_g_s;presiune_rampa_bar;aer_exterior_C;pedala_pct;egr_cerut_pct;egr_masurat_pct;aer_racit_1_C;aer_racit_2_C;"
-        "ecu_regenerare_activa;ecu_regenerare_tip;ecu_regenerare_prag_pct;ecu_regenerare_interval_min;ecu_regenerare_interval_km;"
-        "raspuns_01_69_hex;raspuns_01_77_hex;raspuns_01_8B_hex;raspuns_01_34_hex;raspuns_01_4F_hex;ulei_motor_22_11BE_C_neconfirmat;"
-        "clapeta_ceruta_pct;clapeta_pct;timp_de_la_pornire_s;km_de_la_stergere_erori;incalziri_de_la_stergere_erori;km_cu_martor_aprins;"
-        "lichid_racire_2_C;raspuns_01_67_hex;raspuns_01_35_hex;"
-        "vechime_aer_s;vechime_lambda_s;vechime_sarcina_s;pagina_nr;trip_distanta_m;trip_motorina_g;trip_metri_cu_motorina;"
-        "consum_acum_g_s;imagini_pe_s;raspuns_01_24_hex;cutie"
-        ";ulei_bord_714_202F_C_neconfirmat;cutie_7E1_3816_brut_neconfirmat;treapta_afisata;ambreiaj1_7E1_102B_brut_neconfirmat;ambreiaj2_7E1_102C_brut_neconfirmat\n");
+        "date;time;uptime_s;engine_rpm;speed_kmh;engine_load_pct;coolant_C;intake_pressure_kPa;"
+        "intake_air_C;ambient_pressure_kPa;ecu_voltage_V;engine_oil_C;engine_fault_count;torque_pct;"
+        "reference_torque_Nm;soot_calculated_g_unconfirmed;soot_measured_g_unconfirmed;ash_volume_l;"
+        "ash_mass_g_unconfirmed;dpf_pressure_hPa;dpf_pressure_offset_hPa;distance_since_regen_km_unconfirmed;"
+        "regen_lock_code_unconfirmed;egt1_C;egt3_C;egt4_C;dpf_level;dpf_reason;missing_parameters;"
+        "unconfirmed_sources;can_frames;can_errors;obd_requests;obd_answers;rpm_per_kmh;gear;"
+        "dpf_pressure_14F5_raw_unconfirmed;dpf_offset_14F5_raw_unconfirmed;"
+        "air_flow_g_s;rail_pressure_bar;outside_air_C;pedal_pct;egr_commanded_pct;egr_measured_pct;charge_air_1_C;charge_air_2_C;"
+        "ecu_regen_active;ecu_regen_type;ecu_regen_threshold_pct;ecu_regen_interval_min;ecu_regen_interval_km;"
+        "answer_01_69_hex;answer_01_77_hex;answer_01_8B_hex;answer_01_34_hex;answer_01_4F_hex;engine_oil_22_11BE_C_unconfirmed;"
+        "throttle_commanded_pct;throttle_pct;time_since_start_s;km_since_codes_cleared;warmups_since_codes_cleared;km_with_lamp_on;"
+        "coolant_2_C;answer_01_67_hex;answer_01_35_hex;"
+        "air_age_s;lambda_age_s;load_age_s;page_number;trip_distance_m;trip_fuel_g;trip_metres_with_fuel;"
+        "fuel_rate_g_s;frames_per_s;answer_01_24_hex;gearbox"
+        ";cluster_oil_714_202F_C_unconfirmed;gearbox_7E1_3816_raw_unconfirmed;gear_shown;clutch1_7E1_102B_raw_unconfirmed;clutch2_7E1_102C_raw_unconfirmed\n");
     const auto cells = split(headerText());
     CHECK(cells.size() == COLUMNS_TOTAL);
     CHECK(std::set<std::string>(cells.begin(), cells.end()).size() == cells.size());
@@ -118,7 +118,7 @@ static void testExtras() {
     const char *study[] = {"50,2", "20,0", "300", "4660", "255", "0", "40", "03 7A 50", "80 00 7F FF"};
     for (size_t i = FIRST_STUDY; i < AIR_AGE; ++i) EQUAL(cells[i], study[i - FIRST_STUDY]);
     CHECK(sizeof(study) / sizeof(study[0]) == AIR_AGE - FIRST_STUDY); EQUAL(cells[OIL_UDS], "");
-    EQUAL(cells[RAW_LAMBDA_24], "0A 00 7F FF"); EQUAL(cells[GEARBOX], "manuala"); row.automatic = true; EQUAL(split(rowText(row))[GEARBOX], "automata");
+    EQUAL(cells[RAW_LAMBDA_24], "0A 00 7F FF"); EQUAL(cells[GEARBOX], "manual"); row.automatic = true; EQUAL(split(rowText(row))[GEARBOX], "automatic");
     // V13.9: what the cluster and the gearbox said. Empty where nothing was read.
     for (size_t i = CLUSTER_OIL; i <= CLUTCH_2; ++i) EQUAL(cells[i], "");
     row.hasClusterOil = true; row.clusterOilC = 86; row.gearRaw = 5; row.gearShown = 3; row.clutch1Raw = 0; row.clutch2Raw = 255;
@@ -149,7 +149,7 @@ static void testOilColumn() {
     CHECK(cells.size() == COLUMNS_TOTAL); EQUAL(cells[OIL_UDS], "86,8"); EQUAL(cells[UNCONFIRMED], "");
     for (size_t i = FIRST_SIGNAL; i < LEVEL; ++i) EQUAL(cells[i], "");
     at(row, ObdSignal::OilTempUds).state = ObdState::Unsupported; cells = split(rowText(row));
-    EQUAL(cells[OIL_UDS], ""); EQUAL(cells[MISSING], "refuzat:ulei_motor_22_11BE_C");
+    EQUAL(cells[OIL_UDS], ""); EQUAL(cells[MISSING], "refused:engine_oil_22_11BE_C");
 }
 
 // Each signal ends up in its own column and nowhere else.
@@ -170,7 +170,7 @@ static void testEveryColumn() {
     LogRow row;
     row.time = clockTime();
     row.canFrames = 4294967295u; row.canErrors = 2; row.requests = 3; row.responses = 4;
-    const char *levels[] = {"OK", "Date insuficiente", "Atentie", "Regenerare necesara", "Regenerare probabila", "Critic", ""};
+    const char *levels[] = {"OK", "Not enough data", "Attention", "Regeneration needed", "Regeneration probable", "Critical", ""};
     for (uint8_t level = 0; level < 7; ++level) {
         row.dpfLevel = level;
         const auto cells = split(rowText(row));
@@ -222,7 +222,7 @@ static void testNumbers() {
 static void testMissing() {
     LogRow row;
     at(row, ObdSignal::SootMeasured).state = ObdState::NeedsSession;
-    EQUAL(split(rowText(row))[MISSING], "cere_sesiune:funingine_masurata_g");
+    EQUAL(split(rowText(row))[MISSING], "needs_session:soot_measured_g");
     at(row, ObdSignal::SootCalculated).state = ObdState::NeedsSession;
     at(row, ObdSignal::AshVolume).state = ObdState::NoIdentifier;
     at(row, ObdSignal::OilTemp).state = ObdState::Unsupported;
@@ -236,9 +236,9 @@ static void testMissing() {
         const auto cells = split(rowText(row));
         CHECK(cells.size() == COLUMNS_TOTAL);
         for (size_t i = 0; i < SIGNALS; ++i) EQUAL(cells[FIRST_SIGNAL + i], "");
-        EQUAL(cells[MISSING], "fara_identificator:cenusa_volum_l refuzat:ulei_motor_C "
-                              "cere_sesiune:funingine_calculata_g,funingine_masurata_g fara_raspuns:egt4_C "
-                              "valoare_invalida:egt3_C");
+        EQUAL(cells[MISSING], "no_identifier:ash_volume_l refused:engine_oil_C "
+                              "needs_session:soot_calculated_g,soot_measured_g no_answer:egt4_C "
+                              "invalid_value:egt3_C");
         EQUAL(cells[UNCONFIRMED], "");
     }
 }
@@ -494,7 +494,7 @@ static void everyRowOnce(const Bench &b, uint32_t allowedLost, int line) {
         const auto cells = split(text.substr(at, end - at));
         ++checks;
         if (cells.size() != COLUMNS_TOTAL) { ++failures; printf("FAIL line %d: broken row\n", line); }
-        else if (cells[0] != "data") seen.insert(static_cast<uint32_t>(std::stoul(cells[REQUESTS])));
+        else if (cells[0] != "date") seen.insert(static_cast<uint32_t>(std::stoul(cells[REQUESTS])));
         at = end + 1;
     }
     uint32_t lost = 0, twice = 0;
@@ -529,7 +529,7 @@ static void testNormalRun() {
     const std::string rows = b.name(), events = rows.substr(0, rows.size() - 4) + "_EV.csv";
     CHECK(b.card.files.count(rows) == 1 && b.card.files.count(events) == 1);
     CHECK(b.card.files[rows].rfind(headerText(), 0) == 0);
-    CHECK(b.card.files[events].rfind("data;ora;uptime_s;tip;text\n", 0) == 0);
+    CHECK(b.card.files[events].rfind("date;time;uptime_s;type;text\n", 0) == 0);
     CHECK(b.card.files[events].find("inainte de primul rand") != std::string::npos);
     b.run(600000, 500);
     b.run(6000);
@@ -605,7 +605,7 @@ static void testBufferOverflow() {
     b.run(40000);
     CHECK(b.writer.dropped == dropped && b.writer.written == b.sent - dropped);
     everyRowOnce(b, dropped, __LINE__);
-    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0;;manuala;;;;;\n") != std::string::npos); // the last one stayed
+    CHECK(b.card.all("").find(";" + std::to_string(b.sent) + ";0;;;;" + std::string(AIR_AGE - FIRST_EXTRA, ';') + ";;;;0;0;0,0;0;;0,0;;manual;;;;;\n") != std::string::npos); // the last one stayed
     LineBuffer tiny;
     char data[16];
     tiny.begin(data, sizeof(data));
@@ -714,32 +714,32 @@ static void testFirstEvent() {
     const auto eventsFile = [&b]() { const std::string n = b.name(); return b.card.files[n.substr(0, n.size() - 4) + "_EV.csv"]; };
     const auto secondLine = [](const std::string &text) { const size_t a = text.find('\n') + 1; return text.substr(a, text.find('\n', a) - a); };
     b.event("inainte");
-    b.writer.setFirstEvent(b.time(), "MASINA", "VIN TMBZZZNEZG0000000; Skoda Octavia 3", b.now);
+    b.writer.setFirstEvent(b.time(), "CAR", "VIN TMBZZZNEZG0000000; Skoda Octavia 3", b.now);
     b.run(20000, 500);
     const std::string first = b.name();
-    CHECK(countLines(eventsFile(), ";MASINA;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"\n") == 1); // told once, where it came
+    CHECK(countLines(eventsFile(), ";CAR;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"\n") == 1); // told once, where it came
     // The card was taken out and put back: a new file, and the car is its first event.
     b.card.present = false; b.run(11000, 500);
     b.card.present = true; b.run(36000, 500);
     CHECK(b.name() != first && b.name() != "-");
-    CHECK(secondLine(eventsFile()).find(";MASINA;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"") != std::string::npos);
-    CHECK(countLines(eventsFile(), ";MASINA;") == 1);
+    CHECK(secondLine(eventsFile()).find(";CAR;\"VIN TMBZZZNEZG0000000; Skoda Octavia 3\"") != std::string::npos);
+    CHECK(countLines(eventsFile(), ";CAR;") == 1);
     // It also has an events file when nothing else happens in that drive.
     const std::string second = b.name();
     while (b.name() == second) { b.row(); b.now += 50; b.writer.poll(b.now); }
     b.run(6000, 1000);
-    CHECK(secondLine(eventsFile()).find(";MASINA;\"VIN TMBZZZNEZG0000000") != std::string::npos && countLines(eventsFile(), ";MASINA;") == 1);
+    CHECK(secondLine(eventsFile()).find(";CAR;\"VIN TMBZZZNEZG0000000") != std::string::npos && countLines(eventsFile(), ";CAR;") == 1);
     // Another car, or more is known: written where it came, and from then on only the new text.
-    b.writer.setFirstEvent(b.time(), "MASINA", "1.6 TDI CXXB", b.now);
+    b.writer.setFirstEvent(b.time(), "CAR", "1.6 TDI CXXB", b.now);
     b.run(6000, 1000);
-    CHECK(countLines(eventsFile(), ";MASINA;1.6 TDI CXXB\n") == 1 && countLines(eventsFile(), ";MASINA;") == 2);
+    CHECK(countLines(eventsFile(), ";CAR;1.6 TDI CXXB\n") == 1 && countLines(eventsFile(), ";CAR;") == 2);
     b.card.present = false; b.run(11000, 500);
     b.card.present = true; b.run(36000, 500);
-    CHECK(secondLine(eventsFile()).find(";MASINA;1.6 TDI CXXB") != std::string::npos && countLines(eventsFile(), ";MASINA;") == 1);
+    CHECK(secondLine(eventsFile()).find(";CAR;1.6 TDI CXXB") != std::string::npos && countLines(eventsFile(), ";CAR;") == 1);
     CHECK(!b.card.misuse);
     // Nothing is said about the car: files as before.
     Bench plain; plain.run(20000, 500);
-    CHECK(plain.card.files.size() == 1 && plain.card.all("").find("MASINA") == std::string::npos);
+    CHECK(plain.card.files.size() == 1 && plain.card.all("").find("CAR") == std::string::npos);
 }
 
 static void testNumbering() {
@@ -861,7 +861,7 @@ static void testKeepNewest() {
     b.run(70000);
     CHECK(countLines(b.card.all("EV"), ";SD;") == 1);
     CHECK(b.card.all("EV").find("2026-12-15;00:00:00;") != std::string::npos);
-    CHECK(b.card.all("EV").find("14 fisiere") != std::string::npos);
+    CHECK(b.card.all("EV").find("14 old files deleted") != std::string::npos);
     CHECK(!b.card.misuse);
 }
 
@@ -1011,7 +1011,7 @@ static void testRemoveFails() {
     b.run(70000);
     CHECK(b.has("20260101_000000.csv") && !b.has("20260101_000000_EV.csv") && b.neither("20260102_000000"));
     CHECK(b.card.removes == 4 && b.status() != SdLogStatus::Error && b.card.mounts == 1);
-    CHECK(b.card.all("EV").find("3 fisiere") != std::string::npos);
+    CHECK(b.card.all("EV").find("3 old files deleted") != std::string::npos);
 
     Bench none; // nothing deleted: no line, no new file
     recent(none, "20261214");
@@ -1146,7 +1146,7 @@ static void testRawBlocks() { // a fast bus: whole blocks, at most one other wri
 // ---- Pictures of the screen
 static void testShot() {
     char p[SHOT_NAME_SIZE];
-    CHECK(formatShotFileName("Ascultare", december(30), 1, 0, p, sizeof(p)) && !strcmp(p, "/SHOT/Ascultare_20261215_102030.bmp"));
+    CHECK(formatShotFileName("Listening", december(30), 1, 0, p, sizeof(p)) && !strcmp(p, "/SHOT/Listening_20261215_102030.bmp"));
     CHECK(formatShotFileName("DPF", december(30), 1, 2, p, sizeof(p)) && !strcmp(p, "/SHOT/DPF_20261215_102030_02.bmp"));
     CHECK(formatShotFileName("DPF", LogTime(), 0x3FA2910C, 0, p, sizeof(p)) && !strcmp(p, "/SHOT/DPF_3FA2910C_01.bmp"));
     CHECK(formatShotFileName("DPF", december(30), 1, 2, p, 20) == 0);
@@ -1190,14 +1190,14 @@ struct FilesBench : RawBench {
 static void testCardFiles() {
     for (const char *n : {"CAN_20261215_102030.log", "can_20261215_102030.LOG", "CAN_3FA2910C_01.log", "CAN_3FA2910C_999.log"}) CHECK(isCaptureFileName(n));
     for (const char *n : {"", "CAN_", "CAN_20261315_102030.log", "CAN_3FA2910C_1.log", "CAN_3FA2910C_00.log", "CAN_3FA2910C_01.log2", "CAN_3FA2910G_01.log", "XAN_3FA2910C_01.log", "20261215_081502.csv", "CAN_ 3FA291_001.log", "CAN_+3FA2910_01.log"}) CHECK(!isCaptureFileName(n));
-    for (const char *n : {"DPF_20261215_102030.bmp", "Ascultare_20261215_102030_50.bmp", "Dash_3FA2910C_01.bmp", "dpf_20261215_102030.BMP", "EGT_20261215_01.bmp"}) CHECK(isShotFileName(n)); // the last: a random number without letters
+    for (const char *n : {"DPF_20261215_102030.bmp", "Listening_20261215_102030_50.bmp", "Dash_3FA2910C_01.bmp", "dpf_20261215_102030.BMP", "EGT_20261215_01.bmp"}) CHECK(isShotFileName(n)); // the last: a random number without letters
     for (const char *n : {"", "_20261215_102030.bmp", "DPF_20261215_102030_01.bmp", "DPF_20261232_102030.bmp", "DPF_2026121_5102030.bmp", "DPF_20261215_102030.bmp.bmp", "DPF 1_20261215_102030.bmp", "Abcdefghijklmnop_20261215_102030.bmp", "DPF_3FA2910C_00.bmp", "DPF_3FA2910C.bmp", "DPF_-FA2910C_01.bmp"}) CHECK(!isShotFileName(n));
     { FilesBench b; b.clock(december(1)); b.run(5000); CHECK(b.scan() && b.owners());
       CHECK(of(b.writer, SdFiles::Captures).files == 13 && of(b.writer, SdFiles::Captures).kilobytes == 59 && of(b.writer, SdFiles::Shots).files == 14 && of(b.writer, SdFiles::Shots).kilobytes == 36);
       const size_t logs = b.count("/LOG/2") + b.count("/LOG/LOG"); CHECK(of(b.writer, SdFiles::Logs).files == logs && logs > 10 && b.writer.totalMb == 32768);
       CHECK(b.remove(SdFiles::Shots) && b.writer.deleteResult == SdDeleteResult::Done && b.writer.deleted == 14 && b.count("/SHOT/") == 0 && b.count("/LOG/CAN") == 13 && b.owners() && of(b.writer, SdFiles::Shots).files == 0);
       CHECK(b.remove(SdFiles::Captures) && b.count("/LOG/CAN") == 0 && b.count("/LOG/2") + b.count("/LOG/LOG") == logs && b.owners() && !b.card.misuse);
-      CHECK(b.remove(SdFiles::Logs) && b.writer.deleted == logs && b.count("/LOG/") <= 1 && b.owners() && !b.card.misuse); b.run(70000, 1000); CHECK(b.card.all("EV").find("sterse de utilizator: 14 fisiere (poze)") != std::string::npos); }
+      CHECK(b.remove(SdFiles::Logs) && b.writer.deleted == logs && b.count("/LOG/") <= 1 && b.owners() && !b.card.misuse); b.run(70000, 1000); CHECK(b.card.all("EV").find("deleted by the user: 14 files (pictures)") != std::string::npos); }
     { FilesBench b; b.clock(december(1)); b.raw.on = true; b.raw.made = 99; b.row(); b.feed(8000, 20); const std::string log = b.writer.name.load(), raw = b.writer.rawName.load(); CHECK(log.size() > 5 && raw.size() > 5); // being written
       b.scan(); CHECK(of(b.writer, SdFiles::Captures).files == 14 && of(b.writer, SdFiles::Captures).freeFiles == 13 && of(b.writer, SdFiles::Logs).freeFiles + 2 == of(b.writer, SdFiles::Logs).files); // rows and events
       SdFileTotals t = of(b.writer, SdFiles::Captures); CHECK(b.writer.startFiles(SdFiles::Captures, &t) && !b.writer.startFiles(SdFiles::Captures, &t)); for (int i = 0; i < 100 && b.writer.deleted == 0; ++i) b.feed(250, 20); const uint32_t begun = b.writer.deleted;

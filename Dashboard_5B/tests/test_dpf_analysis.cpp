@@ -293,7 +293,7 @@ static void verdict_never_milder_than_rows() {
     CHECK(milder == 0); CHECK(badGreen == 0); CHECK(forced == 0); CHECK(empty == 0);
 }
 
-// "Date insuficiente" (insufficient data) means here that the calculated soot is missing.
+// "Not enough data" (insufficient data) means here that the calculated soot is missing.
 static DpfAnalysis fake(DpfLevel l) {
     DpfAnalysis a; a.level = l;
     if (l != DpfLevel::Unknown) a.rows[static_cast<int>(DpfRow::SootCalculated)] = DpfLimit::Normal;

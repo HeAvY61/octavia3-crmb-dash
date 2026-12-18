@@ -82,10 +82,10 @@ static void the_vin_names_only_make_model_and_year() {
 static void the_log_line_has_the_vin_first_and_says_where_the_limits_come_from() {
     VehicleSigns s = crmb(); strcpy(s.vin, INVENTED_VIN); strcpy(s.engineCode, "CRMB");
     const Vehicle v = recogniseVehicle(s);
-    CHECK(logText(v, INVENTED_VIN) == "VIN TMBZZZNEZG0000000; Skoda Octavia 3, 2016, 2.0 TDI CRMB, manuala (cod si liste); limite din ghid");
-    CHECK(logText(v, "") == "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manuala (cod si liste); limite din ghid"); // the owner does not want it written
-    CHECK(logText(recogniseVehicle(cxxb()), "bad") == "1.6 TDI CXXB, DSG 7 (DQ200) (dupa liste); limite necunoscute: valorile raman albe");
-    CHECK(logText(recogniseVehicle(VehicleSigns()), nullptr) == "motor necunoscut; fara limite: valorile raman albe");
+    CHECK(logText(v, INVENTED_VIN) == "VIN TMBZZZNEZG0000000; Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual (code and lists); limits from the guide");
+    CHECK(logText(v, "") == "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual (code and lists); limits from the guide"); // the owner does not want it written
+    CHECK(logText(recogniseVehicle(cxxb()), "bad") == "1.6 TDI CXXB, DSG 7 (DQ200) (from the lists); unknown limits: the values stay white");
+    CHECK(logText(recogniseVehicle(VehicleSigns()), nullptr) == "unknown engine; no limits: the values stay white");
     // The capture marker: key=value, only the characters of the capture format, at most 180.
     CHECK(captureText(v, INVENTED_VIN) == "vin=TMBZZZNEZG0000000;make=Skoda;model=Octavia_3;year=2016;engine=CRMB;engine_name=2.0_TDI;gearbox=manual;proof=code+lists;limits=1");
     CHECK(captureText(v, "") == "make=Skoda;model=Octavia_3;year=2016;engine=CRMB;engine_name=2.0_TDI;gearbox=manual;proof=code+lists;limits=1");

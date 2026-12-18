@@ -2,7 +2,7 @@
 
 A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the engine ECU through the OBD socket and shows engine speed, road speed, gear, temperatures, the state of the particle filter (DPF), fuel consumption and trips. It was made for a Skoda Octavia 3 (2016) with the 2.0 TDI CRMB and the manual gearbox, and was then driven with a 1.6 TDI CXXB and the automatic gearbox DQ200; see [Engines and gearboxes](#engines-and-gearboxes).
 
-[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.9](docs/en/V13.9.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
+[Romana](README.ro.md) | [Safety](docs/en/SAFETY.md) | [What is new: V13.10](docs/en/V13.10.md) | [How V13 is made](docs/en/V13.0.md) | [Requests and formulas](docs/en/PARAMETERS.md) | [Changelog](CHANGELOG.md) | [Credits](docs/en/CREDITS.md)
 
 ![Main page](docs/images/en/main.png)
 
@@ -21,7 +21,7 @@ A read-only car dashboard on an ESP32-S3 with a 5-inch touch screen. It asks the
 - **Regenerations:** the list of the last ones, with duration, distance, soot and the highest temperature.
 - **Exhaust temperatures**, with the limits for each sensor.
 - **Trips:** now, A and B, with a history that can be emptied; consumption estimated from air flow and lambda.
-- **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB. From V13.9 on they begin with the car and its VIN: see [Your VIN is in your logs](#your-vin-is-in-your-logs).
+- **Log on a microSD card** (CSV) and capture of the CAN traffic, on the card or over USB. From V13.9 on they begin with the car and its VIN: see [Your VIN is in your logs](#your-vin-is-in-your-logs). From V13.10 on every name in these files is English, whatever language the screen shows; [tools/log_names](tools/log_names/README.md) rewrites an older log with the new names.
 - **Without the car** it shows the last real values, in grey, with their date. Old speed, engine speed or pressure are never shown.
 - **Wi-Fi**, off until you turn it on: the clock sets itself, the PC sees the live values without a cable, copies the logs and offers new versions, which are installed only after you touch "Install" on the board. Over the USB cable the logs are copied too, without Wi-Fi.
 - **Demo:** only from Settings; it walks once through the pages with invented values and says so.
@@ -69,6 +69,7 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 
 | Part | State |
 | --- | --- |
+| V13.10 | **only on a PC so far**, like V13.9, which it starts from: the same frames sent and the same values, compared on simulated and recorded drives; only the names written into the files differ |
 | V13.9 | **only on a PC so far**: the tests, a simulated ECU and a simulator of the screen. It has not run on the board or on a car. Its requests to the instrument cluster and to the automatic gearbox use identifiers from public lists that we have not seen answered |
 | V13.8 on the board, on a desk | copies the logs over the cable at about 425 KB a second, the same bytes, with the capture running but no car connected; goes back into the Wi-Fi network by itself |
 | V13.7, V13.8 on the car | not yet; the drive of the 1.6 TDI was played back on a PC: gearbox and gears recognised |
@@ -130,9 +131,9 @@ There is no code for writing, coding, clearing errors, routines, resets or secur
 
 ## Your VIN is in your logs
 
-From V13.9 on, the log on the card and the CAN capture begin with the car: VIN, make, model, year, engine, gearbox (the `MASINA` row and the `CAR` marker). They stay on your card and on your PC; nothing is sent anywhere. From 3.7 on the PC application shows the VIN in its page, which is seen only on your PC.
+From V13.9 on, the log on the card and the CAN capture begin with the car: VIN, make, model, year, engine, gearbox (the `CAR` row of the events file, called `MASINA` in V13.9, and the `CAR` marker of the capture). They stay on your card and on your PC; nothing is sent anywhere. From 3.7 on the PC application shows the VIN in its page, which is seen only on your PC.
 
-- **Before you give a log or a capture to anybody, delete the `MASINA` rows and the `CAR` markers.**
+- **Before you give a log or a capture to anybody, delete the `CAR` rows (`MASINA` in V13.9) and the `CAR` markers.**
 - **Before you publish a picture of the page of the PC application, cover the VIN.**
 - To keep the VIN out of the logs, set `DASH_LOG_VIN` to `0` in `Dashboard_5B/Dashboard_5B.ino` and build.
 

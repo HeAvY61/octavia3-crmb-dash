@@ -22,30 +22,30 @@ struct Column {
 
 // In ObdSignal order. A new signal without a row here does not compile.
 constexpr Column COLUMNS[] = {
-    {ObdSignal::Rpm, "turatie_rpm", 2, false},
-    {ObdSignal::Speed, "viteza_kmh", 0, false},
-    {ObdSignal::EngineLoad, "sarcina_motor_pct", 1, false},
-    {ObdSignal::CoolantTemp, "lichid_racire_C", 0, false},
-    {ObdSignal::ManifoldPressure, "presiune_admisie_kPa", 0, false},
-    {ObdSignal::IntakeAirTemp, "aer_admisie_C", 0, false},
-    {ObdSignal::AmbientPressure, "presiune_ambientala_kPa", 0, false},
-    {ObdSignal::EcuVoltage, "tensiune_ecu_V", 3, false},
-    {ObdSignal::OilTemp, "ulei_motor_C", 0, false},
-    {ObdSignal::DtcCount, "erori_motor_nr", 0, false},
-    {ObdSignal::TorquePercent, "cuplu_pct", 0, false},
-    {ObdSignal::TorqueReference, "cuplu_referinta_Nm", 0, false},
-    {ObdSignal::SootCalculated, "funingine_calculata_g", 2, true},
-    {ObdSignal::SootMeasured, "funingine_masurata_g", 2, true},
-    {ObdSignal::AshVolume, "cenusa_volum_l", 3, false},
-    {ObdSignal::AshMass, "cenusa_masa_g", 2, true},
-    {ObdSignal::DpfPressure, "presiune_dpf_hPa", 1, false},
-    {ObdSignal::DpfPressureOffset, "offset_presiune_dpf_hPa", 1, false},
-    {ObdSignal::DpfDistance, "distanta_regenerare_km", 3, true},
-    {ObdSignal::RegenLock, "blocare_regenerare_cod", 0, true},
+    {ObdSignal::Rpm, "engine_rpm", 2, false},
+    {ObdSignal::Speed, "speed_kmh", 0, false},
+    {ObdSignal::EngineLoad, "engine_load_pct", 1, false},
+    {ObdSignal::CoolantTemp, "coolant_C", 0, false},
+    {ObdSignal::ManifoldPressure, "intake_pressure_kPa", 0, false},
+    {ObdSignal::IntakeAirTemp, "intake_air_C", 0, false},
+    {ObdSignal::AmbientPressure, "ambient_pressure_kPa", 0, false},
+    {ObdSignal::EcuVoltage, "ecu_voltage_V", 3, false},
+    {ObdSignal::OilTemp, "engine_oil_C", 0, false},
+    {ObdSignal::DtcCount, "engine_fault_count", 0, false},
+    {ObdSignal::TorquePercent, "torque_pct", 0, false},
+    {ObdSignal::TorqueReference, "reference_torque_Nm", 0, false},
+    {ObdSignal::SootCalculated, "soot_calculated_g", 2, true},
+    {ObdSignal::SootMeasured, "soot_measured_g", 2, true},
+    {ObdSignal::AshVolume, "ash_volume_l", 3, false},
+    {ObdSignal::AshMass, "ash_mass_g", 2, true},
+    {ObdSignal::DpfPressure, "dpf_pressure_hPa", 1, false},
+    {ObdSignal::DpfPressureOffset, "dpf_pressure_offset_hPa", 1, false},
+    {ObdSignal::DpfDistance, "distance_since_regen_km", 3, true},
+    {ObdSignal::RegenLock, "regen_lock_code", 0, true},
     {ObdSignal::Egt1, "egt1_C", 1, false},
     {ObdSignal::Egt3, "egt3_C", 1, false},
     {ObdSignal::Egt4, "egt4_C", 1, false},
-    {ObdSignal::OilTempUds, "ulei_motor_22_11BE_C", 1, true}, // V13
+    {ObdSignal::OilTempUds, "engine_oil_22_11BE_C", 1, true}, // V13
 };
 static_assert(sizeof(COLUMNS) / sizeof(COLUMNS[0]) == SIGNAL_COUNT,
               "Every ObdSignal needs a name in the log");
@@ -60,7 +60,7 @@ static_assert(columnsInOrder(), "COLUMNS must be in ObdSignal order");
 
 // In DpfLevel order.
 constexpr const char *LEVELS[] = {
-    "OK", "Date insuficiente", "Atentie", "Regenerare necesara", "Regenerare probabila", "Critic"
+    "OK", "Not enough data", "Attention", "Regeneration needed", "Regeneration probable", "Critical"
 };
 static_assert(sizeof(LEVELS) / sizeof(LEVELS[0]) == static_cast<size_t>(DpfLevel::Critical) + 1 &&
               static_cast<uint8_t>(DpfLevel::Ok) == 0 && static_cast<uint8_t>(DpfLevel::Unknown) == 1 &&
@@ -72,13 +72,13 @@ constexpr float VALUE_LIMIT = 1e9f; // above: an implausible value, not a measur
 // Why a value is definitely missing; nullptr = has a value or is still awaited.
 const char *missingReason(const ObdReading &reading) {
     switch (reading.state) {
-        case ObdState::NoIdentifier: return "fara_identificator";
-        case ObdState::Unsupported: return "refuzat";
-        case ObdState::NeedsSession: return "cere_sesiune";
-        case ObdState::NoReply: return "fara_raspuns";
+        case ObdState::NoIdentifier: return "no_identifier";
+        case ObdState::Unsupported: return "refused";
+        case ObdState::NeedsSession: return "needs_session";
+        case ObdState::NoReply: return "no_answer";
         case ObdState::Value:
             // The comparison is also false for NaN.
-            return reading.value > -VALUE_LIMIT && reading.value < VALUE_LIMIT ? nullptr : "valoare_invalida";
+            return reading.value > -VALUE_LIMIT && reading.value < VALUE_LIMIT ? nullptr : "invalid_value";
         case ObdState::Waiting: break;
     }
     return nullptr;
@@ -87,7 +87,7 @@ bool hasValue(const ObdReading &reading) {
     return reading.state == ObdState::Value && missingReason(reading) == nullptr;
 }
 constexpr const char *REASONS[] = {
-    "fara_identificator", "refuzat", "cere_sesiune", "fara_raspuns", "valoare_invalida"
+    "no_identifier", "refused", "needs_session", "no_answer", "invalid_value"
 };
 
 // V12.8: these answers are also written as bytes, until they are checked on the car.
@@ -96,23 +96,23 @@ struct RawColumn {
     const char *name;
 };
 constexpr RawColumn RAW_COLUMNS[] = {
-    {ObdExtra::Egr, "raspuns_01_69_hex"},
-    {ObdExtra::ChargeAir, "raspuns_01_77_hex"},
-    {ObdExtra::Aftertreatment, "raspuns_01_8B_hex"},
-    {ObdExtra::Lambda, "raspuns_01_34_hex"},      // V12.9
-    {ObdExtra::LambdaScale, "raspuns_01_4F_hex"},
+    {ObdExtra::Egr, "answer_01_69_hex"},
+    {ObdExtra::ChargeAir, "answer_01_77_hex"},
+    {ObdExtra::Aftertreatment, "answer_01_8B_hex"},
+    {ObdExtra::Lambda, "answer_01_34_hex"},      // V12.9
+    {ObdExtra::LambdaScale, "answer_01_4F_hex"},
 };
 // V13.3, after all the others. Not seen on the car yet.
 constexpr RawColumn STUDY_RAW_COLUMNS[] = {
-    {ObdExtra::Coolant2, "raspuns_01_67_hex"},
-    {ObdExtra::Lambda2, "raspuns_01_35_hex"},
+    {ObdExtra::Coolant2, "answer_01_67_hex"},
+    {ObdExtra::Lambda2, "answer_01_35_hex"},
 };
 
-constexpr const char *OWN_COLUMNS = ";vechime_aer_s;vechime_lambda_s;vechime_sarcina_s;pagina_nr"
-                                    ";trip_distanta_m;trip_motorina_g;trip_metri_cu_motorina;consum_acum_g_s;imagini_pe_s" // V13.5
-                                    ";raspuns_01_24_hex;cutie" // V13.7
-                                    ";ulei_bord_714_202F_C_neconfirmat;cutie_7E1_3816_brut_neconfirmat;treapta_afisata" // V13.9
-                                    ";ambreiaj1_7E1_102B_brut_neconfirmat;ambreiaj2_7E1_102C_brut_neconfirmat";
+constexpr const char *OWN_COLUMNS = ";air_age_s;lambda_age_s;load_age_s;page_number"
+                                    ";trip_distance_m;trip_fuel_g;trip_metres_with_fuel;fuel_rate_g_s;frames_per_s" // V13.5
+                                    ";answer_01_24_hex;gearbox" // V13.7
+                                    ";cluster_oil_714_202F_C_unconfirmed;gearbox_7E1_3816_raw_unconfirmed;gear_shown" // V13.9
+                                    ";clutch1_7E1_102B_raw_unconfirmed;clutch2_7E1_102C_raw_unconfirmed";
 
 // FAT is not case sensitive.
 char upper(char c) { return c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c; }
@@ -232,18 +232,18 @@ bool logTimeHasDate(const LogTime &time) {
 
 size_t formatLogHeader(char *out, size_t size) {
     Csv csv(out, size);
-    csv.raw("data;ora;uptime_s");
+    csv.raw("date;time;uptime_s");
     const auto signalNames = [&csv](size_t first, size_t end) {
         for (size_t i = first; i < end; ++i) {
             csv.next();
             csv.raw(COLUMNS[i].name);
-            if (COLUMNS[i].unconfirmed) csv.raw("_neconfirmat");
+            if (COLUMNS[i].unconfirmed) csv.raw("_unconfirmed");
         }
     };
     signalNames(0, FIRST_LATE_SIGNAL);
-    csv.raw(";nivel_dpf;motiv_dpf;parametri_lipsa;surse_neconfirmate"
-            ";cadre_can;erori_can;cereri_obd;raspunsuri_obd;rpm_pe_kmh;treapta"
-            ";presiune_dpf_14F5_brut_neconfirmat;offset_dpf_14F5_brut_neconfirmat");
+    csv.raw(";dpf_level;dpf_reason;missing_parameters;unconfirmed_sources"
+            ";can_frames;can_errors;obd_requests;obd_answers;rpm_per_kmh;gear"
+            ";dpf_pressure_14F5_raw_unconfirmed;dpf_offset_14F5_raw_unconfirmed");
     const auto extraNames = [&csv](uint8_t first, uint8_t end) {
         for (uint8_t i = first; i < end; ++i) {
             csv.next();
@@ -366,7 +366,7 @@ size_t formatLogRow(const LogRow &row, char *out, size_t size) {
     csv.next();
     csv.bytes(lambda.data, lambda.length);
     csv.next();
-    csv.raw(row.automatic ? "automata" : "manuala");
+    csv.raw(row.automatic ? "automatic" : "manual");
     number(row.hasClusterOil ? row.clusterOilC : NAN, 0);
     const auto byte = [&csv](int16_t value) {
         csv.next();
@@ -384,7 +384,7 @@ size_t formatLogRow(const LogRow &row, char *out, size_t size) {
 
 size_t formatLogEventHeader(char *out, size_t size) {
     Csv csv(out, size);
-    csv.raw("data;ora;uptime_s;tip;text\n");
+    csv.raw("date;time;uptime_s;type;text\n");
     return csv.finish();
 }
 

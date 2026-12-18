@@ -29,24 +29,24 @@ static void nothing_without_an_answer() {
 }
 static void every_formula() {
     ObdExtraData all[OBD_EXTRA_COUNT];
-    set(at(all, ObdExtra::AirFlow), {0x04,0xD2});      CHECK(is(all, "debit_aer_g_s", 12.34)); { float g = 0; CHECK(extraAirFlow(all, g) && std::fabs(g - 12.34f) < 0.001f); }
-    set(at(all, ObdExtra::RailPressure), {0x0B,0xB8}); CHECK(is(all, "presiune_rampa_bar", 300)); // 30000 kPa
-    set(at(all, ObdExtra::AmbientTemp), {0x1E});       CHECK(is(all, "aer_exterior_C", -10)); { float c = 0; CHECK(extraAmbientAir(all, c) && c == -10.0f); }
-    set(at(all, ObdExtra::Pedal), {0xFF});             CHECK(is(all, "pedala_pct", 100));
+    set(at(all, ObdExtra::AirFlow), {0x04,0xD2});      CHECK(is(all, "air_flow_g_s", 12.34)); { float g = 0; CHECK(extraAirFlow(all, g) && std::fabs(g - 12.34f) < 0.001f); }
+    set(at(all, ObdExtra::RailPressure), {0x0B,0xB8}); CHECK(is(all, "rail_pressure_bar", 300)); // 30000 kPa
+    set(at(all, ObdExtra::AmbientTemp), {0x1E});       CHECK(is(all, "outside_air_C", -10)); { float c = 0; CHECK(extraAmbientAir(all, c) && c == -10.0f); }
+    set(at(all, ObdExtra::Pedal), {0xFF});             CHECK(is(all, "pedal_pct", 100));
     CHECK(count(all) == 4);
     set(at(all, ObdExtra::Egr), {0x03,0x80,0x33,0,0,0,0});
-    CHECK(is(all, "egr_cerut_pct", 50.196)); CHECK(is(all, "egr_masurat_pct", 20)); CHECK(count(all) == 6);
-    set(at(all, ObdExtra::Egr), {0x01,0x80,0x33,0,0,0,0}); CHECK(!is(all, "egr_masurat_pct", 20)); CHECK(count(all) == 5);
+    CHECK(is(all, "egr_commanded_pct", 50.196)); CHECK(is(all, "egr_measured_pct", 20)); CHECK(count(all) == 6);
+    set(at(all, ObdExtra::Egr), {0x01,0x80,0x33,0,0,0,0}); CHECK(!is(all, "egr_measured_pct", 20)); CHECK(count(all) == 5);
     set(at(all, ObdExtra::ChargeAir), {0x03,0x46,0x3C,0,0});
-    CHECK(is(all, "aer_racit_1_C", 30)); CHECK(is(all, "aer_racit_2_C", 20)); CHECK(count(all) == 7);
+    CHECK(is(all, "charge_air_1_C", 30)); CHECK(is(all, "charge_air_2_C", 20)); CHECK(count(all) == 7);
 }
 static void aftertreatment_status() {
     ObdExtraData all[OBD_EXTRA_COUNT]; ObdExtraData &d = at(all, ObdExtra::Aftertreatment);
     set(d, {0x73,0x03,0x80,0x01,0x68,0x01,0x2C});
-    CHECK(is(all, "ecu_regenerare_activa", 1)); CHECK(is(all, "ecu_regenerare_tip", 1)); CHECK(is(all, "ecu_regenerare_prag_pct", 50.196));
-    CHECK(is(all, "ecu_regenerare_interval_min", 360)); CHECK(is(all, "ecu_regenerare_interval_km", 300));
+    CHECK(is(all, "ecu_regen_active", 1)); CHECK(is(all, "ecu_regen_type", 1)); CHECK(is(all, "ecu_regen_threshold_pct", 50.196));
+    CHECK(is(all, "ecu_regen_interval_min", 360)); CHECK(is(all, "ecu_regen_interval_km", 300));
     CHECK(extraRegenSignal(d) == DpfRegenSignal::On);
-    set(d, {0x73,0x02,0x80,0x01,0x68,0x01,0x2C}); CHECK(extraRegenSignal(d) == DpfRegenSignal::Off); CHECK(is(all, "ecu_regenerare_activa", 0));
+    set(d, {0x73,0x02,0x80,0x01,0x68,0x01,0x2C}); CHECK(extraRegenSignal(d) == DpfRegenSignal::Off); CHECK(is(all, "ecu_regen_active", 0));
     set(d, {0x70,0x03,0x80,0x01,0x68,0x01,0x2C}); CHECK(extraRegenSignal(d) == DpfRegenSignal::Unknown); CHECK(count(all) == 3); // not offered
     set(d, {0x73,0x03,0x80}); CHECK(extraRegenSignal(d) == DpfRegenSignal::Unknown); CHECK(count(all) == 0);
 }
@@ -71,13 +71,13 @@ static void lambda_with_its_scale() {
 // V13.3, the study values: read rarely and written to the log only.
 static void study_values() {
     ObdExtraData all[OBD_EXTRA_COUNT];
-    set(at(all, ObdExtra::ThrottleAsked), {0x80}); CHECK(is(all, "clapeta_ceruta_pct", 50.196));
-    set(at(all, ObdExtra::Throttle), {0x33});      CHECK(is(all, "clapeta_pct", 20));
-    set(at(all, ObdExtra::RunTime), {0x01,0x2C});  CHECK(is(all, "timp_de_la_pornire_s", 300));
-    set(at(all, ObdExtra::ClearedKm), {0xFF,0xFF}); CHECK(is(all, "km_de_la_stergere_erori", 65535));
-    set(at(all, ObdExtra::ClearedWarmUps), {0x07}); CHECK(is(all, "incalziri_de_la_stergere_erori", 7));
-    set(at(all, ObdExtra::WarningKm), {0,0});      CHECK(is(all, "km_cu_martor_aprins", 0)); CHECK(count(all) == 6);
-    set(at(all, ObdExtra::Coolant2), {0x03,0x7A,0x50}); CHECK(is(all, "lichid_racire_2_C", 40));
+    set(at(all, ObdExtra::ThrottleAsked), {0x80}); CHECK(is(all, "throttle_commanded_pct", 50.196));
+    set(at(all, ObdExtra::Throttle), {0x33});      CHECK(is(all, "throttle_pct", 20));
+    set(at(all, ObdExtra::RunTime), {0x01,0x2C});  CHECK(is(all, "time_since_start_s", 300));
+    set(at(all, ObdExtra::ClearedKm), {0xFF,0xFF}); CHECK(is(all, "km_since_codes_cleared", 65535));
+    set(at(all, ObdExtra::ClearedWarmUps), {0x07}); CHECK(is(all, "warmups_since_codes_cleared", 7));
+    set(at(all, ObdExtra::WarningKm), {0,0});      CHECK(is(all, "km_with_lamp_on", 0)); CHECK(count(all) == 6);
+    set(at(all, ObdExtra::Coolant2), {0x03,0x7A,0x50}); CHECK(is(all, "coolant_2_C", 40));
     set(at(all, ObdExtra::Coolant2), {0x01,0x7A,0x50}); CHECK(count(all) == 6);    // the second sensor not offered
 }
 static void names_are_different() {

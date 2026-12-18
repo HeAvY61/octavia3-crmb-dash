@@ -18,3 +18,5 @@ jobs:
         run: python Dashboard_5B/tests/run_tests.py
       - name: The PC application
         run: python -m unittest discover -s pc_app/tests
+      - name: The names of the logs
+        run: python -B tools/log_names/test_log_names.py

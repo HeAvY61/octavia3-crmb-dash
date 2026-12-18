@@ -2,6 +2,17 @@
 
 Dates are day.month.year. Versions before V13.6 were not published.
 
+## V13.10 (18.12.2026)
+
+Not run on the board or on a car yet; checked only on a PC.
+
+- Everything the board writes into a file is English, whatever language the screen shows: the columns of the log of values, the types and the texts of the events, the page in the name of a picture, the text lines over USB. For example `turatie_rpm` is `engine_rpm`, `MASINA` is `CAR`, `_neconfirmat` is `_unconfirmed`.
+- **A program that reads the logs by the names of the columns has to use the new names.** The order of the columns, their number and the units are the same.
+- The screen, the values, the limits and the frames sent to the car are those of V13.9.
+- The reason of the DPF verdict is written whole in the log; it was cut at 63 characters.
+- `tools/log_names`: the table old - new and a program that rewrites an old log with the new names.
+- Details and the whole table: [docs/en/V13.10.md](docs/en/V13.10.md).
+
 ## V13.9 (18.12.2026)
 
 Not run on the board or on a car yet; checked only on a PC.

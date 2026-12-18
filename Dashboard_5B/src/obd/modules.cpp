@@ -139,8 +139,8 @@ void ObdClient::moduleReply(uint8_t index, const uint8_t *payload, uint8_t lengt
     if (log_ == nullptr || sample.logged == LOGGED_VALUE) return;
     sample.logged = LOGGED_VALUE;
     Line line;
-    line.text("MODUL: ").text(read.name).text(" ->");
-    if (read.service == VIN_SERVICE) line.text(" 49 02, 17 caractere"); // the VIN itself is written once, by the sketch
+    line.text("MODULE: ").text(read.name).text(" ->");
+    if (read.service == VIN_SERVICE) line.text(" 49 02, 17 characters"); // the VIN itself is written once, by the sketch
     else line.text(" 62 ").hex16(read.id).bytes(payload, length);
     log_(line.c_str());
 }
@@ -161,9 +161,9 @@ void ObdClient::moduleFailed(Failure failure, uint8_t code, uint32_t nowMs) {
     if (log_ == nullptr || sample.logged == result || (!final && sample.failures < MODULE_MAX_FAILURES)) return;
     sample.logged = result;
     Line line;
-    line.text("MODUL: ").text(MODULES[index].name).text(" -> ");
-    if (result == LOGGED_LAYOUT) line.text("format necunoscut");
-    else if (result == LOGGED_SILENT) line.text("fara raspuns");
+    line.text("MODULE: ").text(MODULES[index].name).text(" -> ");
+    if (result == LOGGED_LAYOUT) line.text("unknown format");
+    else if (result == LOGGED_SILENT) line.text("no answer");
     else line.text("NRC ").hex(code);
     log_(line.c_str());
 }

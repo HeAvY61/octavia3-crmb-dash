@@ -41,7 +41,7 @@ void NetworkCore::carryOut(const Wishes &wishes, uint32_t nowMs) {
     if (wishes.forgetPc) store_.forgetKey();
     if (wishes.saveKey) {
         store_.saveKey(wishes.key);
-        platform_.log("PC", "un PC a fost legat de placa");
+        platform_.log("PC", "a PC was paired with the board");
     }
     if (wishes.live >= 0) {
         store_.setLive(wishes.live != 0);
@@ -70,18 +70,18 @@ void NetworkCore::carryOut(const Wishes &wishes, uint32_t nowMs) {
 void NetworkCore::followLink(uint32_t nowMs) {
     const WifiState state = link_.state();
     if (state == WifiState::Joined && lastState_ != WifiState::Joined) {
-        platform_.log("WIFI", "conectat");
+        platform_.log("WIFI", "connected");
         if (!server_) server_ = platform_.startServer();
         timeWanted_ = true;
     }
     if (state != WifiState::Joined && lastState_ == WifiState::Joined) {
-        platform_.log("WIFI", state == WifiState::Off ? "oprit" : "legatura s-a oprit");
+        platform_.log("WIFI", state == WifiState::Off ? "off" : "the link stopped");
         timeAsked_ = false;
     }
     if (link_.trouble() != lastTrouble_) {
         lastTrouble_ = link_.trouble();
-        if (lastTrouble_ == WifiTrouble::WrongPassword) platform_.log("WIFI", "parola nu a fost primita de retea");
-        if (lastTrouble_ == WifiTrouble::Radio) platform_.log("WIFI", "radioul nu a pornit");
+        if (lastTrouble_ == WifiTrouble::WrongPassword) platform_.log("WIFI", "the network did not accept the password");
+        if (lastTrouble_ == WifiTrouble::Radio) platform_.log("WIFI", "the radio did not start");
     }
     lastState_ = state;
     const uint64_t count = access_.lastCount();

@@ -455,9 +455,9 @@ private:
             deleteResult = SdDeleteResult::Changed;
         }
         if (filesPhase_ == FilesPhase::Recount) {
-            static const char *const names[KINDS] = {"jurnale", "capturi CAN", "poze"};
+            static const char *const names[KINDS] = {"logs", "CAN captures", "pictures"};
             char text[80];
-            snprintf(text, sizeof(text), "sterse de utilizator: %lu fisiere (%s)", static_cast<unsigned long>(deleted.load()),
+            snprintf(text, sizeof(text), "deleted by the user: %lu files (%s)", static_cast<unsigned long>(deleted.load()),
                      names[static_cast<size_t>(filesKind_)]);
             LogTime time = clock_;
             time.uptimeMs = nowMs;
@@ -703,7 +703,7 @@ private:
     void reportCleanup(uint32_t nowMs) {
         if (removed_ == 0) return;
         char text[64];
-        snprintf(text, sizeof(text), "curatare jurnal: %lu fisiere vechi sterse",
+        snprintf(text, sizeof(text), "log cleanup: %lu old files deleted",
                  static_cast<unsigned long>(removed_));
         removed_ = 0;
         LogTime time = clock_;

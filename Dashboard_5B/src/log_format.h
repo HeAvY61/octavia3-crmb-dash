@@ -13,13 +13,12 @@
  *
  * Separator ";" and decimal comma, so that the file opens directly in Excel
  * on a Romanian Windows. A missing value is an empty cell, never 0; the
- * definite reason is in the "parametri_lipsa" (missing parameters) column,
- * for example "cere_sesiune:funingine_masurata_g" (needs session: measured
- * soot). While a reply is still awaited, the cell is empty and has no reason.
+ * definite reason is in the "missing_parameters" column, for example
+ * "needs_session:soot_measured_g". While a reply is still awaited, the cell is empty and has no reason.
  *
- * Columns with the "_neconfirmat" (unconfirmed) suffix only have identifiers found on
+ * Columns with the "_unconfirmed" suffix only have identifiers found on
  * forums. The others can also come from such a source (EGT 3 and EGT 4); their name
- * then appears on that row in the "surse_neconfirmate" (unconfirmed sources) column.
+ * then appears on that row in the "unconfirmed_sources" column.
  *
  * In texts, line ends and TAB become spaces, other control
  * characters are removed, and anything that is not ASCII becomes
@@ -37,7 +36,7 @@ struct LogRow {
     LogTime time;
     ObdReading readings[static_cast<size_t>(ObdSignal::Count)];
     uint8_t dpfLevel = 0;         // the level from dpf_analysis
-    char dpfReason[64] = "";      // the first reason
+    char dpfReason[96] = "";      // the first reason, in English: the longest has 77 characters
     uint32_t canFrames = 0, canErrors = 0;
     uint32_t requests = 0, responses = 0;
     float rpmPerKmh = 0;          // the measured ratio; 0 = empty cell

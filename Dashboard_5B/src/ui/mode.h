@@ -29,10 +29,10 @@ bool update_data_mode(uint32_t now) {
     const DataMode before = data_mode.mode();
     const bool changed = data_mode.update(data_mode_input(now));
     if (changed) {
-        static const char *const names[] = {"se asteapta ECU-ul", "ECU-ul raspunde", "ECU-ul nu raspunde: ultimele valori", "Demo pornit din Setari", "Ascultare"};
+        static const char *const names[] = {"waiting for the ECU", "the ECU answers", "the ECU does not answer: last values", "Demo started from Settings", "Listening"};
         const char *name = names[static_cast<uint8_t>(data_mode.mode())];
         usbLog.printf("Dashboard: %s\n", name);
-        log_event("MOD", name);
+        log_event("MODE", name);
     }
     if (mode_is(DataMode::Tour)) {
         if (current_page_index != demo_tour.step().page) show_page(demo_tour.step().page);

@@ -20,31 +20,31 @@ struct Field {
 constexpr float PERCENT = 100.0f / 255.0f;
 
 constexpr Field FIELDS[] = {
-    {ObdExtra::AirFlow, "debit_aer_g_s", 2, 2, ALWAYS, 0, 2, 0, 0.01f, 0},
-    {ObdExtra::RailPressure, "presiune_rampa_bar", 1, 2, ALWAYS, 0, 2, 0, 0.1f, 0}, // 10 kPa each
-    {ObdExtra::AmbientTemp, "aer_exterior_C", 0, 1, ALWAYS, 0, 1, 0, 1, -40},
-    {ObdExtra::Pedal, "pedala_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0},
-    {ObdExtra::Egr, "egr_cerut_pct", 1, 7, 0, 1, 1, 0, PERCENT, 0},
-    {ObdExtra::Egr, "egr_masurat_pct", 1, 7, 1, 2, 1, 0, PERCENT, 0},
-    {ObdExtra::ChargeAir, "aer_racit_1_C", 0, 5, 0, 1, 1, 0, 1, -40},
-    {ObdExtra::ChargeAir, "aer_racit_2_C", 0, 5, 1, 2, 1, 0, 1, -40},
-    {ObdExtra::Aftertreatment, "ecu_regenerare_activa", 0, 7, 0, 1, 0, 0, 1, 0},
-    {ObdExtra::Aftertreatment, "ecu_regenerare_tip", 0, 7, 1, 1, 0, 1, 1, 0},
-    {ObdExtra::Aftertreatment, "ecu_regenerare_prag_pct", 1, 7, 4, 2, 1, 0, PERCENT, 0},
-    {ObdExtra::Aftertreatment, "ecu_regenerare_interval_min", 0, 7, 5, 3, 2, 0, 1, 0},
-    {ObdExtra::Aftertreatment, "ecu_regenerare_interval_km", 0, 7, 6, 5, 2, 0, 1, 0},
-    {ObdExtra::ThrottleAsked, "clapeta_ceruta_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0}, // FIRST_STUDY_VALUE
-    {ObdExtra::Throttle, "clapeta_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0},
-    {ObdExtra::RunTime, "timp_de_la_pornire_s", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
-    {ObdExtra::ClearedKm, "km_de_la_stergere_erori", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
-    {ObdExtra::ClearedWarmUps, "incalziri_de_la_stergere_erori", 0, 1, ALWAYS, 0, 1, 0, 1, 0},
-    {ObdExtra::WarningKm, "km_cu_martor_aprins", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
-    {ObdExtra::Coolant2, "lichid_racire_2_C", 0, 3, 1, 2, 1, 0, 1, -40},
+    {ObdExtra::AirFlow, "air_flow_g_s", 2, 2, ALWAYS, 0, 2, 0, 0.01f, 0},
+    {ObdExtra::RailPressure, "rail_pressure_bar", 1, 2, ALWAYS, 0, 2, 0, 0.1f, 0}, // 10 kPa each
+    {ObdExtra::AmbientTemp, "outside_air_C", 0, 1, ALWAYS, 0, 1, 0, 1, -40},
+    {ObdExtra::Pedal, "pedal_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0},
+    {ObdExtra::Egr, "egr_commanded_pct", 1, 7, 0, 1, 1, 0, PERCENT, 0},
+    {ObdExtra::Egr, "egr_measured_pct", 1, 7, 1, 2, 1, 0, PERCENT, 0},
+    {ObdExtra::ChargeAir, "charge_air_1_C", 0, 5, 0, 1, 1, 0, 1, -40},
+    {ObdExtra::ChargeAir, "charge_air_2_C", 0, 5, 1, 2, 1, 0, 1, -40},
+    {ObdExtra::Aftertreatment, "ecu_regen_active", 0, 7, 0, 1, 0, 0, 1, 0},
+    {ObdExtra::Aftertreatment, "ecu_regen_type", 0, 7, 1, 1, 0, 1, 1, 0},
+    {ObdExtra::Aftertreatment, "ecu_regen_threshold_pct", 1, 7, 4, 2, 1, 0, PERCENT, 0},
+    {ObdExtra::Aftertreatment, "ecu_regen_interval_min", 0, 7, 5, 3, 2, 0, 1, 0},
+    {ObdExtra::Aftertreatment, "ecu_regen_interval_km", 0, 7, 6, 5, 2, 0, 1, 0},
+    {ObdExtra::ThrottleAsked, "throttle_commanded_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0}, // FIRST_STUDY_VALUE
+    {ObdExtra::Throttle, "throttle_pct", 1, 1, ALWAYS, 0, 1, 0, PERCENT, 0},
+    {ObdExtra::RunTime, "time_since_start_s", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
+    {ObdExtra::ClearedKm, "km_since_codes_cleared", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
+    {ObdExtra::ClearedWarmUps, "warmups_since_codes_cleared", 0, 1, ALWAYS, 0, 1, 0, 1, 0},
+    {ObdExtra::WarningKm, "km_with_lamp_on", 0, 2, ALWAYS, 0, 2, 0, 1, 0},
+    {ObdExtra::Coolant2, "coolant_2_C", 0, 3, 1, 2, 1, 0, 1, -40},
 };
 static_assert(sizeof(FIELDS) / sizeof(FIELDS[0]) == EXTRA_VALUE_COUNT, "EXTRA_VALUE_COUNT");
-constexpr uint8_t AIR_FIELD = 0;   // debit_aer_g_s
-constexpr uint8_t AMBIENT_FIELD = 2; // aer_exterior_C
-constexpr uint8_t REGEN_FIELD = 8; // ecu_regenerare_activa
+constexpr uint8_t AIR_FIELD = 0;   // air_flow_g_s
+constexpr uint8_t AMBIENT_FIELD = 2; // outside_air_C
+constexpr uint8_t REGEN_FIELD = 8; // ecu_regen_active
 
 bool decodeField(const Field &field, const ObdExtraData &answer, float &value) {
     if (answer.length != field.length) return false;

@@ -13,7 +13,7 @@
  *
  * V12.8: 1 hPa per unit. VCDS showed on this car 45 hPa read, 40 hPa corrected and
  * an offset of 5 hPa, and 15 hPa at idle, where the board read 15-16. The two were
- * not read at the same moment, so the value stays marked "neconfirmat".
+ * not read at the same moment, so the value stays marked "unconfirmed".
  * Only the corrected value (read minus offset) is compared with the limits.
  *
  * V12.9: the offset starts at 5 hPa, the value VCDS showed, and is replaced by our own

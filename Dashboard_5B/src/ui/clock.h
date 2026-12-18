@@ -70,8 +70,8 @@ bool rtc_advances() { return !rtc_stopped && rtc_advance_checked(); }
 void report_rtc_stopped() {
     if (rtc_stopped) return;
     rtc_stopped = true;
-    usbLog.println("RTC oprit: ora citita din PCF85063 nu avanseaza; setati ora si verificati bateria");
-    log_event("RTC", "RTC oprit: ora citita din ceasul placii nu avanseaza");
+    usbLog.println("RTC stopped: the time read from the PCF85063 does not advance; set the time and check the battery");
+    log_event("RTC", "RTC stopped: the time read from the clock of the board does not advance");
 }
 
 void check_rtc_advance(const RtcDateTime &dateTime, uint32_t now) {

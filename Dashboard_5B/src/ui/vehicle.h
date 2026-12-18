@@ -52,7 +52,7 @@ void update_vehicle() {
     // DASH_LOG_VIN 0: the VIN stays only in the memory of the board, for the make, model and year.
     const char *vin = DASH_LOG_VIN ? vehicle_memory.vin() : "";
     describeVehicleForLog(vehicle_memory.vehicle(), vin, line, sizeof(line));
-    log_first_event("MASINA", line);
+    log_first_event("CAR", line);
     describeVehicleForCapture(vehicle_memory.vehicle(), vin, vehicle_capture_text, sizeof(vehicle_capture_text));
     canCapture.marker("CAR,%s", vehicle_capture_text);
 }

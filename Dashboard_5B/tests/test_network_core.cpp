@@ -63,7 +63,7 @@ static void a_new_version() { Rig r({}, true); CHECK(r.v.update.state == UpdateS
 static void nothing_is_told() { // the name, the password, the code and the key stay here
     Rig r; std::string all; r.capture.setCard(true); r.n.turn(true); r.n.join("SentinelNet", "sentinel-wrong"); r.run(3000); r.n.join("SentinelNet", "sentinel-pass"); r.run(1000); r.n.openPairing(); r.n.view(r.v); const std::string code = r.v.code; const MemoryHttp pair = r.ask("POST", "/v1/pair", "code=" + code); const std::string key = pair.answer.substr(8, 64);
     r.run(500); r.f.r.around.clear(); r.run(5000); r.capture.stat(); for (const std::string &e : r.f.events) all += e + "\n"; char line[CAPTURE_LINE_SIZE]; while (const size_t n = r.capture.usb().peek(line)) { all.append(line, n); r.capture.usb().pop(); } while (const size_t n = r.capture.card().peek(line)) { all.append(line, n); r.capture.card().pop(); }
-    for (const char *target : {"/v1/hello", "/v1/status", "/v1/logs", "/v1/update", "/v1/live"}) all += r.ask("GET", target).answer; CHECK(all.size() > 100 && key.size() == 64 && all.find("WIFI conectat") != std::string::npos);
+    for (const char *target : {"/v1/hello", "/v1/status", "/v1/logs", "/v1/update", "/v1/live"}) all += r.ask("GET", target).answer; CHECK(all.size() > 100 && key.size() == 64 && all.find("WIFI connected") != std::string::npos);
     for (const std::string &secret : {std::string("Sentinel"), std::string("sentinel"), code, key, std::string("192.168")}) CHECK(all.find(secret) == std::string::npos);
 }
 int main() {

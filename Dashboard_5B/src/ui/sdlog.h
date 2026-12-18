@@ -29,7 +29,7 @@ void update_sd_log() {
     const CanStatistics &stats = canManager.statistics();
     if (stats.busOffEvents != loggedBusOff) {
         loggedBusOff = stats.busOffEvents;
-        snprintf(text, sizeof(text), "bus-off: %lu de la pornire", static_cast<unsigned long>(loggedBusOff));
+        snprintf(text, sizeof(text), "bus-off: %lu since start", static_cast<unsigned long>(loggedBusOff));
         log_event("CAN", text);
     }
 
@@ -57,7 +57,7 @@ void update_sd_log() {
     for (uint8_t i = 0; i < OBD_EXTRA_COUNT; ++i) obdClient.extra(static_cast<ObdExtra>(i), now, row.extras[i]);
     const DpfAnalysis &verdict = filter.update(analyzeDpf(input), now);
     row.dpfLevel = static_cast<uint8_t>(verdict.level);
-    snprintf(row.dpfReason, sizeof(row.dpfReason), "%s", romanianText(verdict.lines[0]));
+    snprintf(row.dpfReason, sizeof(row.dpfReason), "%s", verdict.lines[0]);
     row.canFrames = stats.receivedFrames;
     row.canErrors = stats.busErrors;
     row.requests = obdClient.requestCount();
@@ -102,8 +102,7 @@ void update_sd_log() {
     if (verdict.level != DpfLevel::Unknown) lastKnownMs = now;
     else if (static_cast<uint32_t>(now - lastKnownMs) < 30000U) return;
     if (verdict.level == loggedLevel) return;
-    snprintf(text, sizeof(text), "%s -> %s: %s", romanianText(loggedHeadline), romanianText(verdict.headline),
-             romanianText(verdict.lines[0]));
+    snprintf(text, sizeof(text), "%s -> %s: %s", loggedHeadline, verdict.headline, verdict.lines[0]);
     log_event("DPF", text);
     loggedLevel = verdict.level;
     loggedHeadline = verdict.headline;

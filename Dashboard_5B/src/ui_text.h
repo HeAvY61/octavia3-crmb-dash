@@ -9,8 +9,8 @@
  * gives the pair from the dictionary in src/ui_text.cpp. A text that is not there appears in
  * English; tests/check_texts.py finds it. Without Romanian accents: the fonts do not have them.
  *
- * The log on the card is always in Romanian, whatever the screen shows, so that the files of
- * all versions can be compared: romanianText().
+ * The log on the card is always in English, whatever the screen shows (from V13.10 on; up to
+ * V13.9 it was always in Romanian): the texts are written there as they are in the code.
  *
  * No Arduino dependency: tests/test_ui_text.cpp.
  */

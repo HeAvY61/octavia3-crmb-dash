@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="Segoe UI, Arial, sans-serif" role="img" aria-label="V13.10: what the board writes into its files">
+<title>V13.10: what the board writes into its files</title>
+<defs><marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
+<rect width="1120" height="520" fill="#ffffff"/>
+<text x="24" y="34" font-size="21" text-anchor="start" fill="#1c2733" font-weight="700">V13.10: what the board writes into its files</text>
+<rect x="24" y="190" width="250" height="110" rx="9" fill="#f1f3f5" stroke="#5f6b76" stroke-width="2"/>
+<text x="149" y="232" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The texts of the code</text>
+<text x="149" y="251" font-size="14" text-anchor="middle" fill="#1c2733">written in English,</text>
+<text x="149" y="270" font-size="14" text-anchor="middle" fill="#1c2733">in one place</text>
+<rect x="360" y="80" width="300" height="110" rx="9" fill="#e8f1fd" stroke="#2563a8" stroke-width="2"/>
+<text x="510" y="113" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The screen</text>
+<text x="510" y="132" font-size="14" text-anchor="middle" fill="#1c2733">in Romanian or in English,</text>
+<text x="510" y="150" font-size="14" text-anchor="middle" fill="#1c2733">as chosen in Settings</text>
+<text x="510" y="169" font-size="14" text-anchor="middle" fill="#1c2733">unchanged</text>
+<rect x="360" y="300" width="300" height="110" rx="9" fill="#e7f6ea" stroke="#2e7d32" stroke-width="2"/>
+<text x="510" y="342" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The files</text>
+<text x="510" y="361" font-size="14" text-anchor="middle" fill="#1c2733">as they are in the code:</text>
+<text x="510" y="380" font-size="14" text-anchor="middle" fill="#1c2733">always in English</text>
+<path d="M274,245 L317,245 L317,135 L360,135" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<path d="M274,245 L317,245 L317,355 L360,355" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="796" y="80" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="118" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">The log of values</text>
+<text x="946" y="137" font-size="14" text-anchor="middle" fill="#1c2733">engine_rpm, soot_measured_g</text>
+<path d="M660,355 L728,355 L728,122 L796,122" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="796" y="180" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="218" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Events</text>
+<text x="946" y="237" font-size="14" text-anchor="middle" fill="#1c2733">CAR, SESSION, MODE</text>
+<path d="M660,355 L728,355 L728,222 L796,222" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="796" y="280" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="318" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Pictures</text>
+<text x="946" y="337" font-size="14" text-anchor="middle" fill="#1c2733">SHOT/Mainpage_...</text>
+<path d="M660,355 L728,355 L728,322 L796,322" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<rect x="796" y="380" width="300" height="84" rx="9" fill="#ffffff" stroke="#5f6b76" stroke-width="2"/>
+<text x="946" y="418" font-size="16" text-anchor="middle" fill="#1c2733" font-weight="700">Lines over USB</text>
+<text x="946" y="437" font-size="14" text-anchor="middle" fill="#1c2733">Session: opened</text>
+<path d="M660,355 L728,355 L728,422 L796,422" fill="none" stroke="#37474f" stroke-width="2.2" marker-end="url(#v)"/>
+<text x="560" y="478" font-size="15" text-anchor="middle" fill="#1c2733">Up to V13.9 the files had Romanian names and texts. The frames sent to the car are the same.</text>
+</svg>

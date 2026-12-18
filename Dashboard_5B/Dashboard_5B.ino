@@ -1,7 +1,7 @@
 /*
  * Dashboard_5B
  *
- * Project version: V13.9
+ * Project version: V13.10
  * Car dashboard for the Waveshare ESP32-S3-Touch-LCD-5B, a 1024 x 600 pixel RGB screen. The
  * interface is built with LVGL 8.4. It reads the engine ECU of a Skoda Octavia 3 (2.0 TDI
  * CRMB, EDC17C64) and shows engine speed, road speed, gear, temperatures, DPF and trips.
@@ -103,14 +103,14 @@
 using namespace esp_panel::drivers;
 using namespace esp_panel::board;
 
-constexpr char FIRMWARE_VERSION[] = "V13.9";
+constexpr char FIRMWARE_VERSION[] = "V13.10";
 // V13.9: 1 = the VIN is written once in the log of events and in the capture, with the car.
 // 0 = it is never written anywhere; make, model and year are still read from it.
 #ifndef DASH_LOG_VIN
 #define DASH_LOG_VIN 1
 #endif
 // The PC and the board recognise a program file by this text: src/net/firmware_update.h.
-constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.9" ";";
+constexpr char FIRMWARE_IDENTITY[] = "OCTAVIA3-DASH;board=ws-s3-lcd-5b;version=" "V13.10" ";";
 constexpr bool endsWithVersion() {
     constexpr size_t SIZE = sizeof(FIRMWARE_VERSION) - 1, END = sizeof(FIRMWARE_IDENTITY) - 2;
     for (size_t i = 0; i < SIZE; ++i)
@@ -280,8 +280,8 @@ void setup(void){
     obdClient.setLog([](const char *line) {
         usbLog.println(line);
         log_event(strncmp(line, "VCDS", 4) == 0 ? "VCDS" :
-                  strncmp(line, "Sesiune", 7) == 0 ? "SESIUNE" :
-                  strncmp(line, "MODUL", 5) == 0 ? "MODUL" : "UDS", line);
+                  strncmp(line, "Session", 7) == 0 ? "SESSION" :
+                  strncmp(line, "MODULE", 6) == 0 ? "MODULE" : "UDS", line);
     });
     obdClient.begin([](uint32_t id, const uint8_t *data, uint8_t length) {
         return canManager.transmit(id, data, length);

@@ -7,13 +7,13 @@ uint8_t checkOf(const StartMemory &memory) { return static_cast<uint8_t>(0x5A ^ 
 
 const char *startFailureName(StartFailure failure) {
     switch (failure) {
-        case StartFailure::Board: return "placa sau ecranul nu a pornit";
-        case StartFailure::Lvgl: return "interfata nu a pornit";
-        case StartFailure::Setup: return "pornirea nu s-a terminat";
-        case StartFailure::NoPicture: return "nu s-a desenat nimic";
-        case StartFailure::ScreenStopped: return "ecranul s-a blocat";
-        case StartFailure::EcuStopped: return "citirea ECU-ului s-a blocat";
-        case StartFailure::NoCan: return "CAN-ul nu a pornit";
+        case StartFailure::Board: return "the board or the screen did not start";
+        case StartFailure::Lvgl: return "the interface did not start";
+        case StartFailure::Setup: return "the start did not finish";
+        case StartFailure::NoPicture: return "nothing was drawn";
+        case StartFailure::ScreenStopped: return "the screen stopped";
+        case StartFailure::EcuStopped: return "the reading of the ECU stopped";
+        case StartFailure::NoCan: return "CAN did not start";
         default: return "";
     }
 }

@@ -2,7 +2,7 @@
 
 Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. Intreaba ECU-ul motorului prin mufa OBD si arata turatia, viteza, treapta, temperaturile, starea filtrului de particule (DPF), consumul si trip-urile. A fost facut pentru o Skoda Octavia 3 (2016) cu 2.0 TDI CRMB si cutie manuala, apoi a mers la drum cu un 1.6 TDI CXXB si cutia automata DQ200; vezi [Motoare si cutii](#motoare-si-cutii).
 
-[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.9](docs/ro/V13.9.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
+[English](README.md) | [Siguranta](docs/ro/SIGURANTA.md) | [Ce este nou: V13.10](docs/ro/V13.10.md) | [Cum este facuta V13](docs/ro/V13.0.md) | [Cereri si formule](docs/ro/PARAMETRI.md) | [Changelog, in engleza](CHANGELOG.md) | [Credite](docs/ro/CREDITE.md)
 
 ![Pagina principala](docs/images/ro/main.png)
 
@@ -21,7 +21,7 @@ Un bord digital care numai citeste, pe un ESP32-S3 cu ecran tactil de 5 inci. In
 - **Regenerari:** lista ultimelor, cu durata, distanta, funinginea si temperatura maxima.
 - **Temperaturile de evacuare**, cu limitele fiecarui senzor.
 - **Trip-uri:** acum, A si B, cu un istoric care se poate goli; consumul este estimat din debitul de aer si lambda.
-- **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB. De la V13.9 incep cu masina si cu VIN-ul ei: vezi [VIN-ul tau este in jurnalele tale](#vin-ul-tau-este-in-jurnalele-tale).
+- **Jurnal pe card microSD** (CSV) si captura traficului CAN, pe card sau prin USB. De la V13.9 incep cu masina si cu VIN-ul ei: vezi [VIN-ul tau este in jurnalele tale](#vin-ul-tau-este-in-jurnalele-tale). De la V13.10 toate numele din aceste fisiere sunt in engleza, in orice limba ar fi ecranul; [tools/log_names](tools/log_names/README.md) rescrie un jurnal mai vechi cu numele noi.
 - **Fara masina** arata ultimele valori reale, gri, cu data lor. Viteza, turatia si presiunea vechi nu se arata niciodata.
 - **Wi-Fi**, oprit pana il pornesti tu: ceasul se potriveste singur, PC-ul vede valorile live fara cablu, copiaza jurnalele si propune versiuni noi, care se instaleaza numai dupa ce apesi "Instaleaza" pe placa. Jurnalele se copiaza si prin cablul USB, fara Wi-Fi.
 - **Demo:** numai din Setari; trece o data prin pagini cu valori inventate si spune asta.
@@ -69,6 +69,7 @@ Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identifi
 
 | Parte | Stadiu |
 | --- | --- |
+| V13.10 | **deocamdata numai pe PC**, ca V13.9, de la care porneste: aceleasi cadre trimise si aceleasi valori, comparate pe drumuri simulate si inregistrate; difera numai numele scrise in fisiere |
 | V13.9 | **deocamdata numai pe PC**: testele, un ECU simulat si un simulator al ecranului. Nu a rulat pe placa sau pe o masina. Cererile ei catre bord si catre cutia automata folosesc identificatori din liste publice, la care nu am vazut inca un raspuns |
 | V13.8 pe placa, pe birou | copiaza jurnalele prin cablu cu cam 425 KB pe secunda, aceiasi octeti, cu captura pornita, dar fara masina; intra singura inapoi in reteaua Wi-Fi |
 | V13.7, V13.8 pe masina | inca nu; drumul lui 1.6 TDI a fost redat pe PC: cutia si treptele sunt recunoscute |
@@ -130,9 +131,9 @@ Nu exista cod pentru scriere, codare, stergerea erorilor, rutine, reporniri sau 
 
 ## VIN-ul tau este in jurnalele tale
 
-De la V13.9, jurnalul de pe card si captura CAN incep cu masina: VIN, marca, model, an, motor, cutie (randul `MASINA` si marcajul `CAR`). Raman pe cardul tau si pe PC-ul tau; nu se trimite nimic nicaieri. De la 3.7 aplicatia de PC arata VIN-ul in pagina ei, care se vede numai pe PC-ul tau.
+De la V13.9, jurnalul de pe card si captura CAN incep cu masina: VIN, marca, model, an, motor, cutie (randul `CAR` din fisierul de evenimente, numit `MASINA` in V13.9, si marcajul `CAR` din captura). Raman pe cardul tau si pe PC-ul tau; nu se trimite nimic nicaieri. De la 3.7 aplicatia de PC arata VIN-ul in pagina ei, care se vede numai pe PC-ul tau.
 
-- **Inainte sa dai cuiva un jurnal sau o captura, sterge randurile `MASINA` si marcajele `CAR`.**
+- **Inainte sa dai cuiva un jurnal sau o captura, sterge randurile `CAR` (`MASINA` in V13.9) si marcajele `CAR`.**
 - **Inainte sa publici o poza a paginii aplicatiei de PC, acopera VIN-ul.**
 - Ca sa nu ajunga VIN-ul in jurnale, pune `DASH_LOG_VIN` pe `0` in `Dashboard_5B/Dashboard_5B.ino` si compileaza.
 
