@@ -41,7 +41,7 @@ When the board sees another tester on the bus it becomes silent. With VCDS use t
 
 Captures and logs can contain the VIN, the mileage and the time of the drives. They stay on the card and on your PC. Do not publish them.
 
-From V13.9 on this is certain, not only possible: every log and every capture begins with the car and its VIN (the `MASINA` row, the `CAR` marker). The VIN is never on the screen, in a picture of the screen or in the page of the PC application. Delete those rows before you give a file to anybody, or build with `DASH_LOG_VIN 0`.
+From V13.9 on this is certain, not only possible: every log and every capture begins with the car and its VIN (the `MASINA` row, the `CAR` marker). The VIN is never on the screen of the board or in a picture of it. From PC application 3.7 on it is shown in the page of the application, which is seen only on your PC: cover it before you publish a picture of that page. Delete those rows before you give a file to anybody, or build with `DASH_LOG_VIN 0`.
 
 Wi-Fi is off until you turn it on. With it, the board asks the internet only for the time (`pool.ntp.org`); the values, the logs and the new versions go directly between the board and your PC, in your own network. No request from the network reaches the car: the list of requests is closed and is in [NETWORK](../../pc_app/docs/NETWORK_EN.md).
 

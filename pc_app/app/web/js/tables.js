@@ -42,13 +42,22 @@ function refusals(counts) {
   return named.join("; ");
 }
 
+// The car as the board (V13.9) told it; only on this computer. An older capture has one line, or nothing.
+const GEARBOXES = {manual: () => tr("manual"), automatic: () => tr("automatic")};
+
+function carRows(info) {
+  const gearbox = GEARBOXES[info.gearbox]?.() ?? info.gearbox;
+  return [[tr("Recognised car"), info.car_name ?? info.car], [tr("VIN"), info.vin], [tr("Engine code"), info.engine_code],
+          [tr("Gearbox"), gearbox]].filter(([, value]) => value);
+}
+
 export function showCapture(state) {
   const {board, info} = state;
   fillTable(byId("link"), [
     [tr("File"), state.file || "--"],
     [tr("The board's program"), info.fw ?? "?"],
     [tr("The board's mode"), info.mode ?? "?"],
-    ...(info.car ? [[tr("Recognised car"), info.car]] : []),
+    ...carRows(info),
     [tr("CAN frames"), state.frames],
     [tr("The PC application"), state.version],
   ]);

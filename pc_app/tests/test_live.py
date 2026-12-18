@@ -127,15 +127,23 @@ class Events(Base):
         t = texts(c.model())
         self.assertEqual([sum("no longer answers" in x for x in t), sum("answers again" in x for x in t)], [1, 1])
 
-    def test_the_recognised_car_reaches_the_page_without_its_vin(self):
+    def test_the_recognised_car_reaches_the_page(self):
         c = Car()
         c.marker("CAR", vin="TMBZZZNEZG0000000", make="Skoda", model="Octavia_3", year="2016", engine="CRMB",
                  engine_name="2.0_TDI", gearbox="manual", proof="code+lists", limits="1")
         c.drive(800, 0, 1)
-        m = c.model()
-        self.assertEqual(m.info.get("car"), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")
-        self.assertNotIn("TMBZZZNEZG0000000", repr(page_state.page_state(m, "c.log", 0, 0)))
-        self.assertFalse({"vin", "make", "model", "year", "proof", "limits"} & set(m.info))
+        info = page_state.page_state(c.model(), "c.log", 0, 0)["info"]
+        self.assertEqual((info["car"], info["car_name"]), ("Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual", "Skoda Octavia 3, 2016"))
+        self.assertEqual((info["vin"], info["engine_code"], info["gearbox"]), ("TMBZZZNEZG0000000", "CRMB (2.0 TDI)", "manual"))
+        self.assertFalse({"make", "model", "year", "engine", "proof", "limits"} & set(info))   # "engine" is running / off elsewhere
+
+    def test_a_car_known_only_from_its_vin(self):
+        c = Car()
+        c.marker("CAR", vin="WVWZZZAUZG0000000", make="Volkswagen", model="Golf_7", year="2016", gearbox="unknown", proof="none", limits="0")
+        c.marker("CAR", make="Skoda", gearbox="automatic", engine="CXXB", engine_name="1.6_TDI", gearbox_name="DSG_7_DQ200")
+        info = c.model().info
+        self.assertEqual((info["car_name"], info["engine_code"], info["gearbox"]), ("Skoda", "CXXB (1.6 TDI)", "DSG 7 DQ200"))
+        self.assertNotIn("vin", info)             # the newest marker is the whole truth: nothing is kept from the one before
 
     def test_restart_of_the_board(self):
         c = Car()

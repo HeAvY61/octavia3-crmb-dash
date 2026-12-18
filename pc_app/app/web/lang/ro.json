@@ -278,6 +278,7 @@
 "on when the cable is missing": "pornit cand lipseste cablul",
 "turned off on the board, in Connection": "oprit pe placa, in Conexiune",
 "Engine": "Motorul", "Recognised car": "Masina recunoscuta", "not recognised yet": "inca nerecunoscuta",
+"VIN": "VIN", "Engine code": "Codul motorului", "Gearbox": "Cutia de viteze", "manual": "manuala", "automatic": "automata",
 "stopped": "oprit",
 "running": "pornit",
 "On the board: from the first page, drag to the right, to Connection": "Pe placa: de pe prima pagina trage spre dreapta, la Conexiune",

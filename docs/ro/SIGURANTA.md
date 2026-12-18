@@ -41,7 +41,7 @@ Cand vede alt tester pe magistrala, placa tace. Cu VCDS foloseste pagina **Ascul
 
 Capturile si jurnalele pot contine seria de sasiu, kilometrajul si ora drumurilor. Raman pe card si pe PC-ul tau. Nu le publica.
 
-De la V13.9 acest lucru este sigur, nu doar posibil: fiecare jurnal si fiecare captura incepe cu masina si cu seria ei de sasiu (randul `MASINA`, marcajul `CAR`). Seria nu apare niciodata pe ecran, intr-o poza a ecranului sau in pagina aplicatiei de PC. Sterge acele randuri inainte sa dai cuiva un fisier, sau compileaza cu `DASH_LOG_VIN 0`.
+De la V13.9 acest lucru este sigur, nu doar posibil: fiecare jurnal si fiecare captura incepe cu masina si cu seria ei de sasiu (randul `MASINA`, marcajul `CAR`). Seria nu apare niciodata pe ecranul placii sau intr-o poza a lui. De la aplicatia de PC 3.7 apare in pagina aplicatiei, care se vede numai pe PC-ul tau: acoper-o inainte sa publici o poza a acelei pagini. Sterge acele randuri inainte sa dai cuiva un fisier, sau compileaza cu `DASH_LOG_VIN 0`.
 
 Wi-Fi este oprit pana il pornesti tu. Cu el, placa cere de pe internet numai ora (`pool.ntp.org`); valorile, jurnalele si versiunile noi merg direct intre placa si PC-ul tau, in reteaua ta. Nicio cerere din retea nu ajunge la masina: lista de cereri este inchisa si se gaseste in [RETEA](../../pc_app/docs/RETEA.md).
 

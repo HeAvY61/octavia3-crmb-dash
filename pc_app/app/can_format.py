@@ -70,15 +70,38 @@ class Marker:
         self.seq, self.t, self.name, self.fields = seq, t, name, fields
 
 
+CAR_KEYS = ("car", "car_name", "vin", "engine_code", "gearbox")     # what car_page() gives
+
+
+def _car_word(fields, key):
+    return fields.get(key, "").replace("_", " ").strip()
+
+
+def _car_gearbox(fields):
+    """The name of the automatic gearbox from the board's sheet of the engine, else "manual" or "automatic"."""
+    kind = _car_word(fields, "gearbox")
+    return _car_word(fields, "gearbox_name") or (kind if kind in ("manual", "automatic") else "")
+
+
 def car_text(fields):
     """The CAR marker of the board (V13.9) as one line: "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual".
-    Never the VIN: it stays in the capture file, which is not for publishing."""
+    Without the VIN: this line also goes into reports and into the console."""
     def word(key):
-        return fields.get(key, "").replace("_", " ").strip()
-    gearbox = word("gearbox_name") or (word("gearbox") if word("gearbox") in ("manual", "automatic") else "")
+        return _car_word(fields, key)
     parts = (" ".join(filter(None, (word("make"), word("model")))), word("year"),
-             " ".join(filter(None, (word("engine_name"), word("engine")))), gearbox if word("engine") else "")
+             " ".join(filter(None, (word("engine_name"), word("engine")))), _car_gearbox(fields) if word("engine") else "")
     return ", ".join(p for p in parts if p)
+
+
+def car_page(fields):
+    """The CAR marker for the local page (PC 3.7), each thing under its own name, the VIN too; only what is known.
+    The engine code is the one the engine computer told, or the one the board deduced; the gearbox is a name, not a code read."""
+    def word(key):
+        return _car_word(fields, key)
+    name = ", ".join(filter(None, (" ".join(filter(None, (word("make"), word("model")))), word("year"))))
+    engine = word("engine") + (" (%s)" % word("engine_name") if word("engine") and word("engine_name") else "")
+    values = (car_text(fields), name, word("vin"), engine, _car_gearbox(fields))
+    return {key: value for key, value in zip(CAR_KEYS, values) if value}
 
 
 def repeated(x):

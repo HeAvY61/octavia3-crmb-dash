@@ -92,7 +92,7 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 43 C++ programs and 249 Python tests, all on a PC |
+| Tests | 43 C++ programs and 251 Python tests, all on a PC |
 
 ## Hardware
 
@@ -130,9 +130,10 @@ There is no code for writing, coding, clearing errors, routines, resets or secur
 
 ## Your VIN is in your logs
 
-From V13.9 on, the log on the card and the CAN capture begin with the car: VIN, make, model, year, engine, gearbox (the `MASINA` row and the `CAR` marker). They stay on your card and on your PC; nothing is sent anywhere, and the PC application shows the car without the VIN.
+From V13.9 on, the log on the card and the CAN capture begin with the car: VIN, make, model, year, engine, gearbox (the `MASINA` row and the `CAR` marker). They stay on your card and on your PC; nothing is sent anywhere. From 3.7 on the PC application shows the VIN in its page, which is seen only on your PC.
 
 - **Before you give a log or a capture to anybody, delete the `MASINA` rows and the `CAR` markers.**
+- **Before you publish a picture of the page of the PC application, cover the VIN.**
 - To keep the VIN out of the logs, set `DASH_LOG_VIN` to `0` in `Dashboard_5B/Dashboard_5B.ino` and build.
 
 ## Building

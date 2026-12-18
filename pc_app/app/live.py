@@ -148,8 +148,8 @@ class Model:
             self.board = self._last_stat = x.fields
         elif x.name == "REPEAT":
             self.frames += cf.repeated(x)
-        elif x.name == "CAR":               # one line for the page; the VIN stays in the capture file
-            self.info["car"] = cf.car_text(x.fields)
+        elif x.name == "CAR":               # under their own names: the marker's "engine" is not the engine "off" of the board
+            self.info = {**{k: v for k, v in self.info.items() if k not in cf.CAR_KEYS}, **cf.car_page(x.fields)}
         else:
             if x.name == "MODE" and self.info.get("mode") not in (None, x.fields.get("mode")):
                 self.say(t, "info", Text("The board's mode: {mode}", mode=x.fields.get("mode", "?")))

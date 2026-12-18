@@ -92,7 +92,7 @@ Placii nu i se spune nimic: intreaba motorul ce ofera, incearca pe rand identifi
 | Nucleele | ecranul si ECU-ul pe unul, Wi-Fi si cardul pe celalalt |
 | Reteaua | HTTP in reteaua de acasa, cereri semnate cu HMAC-SHA256; ora prin SNTP |
 | Aplicatia de PC | Python 3.12, numai biblioteca lui standard; HTML, CSS si JavaScript fara framework-uri |
-| Testele | 43 de programe C++ si 249 de teste Python, toate pe PC |
+| Testele | 43 de programe C++ si 251 de teste Python, toate pe PC |
 
 ## Componente
 
@@ -130,9 +130,10 @@ Nu exista cod pentru scriere, codare, stergerea erorilor, rutine, reporniri sau 
 
 ## VIN-ul tau este in jurnalele tale
 
-De la V13.9, jurnalul de pe card si captura CAN incep cu masina: VIN, marca, model, an, motor, cutie (randul `MASINA` si marcajul `CAR`). Raman pe cardul tau si pe PC-ul tau; nu se trimite nimic nicaieri, iar aplicatia de PC arata masina fara VIN.
+De la V13.9, jurnalul de pe card si captura CAN incep cu masina: VIN, marca, model, an, motor, cutie (randul `MASINA` si marcajul `CAR`). Raman pe cardul tau si pe PC-ul tau; nu se trimite nimic nicaieri. De la 3.7 aplicatia de PC arata VIN-ul in pagina ei, care se vede numai pe PC-ul tau.
 
 - **Inainte sa dai cuiva un jurnal sau o captura, sterge randurile `MASINA` si marcajele `CAR`.**
+- **Inainte sa publici o poza a paginii aplicatiei de PC, acopera VIN-ul.**
 - Ca sa nu ajunga VIN-ul in jurnale, pune `DASH_LOG_VIN` pe `0` in `Dashboard_5B/Dashboard_5B.ino` si compileaza.
 
 ## Compilare

@@ -13,6 +13,7 @@ Not run on the board or on a car yet; checked only on a PC.
 - The picture button stays beside the message of the main page, so a picture can be taken during a regeneration.
 - PC application 3.6 shows the recognised car, without the VIN, also in the reports.
 - Fixed on the same day in the PC application: in the live page the row of the recognised car was missing, and the fields of the `CAR` marker, the VIN among them, were passed to the local page without being shown.
+- PC application 3.7: the table of the capture shows the car on rows of their own: make, model and year, the VIN, the engine code and the gearbox. The page is seen only on your PC; a picture of it now contains the VIN. The Board tab and the reports stay without the VIN.
 - Five new columns at the end of the log. Details: [docs/en/V13.9.md](docs/en/V13.9.md).
 
 ## V13.8 (17.12.2026)

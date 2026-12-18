@@ -103,7 +103,8 @@ def full_state():
                      for n in ("average, l/100 km", "instant, l/100 km", "distance, km", "oil, C")],
         engine=full_engine(),
         trip={"km": 1234.56, "litres": 112.34, "moving_s": 99999}, frames=12345678, lost=123456, bad=12345,
-        gears=[[i, 110.9, 12345, 112.8] for i in range(1, 7)], info={"fw": "V13.10", "mode": "LISTEN", "car": "Volkswagen Transporter, 2016, 1.6 TDI CXXB, DSG 7 DQ200"},
+        gears=[[i, 110.9, 12345, 112.8] for i in range(1, 7)], info={"fw": "V13.10", "mode": "LISTEN", "car": "Volkswagen Transporter, 2016, 1.6 TDI CXXB, DSG 7 DQ200", "car_name": "Volkswagen Transporter, 2016",
+              "vin": "WVWZZZ7HZGH000000", "engine_code": "CXXB (1.6 TDI)", "gearbox": "DSG 7 DQ200"},
         board={"twai_lost": "123456", "sd_drop": "123456", "usb_drop": "123456"},
         refusals={tr("{service}, code {code}", service="%02X" % i, code="31"): 1234 for i in range(20)})
     return s
@@ -286,6 +287,17 @@ const f = document.querySelector("iframe");
 </script>"""
 
 
+# The rows of the table "Link to the board", as the page wrote them.
+LINK_ROWS = r"""<!doctype html><meta charset="utf-8"><iframe src="/#capture" style="width:1366px;height:768px"></iframe><script>
+const f = document.querySelector("iframe");
+(async () => {
+  const rows = () => [...(f.contentDocument?.querySelectorAll("#link tr") ?? [])].map(r => [...r.cells].map(c => c.textContent));
+  await until(() => rows().length > 3);
+  await answer(rows());
+})();
+</script>"""
+
+
 # The keys of the old black window, pressed in the page; those typed into a field are only text.
 PRESS_KEYS = r"""<!doctype html><meta charset="utf-8"><iframe src="/" style="width:1366px;height:768px"></iframe><script>
 const f = document.querySelector("iframe");
@@ -460,6 +472,23 @@ class Fit(unittest.TestCase):
         romanian = ["ro", "Evenimente", "Scrie", "Nota: urc panta", "captura merge", "Mers", "RO"]
         english = ["en", "Events", "Write", "Note: going uphill", "the capture is running", "Driving", "EN"]
         self.assertEqual(switched, [english, romanian] if i18n.language() == "ro" else [romanian, english])
+
+    @in_both_languages
+    def test_the_car_in_the_table_of_the_capture(self):
+        def state(**car):
+            s = full_state()
+            s["info"] = {"fw": "V13.9", "mode": "NORMAL", **car}
+            return s
+        whole = dict(car="Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual", car_name="Skoda Octavia 3, 2016", vin="TMBZZZNEZG0000000",
+                     engine_code="CRMB (2.0 TDI)", gearbox="manual")
+        rows = dict(self.in_edge(Fixed(lambda: state(**whole)), LINK_ROWS))
+        self.assertEqual([rows.get(tr(k)) for k in ("Recognised car", "VIN", "Engine code", "Gearbox")],
+                         ["Skoda Octavia 3, 2016", "TMBZZZNEZG0000000", "CRMB (2.0 TDI)", tr("manual")])
+        rows = dict(self.in_edge(Fixed(lambda: state(car_name="Skoda", gearbox="DSG 7 DQ200")), LINK_ROWS))
+        self.assertEqual([rows.get(tr(k)) for k in ("Recognised car", "VIN", "Engine code", "Gearbox")], ["Skoda", None, None, "DSG 7 DQ200"])
+        old = dict(self.in_edge(Fixed(lambda: state(car="Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")), LINK_ROWS))     # read by PC 3.6
+        self.assertEqual((old.get(tr("Recognised car")), tr("VIN") in old), ("Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual", False))
+        self.assertNotIn(tr("Recognised car"), dict(self.in_edge(Fixed(lambda: state()), LINK_ROWS)))
 
     @in_both_languages
     def test_nothing_received_yet(self):
