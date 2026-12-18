@@ -34,6 +34,6 @@ static void changing_the_language_of_what_is_shown() {
     setLanguage(Language::Ro); const char *shown = tr("Menu"); CHECK(strcmp(shown, "Meniu") == 0);
     setLanguage(Language::En); CHECK(strcmp(translateShown(shown), "Menu") == 0); setLanguage(Language::Ro); CHECK(strcmp(translateShown("Menu"), "Meniu") == 0);
     CHECK(translateShown("12.4") == nullptr); CHECK(strcmp(tr("not there"), "not there") == 0);
-    setLanguage(Language::En); CHECK(strcmp(romanianText("Menu"), "Meniu") == 0); // the log stays the same
+    setLanguage(Language::En); CHECK(strcmp(romanianText("Menu"), "Meniu") == 0); // whatever the language shown
 }
 int main() { the_dictionary_is_sound(); changing_the_language_of_what_is_shown(); printf("test_ui_text: %d checks, %d failures\n", checks, failures); return failures != 0; }

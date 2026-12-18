@@ -424,6 +424,16 @@ def serve(test, player, probe=PROBE, link=None):
     return "http://127.0.0.1:%d" % port, answers
 
 
+def browsers_with(profile):
+    """The processes of the browser that use this profile, also the ones it started again by itself."""
+    if os.name != "nt":
+        return []
+    script = ("Get-CimInstance Win32_Process -Filter \"name='%s'\" | Where-Object { $_.CommandLine -like '*%s*' } | ForEach-Object { $_.ProcessId }"
+              % (os.path.basename(window.find_browsers()[0]), os.path.basename(profile)))
+    found = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=120)
+    return [int(pid) for pid in found.stdout.split()]
+
+
 @unittest.skipUnless(window.find_browsers(), "Edge or Chrome is missing: the fit cannot be measured")
 class Fit(unittest.TestCase):
     def in_edge(self, player, probe=PROBE, link=None):
@@ -432,8 +442,10 @@ class Fit(unittest.TestCase):
         self.addCleanup(shutil.rmtree, profile, True)
         with mock.patch.object(i18n, "SETTINGS", os.path.join(profile, "settings.json")):
             address, answers = serve(self, player, probe, link)
+            # Without the last switch Edge starts itself again as another process and kill() ends only the first one.
             edge = subprocess.Popen([window.find_browsers()[0], "--headless=new", "--disable-gpu", "--no-first-run", "--window-size=2000,1200",
-                                     "--user-data-dir=" + profile, address + "/probe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                     "--edge-skip-compat-layer-relaunch", "--user-data-dir=" + profile, address + "/probe"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 found = answers.get(timeout=300)
             except queue.Empty:
@@ -441,6 +453,8 @@ class Fit(unittest.TestCase):
             finally:
                 edge.kill()
                 edge.wait()
+                for pid in browsers_with(profile):          # whatever it still started by itself
+                    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
         self.assertFalse(isinstance(found, dict) and found.get("error"), found)
         return found
 
@@ -491,6 +505,14 @@ class Fit(unittest.TestCase):
         self.assertNotIn(tr("Recognised car"), dict(self.in_edge(Fixed(lambda: state()), LINK_ROWS)))
 
     @in_both_languages
+    def test_the_hidden_browser_is_closed(self):
+        """Edge can start itself again as another process; none of them may stay after the test."""
+        make, made = tempfile.mkdtemp, []
+        with mock.patch.object(tempfile, "mkdtemp", side_effect=lambda: made.append(make()) or made[-1]):
+            self.in_edge(Fixed(empty_state))
+        time.sleep(3)
+        self.assertEqual(browsers_with(made[0]), [])
+
     def test_nothing_received_yet(self):
         for r in self.measure(empty_state)[0]:
             self.assertEqual(r["status"], tr("waiting for a capture"))

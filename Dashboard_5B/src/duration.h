@@ -11,7 +11,7 @@
  */
 constexpr size_t DURATION_SIZE = 24;
 
-// The log stays in Romanian, whatever the language of the screen: it gives the language.
+// The log is written in English, whatever the language of the screen: it gives Language::En (V13.10).
 void formatDuration(char *out, size_t size, uint32_t seconds, Language language = currentLanguage());
 // "acum 45 s" (45 s ago), or "niciodata" (never) if it never happened. Both times are
 // millis(). An event slightly newer than nowMs (another task was faster) counts as now.

@@ -16,7 +16,7 @@
  * No Arduino dependency: tests/test_start_guard.cpp. The board side is in src/ui/guard.h.
  */
 enum class StartFailure : uint8_t { None, Board, Lvgl, Setup, NoPicture, ScreenStopped, EcuStopped, NoCan, Count };
-const char *startFailureName(StartFailure failure); // Romanian, for the log
+const char *startFailureName(StartFailure failure); // English, for the log
 
 // Kept over a restart, not over a power cut. After power on it holds anything.
 struct StartMemory {
