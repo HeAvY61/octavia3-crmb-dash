@@ -103,7 +103,7 @@ def full_state():
                      for n in ("average, l/100 km", "instant, l/100 km", "distance, km", "oil, C")],
         engine=full_engine(),
         trip={"km": 1234.56, "litres": 112.34, "moving_s": 99999}, frames=12345678, lost=123456, bad=12345,
-        gears=[[i, 110.9, 12345, 112.8] for i in range(1, 7)], info={"fw": "V13.10", "mode": "LISTEN"},
+        gears=[[i, 110.9, 12345, 112.8] for i in range(1, 7)], info={"fw": "V13.10", "mode": "LISTEN", "car": "Volkswagen Transporter, 2016, 1.6 TDI CXXB, DSG 7 DQ200"},
         board={"twai_lost": "123456", "sd_drop": "123456", "usb_drop": "123456"},
         refusals={tr("{service}, code {code}", service="%02X" % i, code="31"): 1234 for i in range(20)})
     return s
@@ -113,7 +113,7 @@ def board_state(**changes):
     """The tab "Board", linked, with much to show."""
     names = ["LOG/20261216_%02d5959_EV.csv" % i for i in range(40)]
     s = {"link": "ok", "why": "", "address": "octavia-dash.local", "fw": "V13.10-t12", "live": True,
-         "info": {"engine": "off", "rssi": -79, "live": {"on": True, "dropped": 123456}},
+         "info": {"engine": "off", "rssi": -79, "live": {"on": True, "dropped": 123456}, "car": "Volkswagen Transporter, 2016, 1.6 TDI CXXB, DSG 7 DQ200"},
          "logs": {"new": 40, "bytes": 123456789, "first": [[n, 10 ** 8] for n in names[:4]], "now": names[0], "done": 10 ** 7, "copied": 40, "by": "wifi", "waits": False,
                   "error": tr("the board is busy with something else; try again"), "by_itself": True},
          "version": {"files": [["V13.11", 1600000, True], ["V13.6", 1600000, False]], "bad": [["Dashboard_5B.ino.bin", tr("for another chip")]],

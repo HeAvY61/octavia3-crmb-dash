@@ -92,7 +92,7 @@ The board is told nothing: it asks the engine what it offers, tries the known id
 | Cores | the screen and the ECU on one, Wi-Fi and the card on the other |
 | Network | HTTP in the home network, requests signed with HMAC-SHA256; the time over SNTP |
 | PC application | Python 3.12, only its standard library; HTML, CSS and JavaScript without frameworks |
-| Tests | 43 C++ programs and 248 Python tests, all on a PC |
+| Tests | 43 C++ programs and 249 Python tests, all on a PC |
 
 ## Hardware
 
