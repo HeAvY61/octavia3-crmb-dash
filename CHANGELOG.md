@@ -12,6 +12,7 @@ Not run on the board or on a car yet; checked only on a PC.
 - The logs and the captures begin with the car and its VIN. They stay on the card and on the PC; delete those rows before you share a file. `DASH_LOG_VIN 0` leaves the VIN out.
 - The picture button stays beside the message of the main page, so a picture can be taken during a regeneration.
 - PC application 3.6 shows the recognised car, without the VIN, also in the reports.
+- Fixed on the same day in the PC application: in the live page the row of the recognised car was missing, and the fields of the `CAR` marker, the VIN among them, were passed to the local page without being shown.
 - Five new columns at the end of the log. Details: [docs/en/V13.9.md](docs/en/V13.9.md).
 
 ## V13.8 (17.12.2026)

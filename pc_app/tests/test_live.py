@@ -127,6 +127,16 @@ class Events(Base):
         t = texts(c.model())
         self.assertEqual([sum("no longer answers" in x for x in t), sum("answers again" in x for x in t)], [1, 1])
 
+    def test_the_recognised_car_reaches_the_page_without_its_vin(self):
+        c = Car()
+        c.marker("CAR", vin="TMBZZZNEZG0000000", make="Skoda", model="Octavia_3", year="2016", engine="CRMB",
+                 engine_name="2.0_TDI", gearbox="manual", proof="code+lists", limits="1")
+        c.drive(800, 0, 1)
+        m = c.model()
+        self.assertEqual(m.info.get("car"), "Skoda Octavia 3, 2016, 2.0 TDI CRMB, manual")
+        self.assertNotIn("TMBZZZNEZG0000000", repr(page_state.page_state(m, "c.log", 0, 0)))
+        self.assertFalse({"vin", "make", "model", "year", "proof", "limits"} & set(m.info))
+
     def test_restart_of_the_board(self):
         c = Car()
         c.drive(800, 0, 3)
